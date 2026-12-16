@@ -50,7 +50,7 @@ flow:
 | Branch | Purpose | Deployment |
 | --- | --- | --- |
 | `dev` | Local development and integration | None |
-| `staging` | Supervisor review | `https://staging.bold-lab-preview.pages.dev` through Cloudflare Pages |
+| `staging` | Supervisor review | [staging.bold-lab.ai](https://staging.bold-lab.ai) through Cloudflare Pages |
 | `main` | Public production | `https://bold-lab.ai` through GitHub Pages |
 
 Routine work starts on `dev`. Promote a reviewed commit from `dev` to
@@ -63,8 +63,12 @@ environment protection then requires approval from `ravihammond` or
 
 `.github/workflows/ci.yml` validates pushes to all three long-lived branches.
 `.github/workflows/deploy.yml` builds only `main` and publishes `dist` to
-GitHub Pages. Cloudflare Pages is configured separately to build `staging` as a
-preview branch; `dev` is not a deployment branch.
+GitHub Pages. The separate Cloudflare Pages project `bold-lab-preview` builds
+only `staging`. Cloudflare calls this the project's production branch because
+[custom domains with external DNS](https://developers.cloudflare.com/pages/how-to/custom-branch-aliases/)
+serve that branch. GoDaddy points the `staging` CNAME to `bold-lab-preview.pages.dev`.
+The Cloudflare build adds `X-Robots-Tag: noindex` to the review site.
+Staging is publicly accessible. Share the custom domain for reviews.
 
 The workflow has a deploy-job guard so only these GitHub actors can start or
 rerun the Pages deployment from the current workflow definition:
