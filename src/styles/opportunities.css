@@ -1,5 +1,5 @@
 .opportunities-hero {
-  padding-block: clamp(44px, 6vw, 89px);
+  padding-block: clamp(40px, 4.5vw, 72px);
   background: var(--paper);
 }
 
@@ -8,37 +8,81 @@
   background: var(--surface);
 }
 
-.opportunities-fellows {
-  padding-block: clamp(36px, 4vw, 59px);
-  background: #eaf3f7;
+/* Leave room for both rows when the mobile menu is expanded. */
+main {
+  --opportunities-offset: 98px;
 }
 
-.opportunities-fellows .button {
-  justify-self: start;
+@media (max-width: 820px) {
+  .site-header:has(> .nav-links-open) + main {
+    --opportunities-offset: 196px;
+  }
+}
+
+.opportunities-intake,
+.phd-advert h2 {
+  scroll-margin-top: var(--opportunities-offset);
 }
 
 .opportunities-index-intro {
   display: grid;
-  gap: 16px;
-  width: min(1200px, 100%);
-  margin: 0 auto;
+  justify-items: start;
+  gap: 20px;
 }
 
-.opportunities-index-intro h1 {
-  max-width: 1120px;
+.opportunities-index-intro h1,
+.expression-interest-section h1,
+.expression-interest-section h2 {
+  max-width: 920px;
   margin: 0;
   color: var(--ink);
-  font-size: clamp(32px, 4.5vw, 58px);
-  line-height: 1.02;
+  font-size: clamp(34px, 4.5vw, 58px);
+  line-height: 1.05;
   text-wrap: balance;
 }
 
 .opportunities-index-intro p {
   margin: 0;
-  color: var(--muted);
+  color: var(--ink-soft);
 }
 
-.opportunities-index-intro::before {
+.opportunities-index-intro .button {
+  padding-inline: clamp(10px, 3vw, 18px);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.phd-introduction {
+  max-width: 700px;
+  font-size: clamp(17px, 1.45vw, 20px);
+}
+
+.phd-facts,
+.phd-deadline {
+  display: grid;
+  gap: 2px;
+  text-wrap: balance;
+}
+
+.phd-facts span {
+  font-size: clamp(14px, 4.5vw, 16px);
+}
+
+.phd-facts strong {
+  font-size: clamp(19px, 1.65vw, 23px);
+}
+
+.phd-deadline strong,
+.phd-contents strong {
+  color: var(--blue);
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.opportunities-index-intro::before,
+.expression-interest-section h1::before {
+  display: block;
   width: 56px;
   height: 3px;
   background: var(--blue);
@@ -104,9 +148,36 @@
 
 .expression-interest-section {
   display: grid;
+  grid-template-columns: minmax(280px, 0.75fr) minmax(0, 1.25fr);
+  align-items: start;
+  gap: clamp(20px, 5vw, 72px);
+}
+
+/* Once the call closes, the invitation takes the full width of the hero. */
+.opportunities-intake:only-child {
+  background: var(--paper);
+}
+
+.opportunities-intake:only-child .expression-interest-section {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.opportunities-intake:only-child .expression-interest-panel {
   width: min(760px, 100%);
-  margin: 0 auto;
-  scroll-margin-top: 98px;
+  justify-self: center;
+}
+
+.expression-interest-section h1::before {
+  margin-bottom: 20px;
+}
+
+.expression-interest-section h2 {
+  font-size: clamp(28px, 3vw, 42px);
+}
+
+.expression-interest-section p {
+  margin: 12px 0 0;
+  color: var(--muted);
 }
 
 .selected-route-form,
@@ -121,10 +192,6 @@
 
 .selected-route-guidance p {
   margin: 0;
-}
-
-.selected-route-guidance p {
-  color: var(--muted);
 }
 
 .opportunity-route-selector {

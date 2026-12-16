@@ -31,7 +31,7 @@ export const homepageContent = {
     headline: siteMeta.missionPhrase,
     lede: siteMeta.mission,
     actions: [
-      { label: 'Express interest', href: '/opportunities' },
+      { label: 'Express interest', href: '/opportunities#express-interest' },
       { label: 'Meet the team', href: '/people' },
     ],
   },

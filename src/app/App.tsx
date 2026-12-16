@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, useEffect, useMemo, useState } from 'react'
 import { HomePage } from '../features/home/HomePage'
 import { NotFoundPage } from '../features/not-found/NotFoundPage'
 import { OpportunitiesPage } from '../features/opportunities/OpportunitiesPage'
@@ -10,7 +10,12 @@ import { SiteHeader } from '../ui/layout/SiteHeader'
 import { setDocumentMeta } from './documentMeta'
 import '../styles/site.css'
 
+// Let React wait for the whole page before it paints the header and footer.
+const PhdPage = lazy(() => import('../features/opportunities/PhdPage'))
+
+/** Share the header, navigation and footer across the public pages. */
 function App() {
+  // Each ordinary link starts a new document, so resolve the path just once.
   const route = useMemo(() => parseRoute(window.location.pathname), [])
   const isHomeRoute = route.name === 'home'
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -20,13 +25,6 @@ function App() {
   useEffect(() => {
     setDocumentMeta(getRouteMeta(route))
   }, [route])
-
-  const handleHomeHeroLogoVisibilityChange = useCallback(
-    (isVisible: boolean) => {
-      setIsHomeHeroLogoVisible(isVisible)
-    },
-    [],
-  )
 
   const showBrandLogo = !isHomeRoute || !isHomeHeroLogoVisible
 
@@ -43,15 +41,14 @@ function App() {
       />
       <main id="main-content">
         {route.name === 'home' && (
-          <HomePage
-            onHeroLogoVisibilityChange={handleHomeHeroLogoVisibilityChange}
-          />
+          <HomePage onHeroLogoVisibilityChange={setIsHomeHeroLogoVisible} />
         )}
         {route.name === 'people' && !route.slug && <PeoplePage />}
         {route.name === 'people' && route.slug && (
           <PersonDetailPage slug={route.slug} />
         )}
-        {route.name === 'opportunities' && <OpportunitiesPage />}
+        {route.name === 'opportunities' &&
+          (route.advert ? <PhdPage /> : <OpportunitiesPage />)}
         {route.name === 'not-found' && <NotFoundPage />}
       </main>
       <SiteFooter isBrandLinkEnabled={!isHomeRoute} />

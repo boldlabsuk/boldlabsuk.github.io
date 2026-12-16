@@ -6,8 +6,12 @@ import type {
 import {
   expressionOfInterestFormConfig,
   getExpressionOfInterestEmbedUrl,
-  opportunityRoutes,
+  phdAdvertPath,
+  phdApplicationsOpen,
+  visibleOpportunityRoutes,
 } from '../../content'
+import { PhdSummary } from './PhdSummary'
+import { useInitialFragment } from './useInitialFragment'
 
 const tallyEmbedScriptId = 'tally-embed-script'
 const tallyEmbedScriptSrc = 'https://tally.so/widgets/embed.js'
@@ -20,128 +24,110 @@ type TallyWindow = Window & {
 
 type OpportunitiesPageProps = {
   formConfig?: ExpressionOfInterestFormConfig | null
-  initialSelectedRouteSlug?: string
 }
 
+/** Present the formal call first and keep informal enquiries on this page. */
 export function OpportunitiesPage({
   formConfig = expressionOfInterestFormConfig,
-  initialSelectedRouteSlug,
 }: OpportunitiesPageProps = {}) {
-  const initialSelectedRoute = getOpportunityRoute(initialSelectedRouteSlug)
-  const [selectedRouteSlug, setSelectedRouteSlug] = useState(
-    initialSelectedRoute?.slug ?? '',
-  )
-  const selectedRoute = getOpportunityRoute(selectedRouteSlug)
+  useInitialFragment()
+
+  // When the call ends, the informal invitation becomes the page heading again.
+  const InterestHeading = phdApplicationsOpen ? 'h2' : 'h1'
 
   return (
     <>
-      <OpportunitiesHero />
-      <div className="home-section opportunities-intake">
-        <ExpressionOfInterestSection
-          formConfig={formConfig}
-          selectedRoute={selectedRoute}
-          selectedRouteSlug={selectedRouteSlug}
-          onSelectedRouteChange={setSelectedRouteSlug}
-        />
-      </div>
-      <BoldFellowsSection />
+      {phdApplicationsOpen && <OpportunitiesHero />}
+      <section
+        tabIndex={-1}
+        id="express-interest"
+        aria-labelledby="interest-title"
+        className="home-section opportunities-intake"
+      >
+        <div className="home-section-inner expression-interest-section">
+          <div>
+            <InterestHeading id="interest-title">
+              Express your interest in BOLD.
+            </InterestHeading>
+            <p>We may be in touch if a relevant opportunity arises.</p>
+          </div>
+          <InterestForm formConfig={formConfig} />
+        </div>
+      </section>
     </>
   )
 }
 
+/** Give the programme a single entry point above the informal form. */
 function OpportunitiesHero() {
+  // The same-tab link leaves the index in the visitor’s browser history.
   return (
     <section
       className="home-section opportunities-hero"
       aria-labelledby="opportunities-title"
     >
       <div className="home-section-inner opportunities-index-intro">
-        <h1 id="opportunities-title">Express your interest in BOLD.</h1>
-        <p>We may be in touch if a relevant opportunity arises.</p>
+        <h1 id="opportunities-title">Apply for a BOLD PhD</h1>
+        <PhdSummary />
+        <a className="button button-primary" href={phdAdvertPath}>
+          View programme and how to apply →
+        </a>
       </div>
     </section>
   )
 }
 
-function BoldFellowsSection() {
-  return (
-    <section
-      className="home-section opportunities-fellows"
-      aria-labelledby="bold-fellows-title"
-    >
-      <div className="home-section-inner split-section-layout">
-        <h2 className="home-section-title" id="bold-fellows-title">
-          BOLD Fellows
-        </h2>
-        <div className="section-prose">
-          <p>
-            Explore BOLD Fellowship opportunities through the University of
-            Oxford.
-          </p>
-          <a
-            className="button button-primary"
-            href="https://eng.ox.ac.uk/jobs/job-detail?vacancyID=187853"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            View Oxford job advert
-          </a>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function ExpressionOfInterestSection({
+/** Keep the selected route in step with the options visitors can see. */
+function InterestForm({
   formConfig,
-  selectedRoute,
-  selectedRouteSlug,
-  onSelectedRouteChange,
 }: {
   formConfig: ExpressionOfInterestFormConfig | null
-  selectedRoute: OpportunityRoute | undefined
-  selectedRouteSlug: string
-  onSelectedRouteChange: (slug: string) => void
 }) {
+  // Hold the chosen route itself so re-renders never scan the options.
+  const [selectedRoute, setSelectedRoute] = useState<OpportunityRoute>()
+
+  /** Resolve the selection directly, including a return to the placeholder. */
+  function selectInterest(event: React.ChangeEvent<HTMLSelectElement>) {
+    // The first option is the prompt, one place before the first real route.
+    setSelectedRoute(
+      visibleOpportunityRoutes[event.currentTarget.selectedIndex - 1],
+    )
+  }
+
   const embedUrl = selectedRoute
     ? getExpressionOfInterestEmbedUrl(selectedRoute, formConfig)
     : undefined
 
   return (
-    <section
-      className="expression-interest-section"
-      id="express-interest"
-      aria-label="Expression of Interest form"
-    >
-      <div className="expression-interest-panel">
-        <label
-          className="select-filter opportunity-route-selector"
-          htmlFor="opportunity-route-select"
+    <div className="expression-interest-panel">
+      <label
+        className="select-filter opportunity-route-selector"
+        htmlFor="opportunity-route-select"
+      >
+        <span>I’m interested in…</span>
+        <select
+          id="opportunity-route-select"
+          required
+          value={selectedRoute?.slug ?? ''}
+          onChange={selectInterest}
         >
-          <span>I’m interested in…</span>
-          <select
-            id="opportunity-route-select"
-            required
-            value={selectedRouteSlug}
-            onChange={(event) => onSelectedRouteChange(event.target.value)}
-          >
-            <option value="">Choose an area of interest</option>
-            {opportunityRoutes.map((route) => (
-              <option key={route.slug} value={route.slug}>
-                {route.title}
-              </option>
-            ))}
-          </select>
-        </label>
+          <option value="">Choose an area of interest</option>
+          {visibleOpportunityRoutes.map((route) => (
+            <option key={route.slug} value={route.slug}>
+              {route.title}
+            </option>
+          ))}
+        </select>
+      </label>
 
-        {selectedRoute ? (
-          <SelectedRouteForm embedUrl={embedUrl} route={selectedRoute} />
-        ) : null}
-      </div>
-    </section>
+      {selectedRoute ? (
+        <SelectedRouteForm embedUrl={embedUrl} route={selectedRoute} />
+      ) : null}
+    </div>
   )
 }
 
+/** Show the guidance and embedded form for one informal enquiry. */
 function SelectedRouteForm({
   embedUrl,
   route,
@@ -149,6 +135,7 @@ function SelectedRouteForm({
   embedUrl: string | undefined
   route: OpportunityRoute
 }) {
+  // Keep the guidance visible even if the form has not been configured.
   const autoResizeEmbedUrl = embedUrl
     ? getAutoResizeEmbedUrl(embedUrl)
     : undefined
@@ -179,56 +166,44 @@ function SelectedRouteForm({
   )
 }
 
+/** Ask Tally to fit the height of its questions. */
 function getAutoResizeEmbedUrl(embedUrl: string) {
+  // Keep the route parameter so the submission reaches the right category.
   const autoResizeEmbedUrl = new URL(embedUrl)
   autoResizeEmbedUrl.searchParams.set('dynamicHeight', '1')
   return autoResizeEmbedUrl.toString()
 }
 
+/** Connect the selected iframe to Tally’s shared resizing script. */
 function useTallyEmbedResizer(embedUrl: string | undefined) {
   useEffect(() => {
-    if (!embedUrl) {
+    if (!embedUrl) return
+
+    const tallyWindow = window as TallyWindow
+
+    /** Resize the iframe once the external script is available. */
+    function loadEmbeds() {
+      // Tally may be unavailable when a visitor blocks external scripts.
+      tallyWindow.Tally?.loadEmbeds?.()
+    }
+
+    // Later selections can use the widget already loaded for the first one.
+    if (tallyWindow.Tally?.loadEmbeds) {
+      loadEmbeds()
       return
     }
 
-    let cancelled = false
-    const tallyWindow = window as TallyWindow
-    const loadEmbeds = () => {
-      if (!cancelled) {
-        tallyWindow.Tally?.loadEmbeds?.()
-      }
+    let script = document.getElementById(tallyEmbedScriptId)
+    if (!script) {
+      const widget = document.createElement('script')
+      widget.id = tallyEmbedScriptId
+      widget.src = tallyEmbedScriptSrc
+      widget.async = true
+      script = document.body.appendChild(widget)
     }
 
-    if (tallyWindow.Tally?.loadEmbeds) {
-      loadEmbeds()
-      return () => {
-        cancelled = true
-      }
-    }
-
-    const existingScript = document.getElementById(tallyEmbedScriptId)
-    if (existingScript) {
-      existingScript.addEventListener('load', loadEmbeds)
-      return () => {
-        cancelled = true
-        existingScript.removeEventListener('load', loadEmbeds)
-      }
-    }
-
-    const script = document.createElement('script')
-    script.id = tallyEmbedScriptId
-    script.src = tallyEmbedScriptSrc
-    script.async = true
+    // A quick change of interest must detach the previous load listener.
     script.addEventListener('load', loadEmbeds)
-    document.body.appendChild(script)
-
-    return () => {
-      cancelled = true
-      script.removeEventListener('load', loadEmbeds)
-    }
+    return () => script.removeEventListener('load', loadEmbeds)
   }, [embedUrl])
-}
-
-function getOpportunityRoute(slug: string | undefined) {
-  return opportunityRoutes.find((route) => route.slug === slug)
 }

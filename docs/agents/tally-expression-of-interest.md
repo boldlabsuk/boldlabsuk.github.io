@@ -30,17 +30,20 @@ checks. The user's active Chrome tab was unchanged during verification.
 
 ## Website invitation
 
-> Express your interest in BOLD. We may be in touch if a relevant opportunity arises.
+The homepage’s “Express interest” link goes to `/opportunities#express-interest`.
+Visitors choose an area of interest to load the shared embedded form.
+Prospective PhD students apply separately through the Formal Application Path
+described in the BOLD PhD Advert.
 
-Use a welcoming, research-focused voice. A text hero with a restrained accent
-rule introduces the page, followed by a white section containing one
-“I’m interested in…” selector and one shared embedded form. Below the complete
-intake, a pale blue BOLD Fellows section uses the homepage's typography and
-spacing, with the sentence “Explore BOLD Fellowship opportunities through the
-University of Oxford.” and a
-[View Oxford job advert](https://eng.ox.ac.uk/jobs/job-detail?vacancyID=187853)
-button. The section remains below the form when the embed expands.
-Keep “Opportunities” in navigation and “Express interest” on the homepage.
+The site checks the visitor’s device clock on page load. Applications close at
+12 noon UK time on 27 January 2027.
+
+- Before the deadline, “Apply for a BOLD PhD” links from the top of
+  `/opportunities` to `/opportunities/phd`. The selector below offers the four
+  other choices and omits “PhD research”.
+- From the deadline, the Opportunities Index drops the advert and restores
+  “PhD research”. The archived advert stays at `/opportunities/phd`, marked
+  closed and without the external application button.
 
 ## Shared form contract
 
@@ -58,9 +61,10 @@ Keep “Opportunities” in navigation and “Express interest” on the homepag
 | research engineering | `research-engineers` |
 | collaboration or affiliation | `collaborators` |
 
+Tally accepts all five route values throughout the application cycle.
 Collaboration or affiliation includes experienced researchers seeking visits or
-longer-term connections. BOLD Fellows is an advert link, not a current intake
-option. Retain historical Fellows submissions in the existing register.
+longer-term connections. Retain historical Fellows submissions in the existing
+register.
 
 ## Published form configuration
 

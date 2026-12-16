@@ -15,7 +15,11 @@ import {
 } from '../src/content.ts'
 import { getPaperFilterOptions } from '../src/domain/papers.ts'
 import { getAuthors, getPerson } from '../src/domain/people.ts'
-import { getRouteMeta, parseRoute } from '../src/routing/routes.ts'
+import {
+  getActiveSection,
+  getRouteMeta,
+  parseRoute,
+} from '../src/routing/routes.ts'
 
 const placeholderPersonNames = [
   'Amara Singh',
@@ -117,7 +121,7 @@ test('homepage content exposes the approved controls and corrected document copy
   )
   assert.deepEqual(
     homepageContent.hero.actions.map((action) => action.href),
-    ['/opportunities', '/people'],
+    ['/opportunities#express-interest', '/people'],
   )
 
   assert.match(homepageText, /paradigm-breaking discoveries/)
@@ -157,7 +161,17 @@ test('launch routes exclude news and papers while content remains available', ()
   assert.deepEqual(parseRoute('/papers'), { name: 'not-found' })
 })
 
-test('Opportunity Routes remain structured content while child URLs are not public routes', () => {
+test('The PhD advert has its own address and stays in Opportunities', () => {
+  // Direct visits and a refresh on the static host must reach the same advert.
+  const advert = parseRoute('/opportunities/phd')
+  assert.equal(getActiveSection(advert), '/opportunities')
+  assert.deepEqual(parseRoute('/opportunities/phd/'), advert)
+  assert.equal(getRouteMeta(advert).title, 'BOLD PhD studentships | BOLD Lab')
+  assert.match(getRouteMeta(advert).description, /October 2027/)
+  assert.equal(parseRoute('/opportunities/phd/unknown').name, 'not-found')
+})
+
+test('Informal Opportunity Routes stay embedded in the index', () => {
   assert.deepEqual(
     opportunityRoutes.map((route) => [route.slug, route.title]),
     [

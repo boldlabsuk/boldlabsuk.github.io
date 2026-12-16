@@ -1,9 +1,11 @@
 import { registerHooks } from 'node:module'
 
-const staticAssetPattern = /\.(jpe?g|png|svg|webp)$/i
+const staticAssetPattern = /\.(css|jpe?g|png|svg|webp)$/i
 
 registerHooks({
+  /** Resolve static files relative to their importing component. */
   resolve(specifier, context, nextResolve) {
+    // Node can leave bundler-managed assets to the loader below.
     if (staticAssetPattern.test(specifier)) {
       return {
         format: 'module',
@@ -14,7 +16,9 @@ registerHooks({
 
     return nextResolve(specifier, context)
   },
+  /** Provide the asset reference when rendering outside a browser. */
   load(url, context, nextLoad) {
+    // Only static assets skip the regular TypeScript and JavaScript loaders.
     if (staticAssetPattern.test(url)) {
       return {
         format: 'module',

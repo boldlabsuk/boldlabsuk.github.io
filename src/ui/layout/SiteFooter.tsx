@@ -1,6 +1,7 @@
 import { navigation, siteMeta } from '../../content'
 import { SocialLinks } from '../cards/SocialLinks'
 
+/** Provide site navigation and contact links at the end of every page. */
 export function SiteFooter({
   isBrandLinkEnabled = true,
 }: {
@@ -11,8 +12,9 @@ export function SiteFooter({
   )?.href
   const xHref = siteMeta.socialLinks.find((link) => link.label === 'X')?.href
 
+  // The PhD contents use this landmark to recognise the end of the advert.
   return (
-    <footer className="site-footer">
+    <footer id="site-footer" className="site-footer">
       <div className="footer-inner">
         <FooterSummary isBrandLinkEnabled={isBrandLinkEnabled} />
 
@@ -51,11 +53,13 @@ export function SiteFooter({
   )
 }
 
+/** Show the lab identity with a home link on interior pages. */
 function FooterSummary({
   isBrandLinkEnabled,
 }: {
   isBrandLinkEnabled: boolean
 }) {
+  // Keep the same logo when a visitor is already on the homepage.
   const brandLogo = (
     <img
       className="brand-logo"

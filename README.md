@@ -37,7 +37,12 @@ npm run preview  # preview the production build locally
 - `/` - homepage and hero landing page
 - `/people` - people directory
 - `/people/[slug]` - optional person profile pages
-- `/opportunities` - join, visit, collaborate, and contact routes
+- `/opportunities` - current adverts and the embedded Expression of Interest form
+- `/opportunities/phd` - BOLD PhD Advert and formal application instructions
+
+The homepage’s “Express interest” link goes directly to
+`/opportunities#express-interest`. See the [intake guide](docs/agents/tally-expression-of-interest.md#website-invitation)
+for how the PhD deadline affects the advert and available form options.
 
 News and papers modules/content are retained in `src`, but those routes are not
 enabled for the launch site.

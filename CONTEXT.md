@@ -65,8 +65,12 @@ The central reviewable collection of submitted Expressions of Interest across al
 _Avoid_: Separate role inboxes, per-route spreadsheet silos
 
 **Opportunities Index**:
-The single public page for expressing interest in involvement with BOLD and finding the advertised BOLD Fellows opportunity.
-_Avoid_: Job board, separate route pages, repeated route detail
+The page where visitors find current BOLD adverts and submit an Expression of Interest.
+_Avoid_: Job board, separate Expression of Interest pages
+
+**BOLD PhD Advert**:
+The student-facing description of a BOLD PhD opportunity, its application deadline and the Formal Application Path.
+_Avoid_: PhD Expression of Interest, BOLD application form
 
 **Opportunity Route**:
 A public route through which someone can express interest in joining, visiting, working with, or collaborating with BOLD.

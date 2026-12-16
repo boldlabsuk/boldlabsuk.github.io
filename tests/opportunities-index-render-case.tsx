@@ -1,114 +1,59 @@
 import assert from 'node:assert/strict'
+import { mock } from 'node:test'
 import { JSDOM } from 'jsdom'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { OpportunitiesPage } from '../src/features/opportunities/OpportunitiesPage'
+// Arrive just before the last possible moment to apply.
+mock.timers.enable({
+  apis: ['Date'],
+  now: Date.parse('2027-01-27T11:59:59.999Z'),
+})
+const { OpportunitiesPage } = await import(
+  '../src/features/opportunities/OpportunitiesPage'
+)
+const { document } = new JSDOM(
+  renderToStaticMarkup(createElement(OpportunitiesPage)),
+).window
 
-const approvedRoutes = [
-  ['phd-students', 'PhD research'],
-  ['visiting-students', 'a student visit'],
-  ['masters-students', 'Master’s research'],
-  ['research-engineers', 'research engineering'],
-  ['collaborators', 'collaboration or affiliation'],
-]
-const document = renderPage().window.document
+assert.equal(document.querySelector('h1')?.textContent, 'Apply for a BOLD PhD')
+const link = document.querySelector('a[href="/opportunities/phd"]')
+assert.equal(link?.textContent, 'View programme and how to apply →')
+assert.equal(link.getAttribute('target'), null)
+assert.equal(document.querySelector('time')?.dateTime, '2027-01-27T12:00:00Z')
+const summary = document.body.textContent ?? ''
+assert.match(summary, /10 fully funded studentships/)
+assert.match(summary, /October 2027 entry/)
+assert.match(summary, /3–4 years/)
+assert.match(summary, /Full-time/)
+assert.match(summary, /Wednesday 27 January 2027, 12 noon UK time/)
+assert.doesNotMatch(summary, /BOLD Fellows|Fellowship|Oxford job advert/i)
+assert.equal(document.querySelector('a[href*="187853"]'), null)
+
+// Informal visitors should land on the invitation and the untouched selector.
+const form = document.getElementById('express-interest')
+assert.ok(form)
+assert.ok(
+  link.compareDocumentPosition(form) &
+    document.defaultView.Node.DOCUMENT_POSITION_FOLLOWING,
+)
 assert.equal(
-  document.querySelector('h1')?.textContent,
+  form.querySelector('h2')?.textContent,
   'Express your interest in BOLD.',
 )
-assert.equal(
-  document.querySelector('.opportunities-index-intro p')?.textContent,
-  'We may be in touch if a relevant opportunity arises.',
+assert.match(
+  form.textContent,
+  /We may be in touch if a relevant opportunity arises\./,
 )
-assert.equal(document.querySelectorAll('select').length, 1)
-assert.equal(
-  document
-    .querySelector('label')
-    ?.textContent?.trim()
-    .startsWith('I’m interested in…'),
-  true,
-)
-assert.equal(document.querySelector('select')?.required, true)
-assert.deepEqual(
-  [...document.querySelectorAll('option')].map((option) => [
-    option.value,
-    option.textContent,
-  ]),
-  [['', 'Choose an area of interest'], ...approvedRoutes],
-)
-assert.equal(document.querySelector('select')?.value, '')
-assert.equal(document.querySelector('iframe'), null)
-assert.equal(document.querySelector('.opportunity-route-index'), null)
 assert.doesNotMatch(
-  document.body.textContent ?? '',
+  form.textContent,
   /\bapply\b|what we look for|exceptional candidates/i,
 )
-assertFellowsAfterForm(document)
-
-for (const [slug, title] of approvedRoutes) {
-  const selected = renderPage({ initialSelectedRouteSlug: slug }).window
-    .document
-  assertFellowsAfterForm(selected)
-  const iframe = selected.querySelector('iframe')
-  assert.ok(iframe)
-  assert.equal(selected.querySelector('select')?.value, slug)
-  assert.equal(iframe.title, `${title} Expression of Interest form`)
-  const embedUrl = new URL(iframe.src)
-  assert.equal(embedUrl.origin, 'https://tally.so')
-  assert.equal(embedUrl.pathname, '/embed/A7aa0W')
-  assert.equal(embedUrl.searchParams.get('route'), slug)
-  assert.equal(embedUrl.searchParams.get('dynamicHeight'), '1')
-}
-
-const collaborators = renderPage({ initialSelectedRouteSlug: 'collaborators' })
-  .window.document
+assert.equal(document.querySelectorAll('select').length, 1)
 assert.match(
-  collaborators.querySelector('.selected-route-guidance')?.textContent ?? '',
-  /experienced researchers seeking visits or longer-term affiliations/,
+  form.querySelector('label')?.textContent ?? '',
+  /I’m interested in…/,
 )
-const fallback = renderPage({
-  formConfig: null,
-  initialSelectedRouteSlug: 'research-engineers',
-}).window.document
-assert.match(fallback.body.textContent, /Form coming soon/)
-assert.equal(
-  fallback.querySelector('.empty-state p')?.textContent,
-  'Please check back later to express your interest in BOLD.',
-)
-assert.equal(fallback.querySelector('iframe'), null)
-assertFellowsAfterForm(fallback)
-assert.equal(
-  renderPage({
-    initialSelectedRouteSlug: 'fellows',
-  }).window.document.querySelector('iframe'),
-  null,
-)
-
-function renderPage(props = {}) {
-  return new JSDOM(
-    renderToStaticMarkup(createElement(OpportunitiesPage, props)),
-  )
-}
-
-function assertFellowsAfterForm(page: Document) {
-  const form = page.querySelector('#express-interest')
-  const fellows = page.querySelector(
-    'section[aria-labelledby="bold-fellows-title"]',
-  )
-  assert.ok(form)
-  assert.ok(fellows)
-  assert.equal(fellows.querySelector('h2')?.textContent, 'BOLD Fellows')
-  const advertUrl = 'https://eng.ox.ac.uk/jobs/job-detail?vacancyID=187853'
-  const links = page.querySelectorAll(`a[href="${advertUrl}"]`)
-  assert.equal(links.length, 1)
-  assert.ok(fellows.contains(links[0]))
-  assert.equal(links[0]?.textContent?.trim(), 'View Oxford job advert')
-  assert.equal(links[0]?.getAttribute('target'), '_blank')
-  assert.equal(links[0]?.getAttribute('rel'), 'noopener noreferrer')
-  assert.ok(page.defaultView)
-  assert.ok(
-    form.compareDocumentPosition(fellows) &
-      page.defaultView.Node.DOCUMENT_POSITION_FOLLOWING,
-  )
-}
+assert.equal(form.querySelector('select')?.required, true)
+assert.equal(form.querySelector('select')?.value, '')
+assert.equal(document.querySelector('iframe'), null)

@@ -1,14 +1,28 @@
 import { siteMeta } from './site.ts'
 import type { Opportunity, OpportunityRoute, OpportunityType } from './types.ts'
 
-export const opportunityRoutes: OpportunityRoute[] = [
-  {
-    slug: 'phd-students',
-    title: 'PhD research',
-    description:
-      'For prospective PhD researchers whose interests connect with BOLD’s research.',
-    prefillValue: 'phd-students',
-  },
+export const phdAdvertPath = '/opportunities/phd'
+export const phdEntry = 'October 2027'
+export const phdPlaces = 10
+export const phdDuration = '3–4 years'
+
+// Static link previews must still describe the pages after the deadline.
+export const opportunitiesMeta = {
+  title: `Opportunities | ${siteMeta.name}`,
+  description:
+    'Explore opportunities and express your interest in joining BOLD.',
+}
+
+export const phdAdvertMeta = {
+  title: `BOLD PhD studentships | ${siteMeta.name}`,
+  description: `Fully funded doctoral research in AI across Oxford, Imperial College London and UCL for ${phdEntry} entry.`,
+}
+
+// Take one reading on page load so an open form never changes under the visitor.
+export const phdDeadline = '2027-01-27T12:00:00Z'
+export const phdApplicationsOpen = Date.now() < Date.parse(phdDeadline)
+
+const ongoingOpportunityRoutes: OpportunityRoute[] = [
   {
     slug: 'visiting-students',
     title: 'a student visit',
@@ -37,6 +51,22 @@ export const opportunityRoutes: OpportunityRoute[] = [
     prefillValue: 'collaborators',
   },
 ]
+
+// The form backend keeps all five codes even during formal recruitment.
+export const opportunityRoutes: OpportunityRoute[] = [
+  {
+    slug: 'phd-students',
+    title: 'PhD research',
+    description:
+      'For prospective PhD researchers whose interests connect with BOLD’s research.',
+    prefillValue: 'phd-students',
+  },
+  ...ongoingOpportunityRoutes,
+]
+
+export const visibleOpportunityRoutes = phdApplicationsOpen
+  ? ongoingOpportunityRoutes
+  : opportunityRoutes
 
 export const opportunities: Opportunity[] = [
   {

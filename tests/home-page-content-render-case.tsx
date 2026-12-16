@@ -5,7 +5,10 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { HomePage } from '../src/features/home/HomePage'
 
 const homePage = renderToStaticMarkup(createElement(HomePage))
-assert.match(homePage, /href="\/opportunities">Express interest<\/a>/)
+assert.match(
+  homePage,
+  /href="\/opportunities#express-interest">Express interest<\/a>/,
+)
 assert.doesNotMatch(homePage, />Join BOLD<\/a>/)
 const renderedText = homePage
   .replace(/<[^>]+>/g, ' ')
