@@ -459,11 +459,12 @@ export const phdSections = [
       <>
         <p>
           For more information about BOLD, its research activities and academic
-          community, please visit the <a href="/">BOLD Laboratory website</a> or
-          email BOLD Lab at{' '}
-          <a href="mailto:boldexec-team@eng.ox.ac.uk">
-            boldexec-team@eng.ox.ac.uk
-          </a>
+          community, please visit the{' '}
+          <a href="https://bold-lab.ai/">BOLD Laboratory website</a> or ask any
+          relevant questions in our{' '}
+          <ExternalLink href="https://www.reddit.com/r/BOLDLab/comments/1ymbpet/bold_phd_ask_us_anything/">
+            dedicated sub-reddit
+          </ExternalLink>
           .
         </p>
         <p>

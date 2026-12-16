@@ -51,7 +51,22 @@ assert.match(document.body.textContent, /UKRI5481/)
 assert.match(document.body.textContent, /£4,000/)
 assert.match(document.body.textContent, /Tim Rocktäschel/)
 assert.match(document.body.textContent, /Shimon Whiteson/)
-assert.ok(document.querySelector('a[href="mailto:boldexec-team@eng.ox.ac.uk"]'))
+
+// Direct readers to the lab website and the PhD discussion in both advert states.
+const contact = document.querySelector('#further-information + p')
+assert.ok(contact)
+assert.equal(
+  contact.textContent,
+  'For more information about BOLD, its research activities and academic community, please visit the BOLD Laboratory website or ask any relevant questions in our dedicated sub-reddit.',
+)
+const [website, discussion] = contact.querySelectorAll('a')
+assert.equal(website.textContent, 'BOLD Laboratory website')
+assert.equal(website.href, 'https://bold-lab.ai/')
+assert.equal(discussion.textContent, 'dedicated sub-reddit')
+assert.equal(
+  discussion.href,
+  'https://www.reddit.com/r/BOLDLab/comments/1ymbpet/bold_phd_ask_us_anything/',
+)
 
 // The score table on page six is an image. Students need readable rows and headings.
 const table = document.querySelector('table')
