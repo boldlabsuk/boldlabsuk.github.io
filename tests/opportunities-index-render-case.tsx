@@ -4,10 +4,13 @@ import { JSDOM } from 'jsdom'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-// Arrive just before the last possible moment to apply.
+// Visit just before each application deadline.
+const uclOpen = process.argv[2] === 'ucl-open'
 mock.timers.enable({
   apis: ['Date'],
-  now: Date.parse('2027-01-27T11:59:59.999Z'),
+  now: Date.parse(
+    uclOpen ? '2027-01-08T11:59:59.999Z' : '2027-01-27T11:59:59.999Z',
+  ),
 })
 const { OpportunitiesPage } = await import(
   '../src/features/opportunities/OpportunitiesPage'
@@ -42,6 +45,22 @@ assert.deepEqual(
     ],
   ],
 )
+
+// The UCL deadline belongs to its own paragraph, separate from the Oxford advice.
+if (uclOpen) {
+  const ucl = routes.nextElementSibling
+  assert.ok(ucl)
+  assert.match(ucl.textContent, /two BOLD PhD studentships/)
+  assert.match(ucl.textContent, /Apply separately to UCL/)
+  assert.equal(
+    ucl.querySelector('a')?.href,
+    'https://www.ucl.ac.uk/study/doctoral-school/funding/epsrc-doctoral-funding/epsrc-prospective-doctoral-students/ucl-epsrc-doctoral-landscape-award-uela-studentships',
+  )
+  assert.equal(ucl.querySelector('time')?.dateTime, '2027-01-08T12:00:00Z')
+  assert.match(ucl.textContent, /12 noon UK time on 8 January 2027/)
+} else {
+  assert.doesNotMatch(document.body.textContent, /UELA/)
+}
 
 assert.equal(document.querySelector('time')?.dateTime, '2027-01-27T12:00:00Z')
 const summary = document.body.textContent ?? ''

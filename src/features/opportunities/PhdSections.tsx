@@ -6,7 +6,7 @@ import {
 } from '../../content'
 import { ExternalLink } from '../../ui/primitives/ExternalLink'
 
-import { applicationDeadline } from './PhdSummary'
+import { applicationDeadline, uclStudentships } from './PhdSummary'
 
 const engineeringScience =
   'https://www.ox.ac.uk/admissions/graduate/courses/dphil-engineering-science'
@@ -214,6 +214,7 @@ export const phdSections = [
           The studentships are funded through UKRI5481: BOLD Fundamental AI
           Research Lab – Studentships.
         </p>
+        {uclStudentships}
       </>
     ),
   },

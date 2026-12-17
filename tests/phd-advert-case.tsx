@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 // A direct arrival should make sense without any previous browser history.
 const closed = process.argv[2] === 'closed'
-const arrival = closed ? '2027-01-27T12:00:01Z' : '2027-01-27T11:59:59Z'
+const arrival = closed ? '2027-01-27T12:00:01Z' : '2027-01-08T11:59:59Z'
 mock.timers.enable({ apis: ['Date'], now: Date.parse(arrival) })
 const { default: PhdPage } = await import(
   '../src/features/opportunities/PhdPage'
@@ -17,6 +17,17 @@ const links = document.querySelectorAll('a')
 assert.match(document.querySelector('h1')?.textContent ?? '', /BOLD PhD/)
 assert.equal(document.querySelector('iframe'), null)
 assert.match(document.body.textContent, /10 fully funded studentships/)
+// Direct visitors can find UCL's separate application alongside the funding terms.
+const funding = document.getElementById('funding-and-costs')?.parentElement
+assert.ok(funding)
+const ucl = funding.querySelector(
+  'a[href*="ucl-epsrc-doctoral-landscape-award"]',
+)
+assert.equal(
+  ucl?.textContent ?? null,
+  closed ? null : 'EPSRC Doctoral Landscape Award (UELA)',
+)
+
 for (const link of [links[0], links[links.length - 1]]) {
   assert.equal(link.textContent, '← All opportunities')
   assert.equal(link.getAttribute('href'), '/opportunities')

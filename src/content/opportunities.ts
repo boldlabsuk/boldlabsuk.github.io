@@ -18,9 +18,13 @@ export const phdAdvertMeta = {
   description: `Fully funded doctoral research in AI across Oxford, Imperial College London and UCL for ${phdEntry} entry.`,
 }
 
-// Take one reading on page load so an open form never changes under the visitor.
 export const phdDeadline = '2027-01-27T12:00:00Z'
-export const phdApplicationsOpen = Date.now() < Date.parse(phdDeadline)
+export const uelaDeadline = '2027-01-08T12:00:00Z'
+
+// Take one reading on page load so an open form never changes under the visitor.
+const pageLoadTime = Date.now()
+export const phdApplicationsOpen = pageLoadTime < Date.parse(phdDeadline)
+export const uelaApplicationsOpen = pageLoadTime < Date.parse(uelaDeadline)
 
 const ongoingOpportunityRoutes: OpportunityRoute[] = [
   {

@@ -11,7 +11,7 @@ import {
   visibleOpportunityRoutes,
 } from '../../content'
 import { ExternalLink } from '../../ui/primitives/ExternalLink'
-import { PhdSummary } from './PhdSummary'
+import { PhdSummary, uclStudentships } from './PhdSummary'
 import { useInitialFragment } from './useInitialFragment'
 
 const tallyEmbedScriptId = 'tally-embed-script'
@@ -86,6 +86,7 @@ function OpportunitiesHero() {
           separate applications in parallel — one for the BOLD PhD and one for
           each CDT.
         </p>
+        {uclStudentships}
       </div>
     </section>
   )

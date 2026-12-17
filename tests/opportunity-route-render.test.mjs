@@ -22,6 +22,11 @@ const scenarios = [
   ],
   [
     'opportunities-index-render-case.tsx',
+    'UCL studentships have a separate application and earlier deadline',
+    'ucl-open',
+  ],
+  [
+    'opportunities-index-render-case.tsx',
     'Opportunities Index leads with the funded PhD and keeps the informal invitation separate',
   ],
   [

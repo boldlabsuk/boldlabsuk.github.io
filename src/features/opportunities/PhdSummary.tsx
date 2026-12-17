@@ -4,10 +4,27 @@ import {
   phdDuration,
   phdEntry,
   phdPlaces,
+  uelaApplicationsOpen,
+  uelaDeadline,
 } from '../../content'
+import { ExternalLink } from '../../ui/primitives/ExternalLink'
 
 export const applicationDeadline = (
   <time dateTime={phdDeadline}>Wednesday 27 January 2027, 12 noon UK time</time>
+)
+
+export const uclStudentships = uelaApplicationsOpen && (
+  <p className="phd-funding-routes">
+    UCL also offers two BOLD PhD studentships via its{' '}
+    <ExternalLink href="https://www.ucl.ac.uk/study/doctoral-school/funding/epsrc-doctoral-funding/epsrc-prospective-doctoral-students/ucl-epsrc-doctoral-landscape-award-uela-studentships">
+      EPSRC Doctoral Landscape Award (UELA)
+    </ExternalLink>
+    . Apply separately to UCL by{' '}
+    <strong>
+      <time dateTime={uelaDeadline}>12 noon UK time on 8 January 2027</time>
+    </strong>
+    .
+  </p>
 )
 
 /** Show the information students need before reading the full advert. */
