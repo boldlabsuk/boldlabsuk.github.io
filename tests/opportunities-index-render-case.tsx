@@ -24,8 +24,11 @@ const link = document.querySelector('a[href="/opportunities/phd"]')
 assert.equal(link?.textContent, 'View programme and how to apply →')
 assert.equal(link.getAttribute('target'), null)
 
-// Show both Oxford routes directly below the main application link.
-const routes = link.nextElementSibling
+// Introduce the other routes after the main application link.
+const pathsHeading = link.nextElementSibling
+assert.equal(pathsHeading?.tagName, 'H2')
+assert.equal(pathsHeading.textContent, 'Additional Paths to a PhD with BOLD')
+const routes = pathsHeading.nextElementSibling
 assert.ok(routes)
 assert.match(routes.textContent, /funded PhD with BOLD/)
 assert.match(routes.textContent, /three separate applications in parallel/)

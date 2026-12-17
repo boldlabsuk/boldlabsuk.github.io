@@ -73,6 +73,7 @@ function OpportunitiesHero() {
         <a className="button button-primary" href={phdAdvertPath}>
           View programme and how to apply →
         </a>
+        <h2>Additional Paths to a PhD with BOLD</h2>
         <p className="phd-funding-routes">
           Oxford’s{' '}
           <ExternalLink href="https://www.ox.ac.uk/admissions/graduate/courses/cdt-autonomous-intelligent-machines-and-systems">
