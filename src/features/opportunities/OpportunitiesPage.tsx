@@ -76,16 +76,18 @@ function OpportunitiesHero() {
         <h2>Additional Paths to a PhD with BOLD</h2>
         <p className="phd-funding-routes">
           Oxford’s{' '}
-          <ExternalLink href="https://www.ox.ac.uk/admissions/graduate/courses/cdt-autonomous-intelligent-machines-and-systems">
-            AIMS CDT
-          </ExternalLink>{' '}
-          and{' '}
           <ExternalLink href="https://www.ox.ac.uk/admissions/graduate/courses/cdt-foundations-of-artificial-intelligence-sci-disc">
             Foundations of AI for Scientific Discovery CDT
           </ExternalLink>{' '}
-          may also lead to a funded PhD with BOLD. We recommend submitting three
-          separate applications in parallel — one for the BOLD PhD and one for
-          each CDT.
+          and{' '}
+          <ExternalLink href="https://www.ox.ac.uk/admissions/graduate/courses/cdt-autonomous-intelligent-machines-and-systems">
+            AIMS CDT
+          </ExternalLink>{' '}
+          are also viable routes for a funded PhD with BOLD. To maximise
+          opportunities, we recommend submitting those applications in parallel.{' '}
+          <br />
+          The deadlines are <strong>6 January</strong> and{' '}
+          <strong>27th of January 2027</strong> at noon UK respectively.
         </p>
         {uclStudentships}
       </div>

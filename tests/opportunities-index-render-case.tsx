@@ -30,8 +30,10 @@ assert.equal(pathsHeading?.tagName, 'H2')
 assert.equal(pathsHeading.textContent, 'Additional Paths to a PhD with BOLD')
 const routes = pathsHeading.nextElementSibling
 assert.ok(routes)
-assert.match(routes.textContent, /funded PhD with BOLD/)
-assert.match(routes.textContent, /three separate applications in parallel/)
+assert.equal(
+  routes.textContent,
+  'Oxford’s Foundations of AI for Scientific Discovery CDT and AIMS CDT are also viable routes for a funded PhD with BOLD. To maximise opportunities, we recommend submitting those applications in parallel. The deadlines are 6 January and 27th of January 2027 at noon UK respectively.',
+)
 assert.deepEqual(
   Array.from(routes.querySelectorAll('a'), (course) => [
     course.textContent,
@@ -39,12 +41,12 @@ assert.deepEqual(
   ]),
   [
     [
-      'AIMS CDT',
-      'https://www.ox.ac.uk/admissions/graduate/courses/cdt-autonomous-intelligent-machines-and-systems',
-    ],
-    [
       'Foundations of AI for Scientific Discovery CDT',
       'https://www.ox.ac.uk/admissions/graduate/courses/cdt-foundations-of-artificial-intelligence-sci-disc',
+    ],
+    [
+      'AIMS CDT',
+      'https://www.ox.ac.uk/admissions/graduate/courses/cdt-autonomous-intelligent-machines-and-systems',
     ],
   ],
 )
