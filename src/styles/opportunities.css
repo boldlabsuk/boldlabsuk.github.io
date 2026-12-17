@@ -52,9 +52,22 @@ main {
   text-wrap: balance;
 }
 
-.phd-introduction {
+.phd-introduction,
+.phd-funding-routes {
   max-width: 700px;
+}
+
+.phd-introduction {
   font-size: clamp(17px, 1.45vw, 20px);
+}
+
+.phd-funding-routes a {
+  color: var(--blue);
+  text-underline-offset: 3px;
+}
+
+.phd-funding-routes a:hover {
+  color: var(--ink);
 }
 
 .phd-facts,

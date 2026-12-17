@@ -10,6 +10,7 @@ import {
   phdApplicationsOpen,
   visibleOpportunityRoutes,
 } from '../../content'
+import { ExternalLink } from '../../ui/primitives/ExternalLink'
 import { PhdSummary } from './PhdSummary'
 import { useInitialFragment } from './useInitialFragment'
 
@@ -58,7 +59,7 @@ export function OpportunitiesPage({
   )
 }
 
-/** Give the programme a single entry point above the informal form. */
+/** Present the BOLD PhD and related funding routes above the informal form. */
 function OpportunitiesHero() {
   // The same-tab link leaves the index in the visitor’s browser history.
   return (
@@ -72,6 +73,19 @@ function OpportunitiesHero() {
         <a className="button button-primary" href={phdAdvertPath}>
           View programme and how to apply →
         </a>
+        <p className="phd-funding-routes">
+          Oxford’s{' '}
+          <ExternalLink href="https://www.ox.ac.uk/admissions/graduate/courses/cdt-autonomous-intelligent-machines-and-systems">
+            AIMS CDT
+          </ExternalLink>{' '}
+          and{' '}
+          <ExternalLink href="https://www.ox.ac.uk/admissions/graduate/courses/cdt-foundations-of-artificial-intelligence-sci-disc">
+            Foundations of AI for Scientific Discovery CDT
+          </ExternalLink>{' '}
+          may also lead to a funded PhD with BOLD. We recommend submitting three
+          separate applications in parallel — one for the BOLD PhD and one for
+          each CDT.
+        </p>
       </div>
     </section>
   )
