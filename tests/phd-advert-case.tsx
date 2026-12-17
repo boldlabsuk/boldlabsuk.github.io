@@ -52,21 +52,18 @@ assert.match(document.body.textContent, /£4,000/)
 assert.match(document.body.textContent, /Tim Rocktäschel/)
 assert.match(document.body.textContent, /Shimon Whiteson/)
 
-// Direct readers to the lab website and the PhD discussion in both advert states.
+// Direct readers to the lab website and admissions team in both advert states.
 const contact = document.querySelector('#further-information + p')
 assert.ok(contact)
 assert.equal(
   contact.textContent,
-  'For more information about BOLD, its research activities and academic community, please visit the BOLD Laboratory website or ask any relevant questions in our dedicated sub-reddit.',
+  'For more information about BOLD, its research activities and academic community, please visit the BOLD Laboratory website or email postgraduate.admissions@eng.ox.ac.uk.',
 )
-const [website, discussion] = contact.querySelectorAll('a')
+const [website, email] = contact.querySelectorAll('a')
 assert.equal(website.textContent, 'BOLD Laboratory website')
 assert.equal(website.href, 'https://bold-lab.ai/')
-assert.equal(discussion.textContent, 'dedicated sub-reddit')
-assert.equal(
-  discussion.href,
-  'https://www.reddit.com/r/BOLDLab/comments/1ymbpet/bold_phd_ask_us_anything/',
-)
+assert.equal(email.textContent, 'postgraduate.admissions@eng.ox.ac.uk')
+assert.equal(email.href, 'mailto:postgraduate.admissions@eng.ox.ac.uk')
 
 // The score table on page six is an image. Students need readable rows and headings.
 const table = document.querySelector('table')
@@ -114,6 +111,10 @@ if (closed) {
   )
   assert.equal(document.querySelector('header a[href="#how-to-apply"]'), null)
 } else {
+  assert.equal(
+    guidance.querySelector('p')?.textContent,
+    'Applications are invited from outstanding candidates interested in undertaking doctoral research in fundamental artificial intelligence within the BOLD Laboratory. If you have already applied for a DPhil with Jakob Foerster, you do not need to reapply as you will be considered for all funding opportunities.',
+  )
   assert.match(
     guidance.textContent,
     /Wednesday 27 January 2027, 12 noon UK time/,

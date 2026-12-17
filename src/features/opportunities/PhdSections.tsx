@@ -371,7 +371,9 @@ export const phdSections = [
           <p>
             Applications are invited from outstanding candidates interested in
             undertaking doctoral research in fundamental artificial intelligence
-            within the BOLD Laboratory.
+            within the BOLD Laboratory. If you have already applied for a DPhil
+            with Jakob Foerster, you do not need to reapply as you will be
+            considered for all funding opportunities.
           </p>
         ) : (
           <p>
@@ -460,11 +462,10 @@ export const phdSections = [
         <p>
           For more information about BOLD, its research activities and academic
           community, please visit the{' '}
-          <a href="https://bold-lab.ai/">BOLD Laboratory website</a> or ask any
-          relevant questions in our{' '}
-          <ExternalLink href="https://www.reddit.com/r/BOLDLab/comments/1ymbpet/bold_phd_ask_us_anything/">
-            dedicated sub-reddit
-          </ExternalLink>
+          <a href="https://bold-lab.ai/">BOLD Laboratory website</a> or email{' '}
+          <a href="mailto:postgraduate.admissions@eng.ox.ac.uk">
+            postgraduate.admissions@eng.ox.ac.uk
+          </a>
           .
         </p>
         <p>
