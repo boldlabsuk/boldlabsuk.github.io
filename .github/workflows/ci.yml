@@ -86,8 +86,16 @@ jobs:
           VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
           VERCEL_TELEMETRY_DISABLED: 1
         run: |
-          url=$("$RUNNER_TEMP/cli/node_modules/.bin/vercel" deploy \
-            --cwd "$RUNNER_TEMP/website" --environment preview --non-interactive)
+          set -eo pipefail
+          url=$(
+            cd "$RUNNER_TEMP/website"
+            "$RUNNER_TEMP/cli/node_modules/.bin/vercel" deploy \
+              --environment preview --non-interactive --json |
+              jq -er '.deployment |
+                select(.readyState == "READY" and .environment == "preview") |
+                select(.deploymentProtection | index("vercel_authentication")) |
+                .url'
+          )
           [[ "$url" =~ ^https://[a-z0-9-]+\.vercel\.app$ ]] || exit 1
           node scripts/verify-deployment.mjs preview "$url"
           echo "[Open the protected website preview]($url)" >> "$GITHUB_STEP_SUMMARY"

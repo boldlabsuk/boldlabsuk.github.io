@@ -70,7 +70,15 @@ export async function verifyProtectedPreview(origin) {
   ]) {
     const response = await request(origin, path)
     await response.body?.cancel()
-    if (response.status !== 401 && response.status !== 403) {
+    if (response.status === 401 || response.status === 403) continue
+    const login = URL.parse(response.headers.get('location') ?? '')
+    if (
+      response.status !== 302 ||
+      login?.origin !== 'https://vercel.com' ||
+      login.pathname !== '/sso-api' ||
+      !login.searchParams.get('nonce') ||
+      login.searchParams.get('url') !== new URL(path, origin).href
+    ) {
       throw new Error(`Preview protection was not confirmed on ${path}`)
     }
   }

@@ -72,3 +72,13 @@ test('A working API with an exposed source file fails verification', async (t) =
   })
   await assert.rejects(verifyHostedMock(origin), /unexpected public path/i)
 })
+
+test('A protected preview may redirect to Vercel sign-in for the exact requested route', async (t) => {
+  const origin = await hostedSite(t, (req, res) => {
+    const signIn = new URL('https://vercel.com/sso-api')
+    signIn.searchParams.set('url', origin + req.url)
+    signIn.searchParams.set('nonce', 'verification')
+    res.writeHead(302, { location: signIn.href }).end()
+  })
+  await verifyProtectedPreview(origin)
+})

@@ -17,7 +17,7 @@ preview. BOLD.OS will eventually replace the public mock under the same
 
 ## Prepare uploads
 
-Use Node.js 24, Git and Vercel CLI 69.5.0. Sign in with `vercel login` and
+Use Node.js 24, Git, jq and Vercel CLI 69.5.0. Sign in with `vercel login` and
 check the account with `vercel whoami` and `vercel teams ls`. Keep tokens and
 CLI configuration outside the upload directories. Run from a reviewed checkout.
 
@@ -62,8 +62,8 @@ project with no custom domains.
 mkdir -p "$work/empty/public"
 printf '%s\n' 'Unavailable' > "$work/empty/public/404.html"
 printf '%s\n' '{"framework":null,"outputDirectory":"public"}' > "$work/empty/vercel.json"
-vercel deploy --cwd "$work/empty" --scope "$team" --project bold-website \
-  --prod --skip-domain --non-interactive
+(cd "$work/empty" && vercel deploy --scope "$team" --project bold-website \
+  --prod --skip-domain --non-interactive)
 ```
 
 ## Publish the reviewed mock
@@ -73,9 +73,9 @@ Publishing this alias is a separate content operation. Website previews
 never update it. Check the file list from the dry run before publishing.
 
 ```sh
-vercel deploy --cwd "$work/mock" --scope "$team" --project bold-content-mock --dry
-mockDeployment=$(vercel deploy --cwd "$work/mock" --scope "$team" \
-  --project bold-content-mock --prod --non-interactive)
+(cd "$work/mock" && vercel deploy --scope "$team" --project bold-content-mock --dry)
+mockDeployment=$(cd "$work/mock" && vercel deploy --scope "$team" \
+  --project bold-content-mock --prod --non-interactive --json | jq -er .deployment.url)
 vercel inspect "$mockDeployment" --scope "$team"
 ```
 
@@ -92,25 +92,28 @@ vercel env add BOLD_OS_STAGING_API_BASE_URL --scope "$team" --project bold-websi
 ## Deploy and verify a preview
 
 ```sh
-vercel deploy --cwd "$work/site" --scope "$team" --project bold-website --dry
-url=$(vercel deploy --cwd "$work/site" --scope "$team" --project bold-website \
-  --environment preview --non-interactive)
+(cd "$work/site" && vercel deploy --scope "$team" --project bold-website --dry)
+url=$(cd "$work/site" && vercel deploy --scope "$team" --project bold-website \
+  --environment preview --non-interactive --json | \
+  jq -er '.deployment | select(.environment == "preview") | .url')
 vercel inspect "$url" --scope "$team"
 node scripts/verify-deployment.mjs preview "$url"
 ```
 
 Confirm the target is Preview and the deployment is ready. The anonymous
-check requires HTTP 401 or 403 on the home, directory, profile, opportunity
-and sitemap routes. Check the rendered site separately with a signed-in
+check requires HTTP 401, HTTP 403 or a redirect to Vercel sign-in with a
+nonce and the correct return URL on each checked route. Check the rendered site separately with a signed-in
 account. For CLI checks link an empty directory to the same website project.
 
 ```sh
 mkdir "$work/review"
 vercel link --cwd "$work/review" --scope "$team" --project bold-website --yes
-vercel curl /people --cwd "$work/review" --deployment "$url" -- --fail --silent --show-error
-vercel curl /people/joao-henriques --cwd "$work/review" --deployment "$url" -- --fail --silent --show-error
+(cd "$work/review" && vercel curl /people --deployment "$url" -- --fail --silent --show-error)
+(cd "$work/review" && vercel curl /people/joao-henriques --deployment "$url" -- --fail --silent --show-error)
 ```
 
+The CLI can create a project-wide automation bypass secret during these
+checks. Revoke any temporary bypass once checks are complete.
 Check that the directory and profile contain the expected researcher and a
 portrait from the mock origin. Share only the protected URL with authorised
 reviewers. Keep credentials, access links and protection bypass values out of
