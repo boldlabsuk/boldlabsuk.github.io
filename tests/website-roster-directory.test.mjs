@@ -4,7 +4,10 @@ import { access, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import test from 'node:test'
 import { canonicalPeopleResearchAreas, people } from '../src/content/people.ts'
-import { buildPeopleDirectoryViewModel } from '../src/domain/people.ts'
+import {
+  buildPeopleDirectoryViewModel,
+  getPerson,
+} from '../src/domain/people.ts'
 import { allFilterValue } from '../src/domain/shared.ts'
 import { emptyFilters } from './fixtures/website-roster.mjs'
 import * as fixtures from './fixtures/website-roster-directory.mjs'
@@ -78,13 +81,62 @@ test('Full Website Roster builds the real sectioned People Directory', () => {
   assertCompactPublicListings(listings, listingBySlug)
 })
 
+/** Check the profile students reach from João's unaccented URL. */
+function checkJoaoProfile() {
+  // Keep the accent on his name and use the directory's public research areas.
+  const joao = getPerson('joao-henriques')
+  assert.ok(joao, 'Missing profile for João Henriques')
+  assert.equal(joao.name, 'João Henriques')
+  assert.equal(joao.role, 'BOLD PI')
+  assert.equal(joao.affiliation, 'Oxford')
+  assert.deepEqual(joao.researchAreas, ['Open-Ended Learning', 'Robotics'])
+
+  // Offer both his Oxford page and his publications with the submitted portrait.
+  assert.equal(joao.image, '/profile-assets/joao-henriques.webp')
+  assert.deepEqual(joao.links, {
+    website: 'https://www.robots.ox.ac.uk/~joao',
+    googleScholar: 'https://scholar.google.com/citations?user=aCQjyp0AAAAJ',
+  })
+}
+
+test(
+  'João Henriques has an Oxford PI profile at /people/joao-henriques',
+  checkJoaoProfile,
+)
+
+/** Check that Shimon's existing profile still leads students to his research. */
+function checkShimonProfile() {
+  // Students following the old link should see his current appointment.
+  const shimon = getPerson('shimon-whiteson')
+  assert.equal(shimon.role, 'Adjunct Faculty')
+  assert.equal(shimon.affiliation, 'Google DeepMind')
+  assert.equal(shimon.image, '/profile-assets/shimon-whiteson-new.jpg')
+
+  // Moving him out of the PI section should keep all current supervisees.
+  const directory = buildPeopleDirectoryViewModel({
+    people,
+    filters: { ...emptyFilters, supervisor: shimon.name },
+  })
+  assert.equal(directory.visiblePeopleCount, 12)
+}
+
+test(
+  'Shimon Whiteson remains an adjunct supervisor at his existing profile',
+  checkShimonProfile,
+)
+
 const directoryFilterCases = [
+  {
+    name: 'João entered without the accent',
+    filters: { query: 'Joao' },
+    sections: [['Principal Investigator', ['joao-henriques']]],
+    count: 1,
+  },
   {
     name: 'name',
     filters: { query: 'wang' },
     sections: fixtures.expectedNameMatches,
     count: 3,
-    total: 129,
   },
   {
     name: 'research area',
@@ -109,14 +161,12 @@ const directoryFilterCases = [
     filters: fixtures.combinedRosterFilters,
     sections: [],
     count: 0,
-    total: 129,
   },
   {
     name: 'unmatched name',
     filters: { query: 'not a real person' },
     sections: [],
     count: 0,
-    total: 129,
   },
 ]
 
@@ -140,15 +190,17 @@ for (const scenario of directoryFilterCases) {
       scenario.sections,
     )
     assert.equal(directory.visiblePeopleCount, scenario.count)
-    if (scenario.total !== undefined)
-      assert.equal(directory.totalPeople, scenario.total)
+    assert.equal(directory.totalPeople, fixtures.expectedPublicPeopleCount)
   })
 }
 
+/** Check that each current person appears once and alumni stay off the page. */
 function assertPublicDirectoryCounts(directory, listings) {
-  assert.equal(people.length, 135)
+  // The roster keeps alumni available for attribution after they leave.
+  const publicCount = fixtures.expectedPublicPeopleCount
+  assert.equal(people.length, publicCount + 6)
   assert.equal(people.filter((person) => person.alumni).length, 6)
-  assert.equal(directory.totalPeople, 129)
+  assert.equal(directory.totalPeople, publicCount)
   assert.deepEqual(
     [
       ...new Set(
@@ -159,7 +211,7 @@ function assertPublicDirectoryCounts(directory, listings) {
     ],
     [],
   )
-  assert.equal(directory.visiblePeopleCount, 129)
+  assert.equal(directory.visiblePeopleCount, publicCount)
   assert.deepEqual(
     Object.fromEntries(
       directory.sections.map((section) => [
@@ -169,7 +221,10 @@ function assertPublicDirectoryCounts(directory, listings) {
     ),
     fixtures.expectedPublicSectionCounts,
   )
-  assert.equal(new Set(listings.map((listing) => listing.slug)).size, 129)
+  assert.equal(
+    new Set(listings.map((listing) => listing.slug)).size,
+    publicCount,
+  )
   assert.deepEqual(
     directory.sections.map((section) => section.title),
     fixtures.expectedPublicSectionOrder,

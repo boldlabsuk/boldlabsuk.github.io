@@ -1,3 +1,5 @@
+import { expectedPublicSectionCounts as visibleSectionCounts } from './website-roster-directory.mjs'
+
 export const expectedShuffledSectionCounts = [
   ['Principal Investigator', 3],
   ['Adjunct Faculty', 3],
@@ -35,7 +37,7 @@ export const staticOrderingExpectedDirectory = [
   'ani-calinescu',
   'antoine-cully',
   'laura-toni',
-  'shimon-whiteson',
+  'joao-henriques',
 ]
 
 export const sectionHeadingsExpectedDirectory = [
@@ -50,15 +52,8 @@ export const sectionHeadingsExpectedDirectory = [
 ]
 
 export const expectedPublicSectionCounts = {
-  'Principal Investigator': 6,
-  'Adjunct Faculty': 3,
-  Postdoc: 7,
-  'Research Engineers': 2,
-  'PhD Student': 63,
+  ...visibleSectionCounts,
   'Incoming PhD Students': 0,
-  'Masters Student': 14,
-  'Associate Faculty': 6,
-  'Associate Members': 28,
 }
 
 export const representativePublicSlugs = [
@@ -106,7 +101,7 @@ export const expectedPrincipalInvestigators = [
   'tim-rocktaschel',
   'antoine-cully',
   'laura-toni',
-  'shimon-whiteson',
+  'joao-henriques',
 ]
 
 export const expectedPostdocs = [

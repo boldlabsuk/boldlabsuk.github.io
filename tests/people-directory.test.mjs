@@ -93,28 +93,45 @@ test('People Directory filters preserve shuffled relative order within matching 
   assert.equal(directory.visiblePeopleCount, 7)
 })
 
-test('shufflePeopleWithinSections applies static public PI and Adjunct Faculty roster ordering', () => {
+/** Check that new arrivals leave the agreed faculty order intact. */
+function checkFacultyOrder() {
+  // Put other faculty first in the input to catch people who only appear last by chance.
   const directory = buildPeopleDirectoryViewModel({
     people: shufflePeopleWithinSections(
-      people,
+      [...shuffleFixturePeople, ...people],
       createDeterministicRandom([0.6, 0.2, 0.8, 0.1]),
     ),
     filters: emptyFilters,
   })
 
+  const [investigators, adjuncts] = directory.sections
   assert.deepEqual(
-    directory.sections
-      .find((section) => section.title === 'Principal Investigator')
-      ?.people.map((listing) => listing.slug),
-    fixtures.staticOrderingExpectedDirectory,
+    investigators.people.map((listing) => listing.slug),
+    [
+      ...fixtures.staticOrderingExpectedDirectory,
+      'pi-one',
+      'pi-two',
+      'pi-three',
+    ],
   )
   assert.deepEqual(
-    directory.sections
-      .find((section) => section.title === 'Adjunct Faculty')
-      ?.people.map((listing) => listing.slug),
-    ['roberta-raileanu', 'ed-grefenstette', 'jack-parker-holder'],
+    adjuncts.people.map((listing) => listing.slug),
+    [
+      'roberta-raileanu',
+      'ed-grefenstette',
+      'jack-parker-holder',
+      'shimon-whiteson',
+      'adjunct-one',
+      'adjunct-two',
+      'adjunct-three',
+    ],
   )
-})
+}
+
+test(
+  'Our People keeps PIs and adjunct faculty in the agreed order',
+  checkFacultyOrder,
+)
 
 test('People Directory renders non-empty People Sections in canonical order', () => {
   const directory = buildPeopleDirectoryViewModel({
@@ -250,57 +267,43 @@ test('People Directory distinguishes current and incoming PhD students in the sa
   )
 })
 
-test('People Directory preserves non-cohort section ordering', () => {
+/** Check each section's order before the public faculty order is applied. */
+function checkRosterOrder() {
   const directory = buildPeopleDirectoryViewModel({
     people,
     filters: emptyFilters,
   })
 
+  // Read the directory once so each assertion can name its section directly.
+  const slugs = {}
+  for (const section of directory.sections) {
+    slugs[section.title] = section.people.map((listing) => listing.slug)
+  }
+
   assert.deepEqual(
-    directory.sections
-      .find((section) => section.title === 'Principal Investigator')
-      ?.people.map((listing) => listing.slug),
+    slugs['Principal Investigator'],
     fixtures.expectedPrincipalInvestigators,
   )
+  assert.deepEqual(slugs['Adjunct Faculty'], [
+    'ed-grefenstette',
+    'jack-parker-holder',
+    'roberta-raileanu',
+    'shimon-whiteson',
+  ])
+  assert.equal(slugs['PhD Student'][0], 'tanish-baranwal')
+  assert.deepEqual(slugs.Postdoc, fixtures.expectedPostdocs)
+  assert.deepEqual(slugs['Masters Student'], fixtures.expectedMastersStudents)
   assert.deepEqual(
-    directory.sections
-      .find((section) => section.title === 'Adjunct Faculty')
-      ?.people.map((listing) => listing.slug),
-    ['ed-grefenstette', 'jack-parker-holder', 'roberta-raileanu'],
-  )
-  assert.equal(
-    directory.sections
-      .find((section) => section.title === 'PhD Student')
-      ?.people.at(0)?.slug,
-    'tanish-baranwal',
-  )
-  assert.deepEqual(
-    directory.sections
-      .find((section) => section.title === 'Postdoc')
-      ?.people.map((listing) => listing.slug),
-    fixtures.expectedPostdocs,
-  )
-  assert.deepEqual(
-    directory.sections
-      .find((section) => section.title === 'Masters Student')
-      ?.people.map((listing) => listing.slug),
-    fixtures.expectedMastersStudents,
-  )
-
-  assert.deepEqual(
-    directory.sections
-      .find((section) => section.title === 'Associate Faculty')
-      ?.people.map((listing) => listing.slug),
+    slugs['Associate Faculty'],
     fixtures.expectedAssociateFaculty,
   )
-
   assert.deepEqual(
-    directory.sections
-      .find((section) => section.title === 'Associate Members')
-      ?.people.map((listing) => listing.slug),
+    slugs['Associate Members'],
     fixtures.expectedAssociateMembers,
   )
-})
+}
+
+test('People Directory preserves non-cohort section ordering', checkRosterOrder)
 
 test('People Directory exposes public PhD students newest-cohort first without subsections', () => {
   const directory = buildPeopleDirectoryViewModel({

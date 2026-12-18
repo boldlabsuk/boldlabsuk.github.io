@@ -1,5 +1,9 @@
 import type { Person, PersonLinkSet } from '../content.ts'
-import { canonicalPeopleResearchAreas, people } from '../content.ts'
+import {
+  canonicalPeopleResearchAreas,
+  normalizePeopleText,
+  people,
+} from '../content.ts'
 import { sortedNews } from './news.ts'
 import { sortedPapers } from './papers.ts'
 import { allFilterValue, unique } from './shared.ts'
@@ -39,12 +43,13 @@ const staticPeopleSectionOrders: Partial<
     'ani-calinescu',
     'antoine-cully',
     'laura-toni',
-    'shimon-whiteson',
+    'joao-henriques',
   ],
   'Adjunct Faculty': [
     'roberta-raileanu',
     'ed-grefenstette',
     'jack-parker-holder',
+    'shimon-whiteson',
   ],
 }
 
@@ -224,11 +229,10 @@ export function getPeopleFilterOptions() {
   }
 }
 
-export function shufflePeopleWithinSections(
-  people: Person[],
-  random: () => number = Math.random,
-) {
-  const peopleBySection: Record<PeopleSection, Person[]> = {
+/** Creates one list per section for either roster entries or public listings. */
+function createSectionLists<T>(): Record<PeopleSection, T[]> {
+  // Give each pass fresh lists so filtering never changes the roster order.
+  return {
     'Principal Investigator': [],
     'Adjunct Faculty': [],
     Postdoc: [],
@@ -239,6 +243,15 @@ export function shufflePeopleWithinSections(
     'Associate Faculty': [],
     'Associate Members': [],
   }
+}
+
+/** Orders people within their sections while retaining non-directory profiles. */
+export function shufflePeopleWithinSections(
+  people: Person[],
+  random: () => number = Math.random,
+) {
+  // Set aside people without a public section before ordering the rest.
+  const peopleBySection = createSectionLists<Person>()
   const nonDirectoryPeople: Person[] = []
 
   for (const person of people) {
@@ -393,6 +406,7 @@ function comparePeopleSortText(firstValue: string, secondValue: string) {
   return firstValue.localeCompare(secondValue, 'en', { sensitivity: 'base' })
 }
 
+/** Groups the public roster into the sections visible with the chosen filters. */
 export function buildPeopleDirectoryViewModel({
   people,
   filters,
@@ -400,21 +414,32 @@ export function buildPeopleDirectoryViewModel({
   people: Person[]
   filters: PeopleDirectoryFilters
 }): PeopleDirectoryViewModel {
-  const directoryPeople = people.flatMap((person) => {
-    const peopleSection = getPeopleSection(person)
+  // Prepare the visitor's input once and leave the spelling in the form intact.
+  const normalizedFilters = {
+    ...filters,
+    query: normalizePeopleText(filters.query.trim()),
+    supervisor: (filters.supervisor ?? allFilterValue).trim(),
+  }
+  const listings = createSectionLists<PersonListing>()
+  let totalPeople = 0
+  let visiblePeopleCount = 0
 
-    return peopleSection ? [{ person, peopleSection }] : []
-  })
+  // Count each public profile once and put matches straight into their section.
+  for (const person of people) {
+    const section = getPeopleSection(person)
+    if (!section) continue
+    totalPeople += 1
 
-  const matchedPeople = directoryPeople.filter((directoryPerson) =>
-    matchesPeopleDirectoryFilters(directoryPerson, filters),
-  )
+    if (!matchesPeopleDirectoryFilters(person, section, normalizedFilters))
+      continue
+    listings[section].push(buildPersonListing(person, section))
+    visiblePeopleCount += 1
+  }
 
   const sections = peopleSectionOrder
+    .filter((section) => listings[section].length > 0)
     .map((section) => {
-      const sectionPeople = matchedPeople
-        .filter((directoryPerson) => directoryPerson.peopleSection === section)
-        .map(({ person }) => buildPersonListing(person, section))
+      const sectionPeople = listings[section]
       const orderedPeople =
         section === 'PhD Student'
           ? orderPhDStudents(sectionPeople)
@@ -428,28 +453,26 @@ export function buildPeopleDirectoryViewModel({
         people: orderedPeople,
       }
     })
-    .filter((section) => section.people.length > 0)
 
-  return {
-    sections,
-    totalPeople: directoryPeople.length,
-    visiblePeopleCount: matchedPeople.length,
-  }
+  return { sections, totalPeople, visiblePeopleCount }
 }
 
+/** Checks whether a listing belongs in the visitor's filtered directory. */
 function matchesPeopleDirectoryFilters(
-  { person, peopleSection }: { person: Person; peopleSection: PeopleSection },
+  person: Person,
+  peopleSection: PeopleSection,
   filters: PeopleDirectoryFilters,
 ) {
-  const supervisor = (filters.supervisor ?? allFilterValue).trim()
+  const { query, supervisor } = filters
   const hasSupervisorFilter = supervisor && supervisor !== allFilterValue
   const isSelectedSupervisor =
     hasSupervisorFilter &&
     peopleSection === 'Principal Investigator' &&
     person.name === supervisor
-  const matchesQuery = person.name
-    .toLowerCase()
-    .includes(filters.query.trim().toLowerCase())
+
+  // Most visits have no name filter, so skip preparing names until needed.
+  const matchesQuery =
+    !query || normalizePeopleText(person.name).includes(query)
   const matchesSection =
     filters.section === allFilterValue || peopleSection === filters.section
   const matchesArea =

@@ -525,11 +525,19 @@ function normalizePeopleResearchArea(keyword: string) {
   )
 }
 
-function normalizeResearchAreaKey(value: string) {
+/** Returns a lowercase comparison key without changing the displayed spelling. */
+export function normalizePeopleText(value: string) {
+  // Separate accents from their letters so João and Joao share the same key.
   return value
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+}
+
+/** Returns the key used to match research interests to public filter labels. */
+function normalizeResearchAreaKey(value: string) {
+  // Contributors use both ampersands and words in their research interests.
+  return normalizePeopleText(value)
     .replace(/&/g, 'and')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
@@ -699,11 +707,10 @@ function getCanonicalPersonSlug(name: string) {
   return personSlugAliases[slug] ?? slug
 }
 
+/** Returns the part of a profile URL derived from a person's name. */
 function slugify(value: string) {
-  return value
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
+  // Keep the same spelling as the directory key, with dashes between words.
+  return normalizePeopleText(value)
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
 }

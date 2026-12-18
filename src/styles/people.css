@@ -226,13 +226,14 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  align-items: flex-start;
   gap: var(--person-listing-grid-gap);
 }
 
 .person-listing {
   position: relative;
   display: grid;
+  /* Let the space below the portrait absorb a missing faculty title. */
+  grid-template-rows: auto auto 1fr;
   flex: 0 1 154px;
   max-width: 154px;
   justify-items: center;
@@ -349,6 +350,7 @@
 }
 
 .person-affiliation {
+  align-self: end;
   color: var(--muted);
   font-size: 13px;
   line-height: 1.25;

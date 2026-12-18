@@ -226,7 +226,7 @@ export const phdSections = [
         <h3>Main supervisors</h3>
         <ul>
           <li>
-            <strong>Oxford</strong> – Jakob Foerster, Joao Henriques, Ani
+            <strong>Oxford</strong> – Jakob Foerster, João Henriques, Ani
             Calinescu
           </li>
           <li>

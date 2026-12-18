@@ -1,6 +1,8 @@
+export const expectedPublicPeopleCount = 130
+
 export const expectedPublicSectionCounts = {
   'Principal Investigator': 6,
-  'Adjunct Faculty': 3,
+  'Adjunct Faculty': 4,
   Postdoc: 7,
   'Research Engineers': 2,
   'PhD Student': 63,

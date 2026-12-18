@@ -319,7 +319,6 @@ export const piMetadataExpectedPiRoles = {
   'antoine-cully': 'Strategy / Embodied Learning',
   'tim-rocktaschel': 'Stakeholder Engagement',
   'laura-toni': 'EDI / Beyond Backpropagation',
-  'shimon-whiteson': 'Innovation & Translation',
 }
 
 export const expectedAssociateFacultyMetadata = {

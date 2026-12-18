@@ -60,8 +60,17 @@ assert.match(document.body.textContent, /Beyond Backpropagation/)
 assert.match(document.body.textContent, /BOLD Collaboration Week/)
 assert.match(document.body.textContent, /UKRI5481/)
 assert.match(document.body.textContent, /£4,000/)
-assert.match(document.body.textContent, /Tim Rocktäschel/)
-assert.match(document.body.textContent, /Shimon Whiteson/)
+
+// Applicants should see João among the main supervisors and Shimon among the adjuncts.
+const supervisors = document.getElementById('supervisors')?.parentElement
+assert.ok(supervisors)
+const [main, adjunct] = supervisors.querySelectorAll('ul')
+assert.match(
+  main.textContent,
+  /Oxford – Jakob Foerster, João Henriques, Ani Calinescu/,
+)
+assert.match(main.textContent, /Tim Rocktäschel/)
+assert.match(adjunct.textContent, /Shimon Whiteson \(Google DeepMind\)/)
 
 // Direct readers to the lab website and admissions team in both advert states.
 const contact = document.querySelector('#further-information + p')
