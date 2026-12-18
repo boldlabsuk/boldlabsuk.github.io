@@ -35,7 +35,7 @@ jobs:
         run: npm run check
 
   preview:
-    name: Protected website preview
+    name: Deploy website for review
     needs: validate
     if: >-
       github.repository == 'boldlabsuk/boldlabsuk.github.io' &&
@@ -66,6 +66,7 @@ jobs:
         if: vars.VERCEL_ORG_ID == '' || vars.VERCEL_PROJECT_ID == ''
         run: |
           echo "Website packaged. Preview deployment awaits Vercel setup." >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$GITHUB_REF" == refs/heads/staging ]]; then exit 1; fi
 
       - name: Install verification tools and Vercel CLI
         if: vars.VERCEL_ORG_ID != '' && vars.VERCEL_PROJECT_ID != ''
@@ -81,21 +82,53 @@ jobs:
           audience: https://github.com/boldlabsuk
 
       - name: Publish and check the protected preview
+        id: deploy
         if: vars.VERCEL_ORG_ID != '' && vars.VERCEL_PROJECT_ID != ''
         env:
           VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
           VERCEL_TELEMETRY_DISABLED: 1
         run: |
           set -eo pipefail
-          url=$(
+          deployment=$(
             cd "$RUNNER_TEMP/website"
             "$RUNNER_TEMP/cli/node_modules/.bin/vercel" deploy \
               --environment preview --non-interactive --json |
-              jq -er '.deployment |
+              jq -ec '.deployment |
                 select(.readyState == "READY" and .environment == "preview") |
                 select(.deploymentProtection | index("vercel_authentication")) |
-                .url'
+                {id,url}'
           )
+          url=$(jq -er .url <<< "$deployment")
+          id=$(jq -er .id <<< "$deployment")
+          [[ "$id" =~ ^dpl_[a-zA-Z0-9]+$ ]] || exit 1
           [[ "$url" =~ ^https://[a-z0-9-]+\.vercel\.app$ ]] || exit 1
           node scripts/verify-deployment.mjs preview "$url"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
           echo "[Open the protected website preview]($url)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish and verify public staging
+        if: github.ref == 'refs/heads/staging'
+        env:
+          DEPLOYMENT_ID: ${{ steps.deploy.outputs.id }}
+          GH_TOKEN: ${{ github.token }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          VERCEL_TELEMETRY_DISABLED: 1
+        run: |
+          set -eo pipefail
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/staging" --jq .object.sha)
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "A newer staging commit superseded this run." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          "$RUNNER_TEMP/cli/node_modules/.bin/vercel" api "/v2/deployments/$DEPLOYMENT_ID/aliases" \
+            -X POST -q teamId="$VERCEL_ORG_ID" -f alias=staging.bold-lab.ai |
+            jq -e '.alias == "staging.bold-lab.ai"'
+          for attempt in 1 2 3 4 5; do
+            echo "Checking public staging (attempt $attempt of 5)"
+            if node scripts/verify-deployment.mjs staging https://staging.bold-lab.ai; then
+              echo "[Open public staging](https://staging.bold-lab.ai)" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1

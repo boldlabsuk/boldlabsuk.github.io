@@ -14,12 +14,15 @@ This repo uses a single-context domain-doc layout. See `docs/agents/domain.md`.
 
 ### Deployment branches
 
-- `dev` is the working and integration branch. Start routine website work here.
-- `staging` is the supervisor-review branch. Pushing it updates
-  `https://staging.bold-lab.ai` through Cloudflare Pages.
-- `main` is the production branch. Pushing it starts the GitHub Pages deployment
-  for `https://bold-lab.ai`; publication waits for the existing environment
-  reviewer approval.
+- `dev` is the working and integration branch. Pushes generate a protected
+  Vercel preview after checks pass. Find the URL in the CI run summary.
+- `staging` is the supervisor-review branch. A successful deployment updates
+  the public, non-indexed https://staging.bold-lab.ai alias on Vercel.
+- `main` still serves https://bold-lab.ai from GitHub Pages under the existing
+  production approval process. Keep Next.js off `main` until the independent
+  production migration and reviewer controls are ready.
 
-Promote changes in one direction: `dev` to `staging`, then `staging` to `main`.
-Do not promote `dev` directly to `main`.
+Promote in order from `dev` to `staging`, then to `main` only after a separate
+cutover decision. Never promote `dev` directly to `main`. Use the isolated
+uploads in [the Vercel runbook](docs/vercel-previews.md). Do not deploy the
+repository root or import it into Vercel.

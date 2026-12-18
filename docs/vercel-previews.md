@@ -8,9 +8,9 @@ Never run `vercel deploy` against the checkout.
 | Project | Access | Upload | Content source |
 | --- | --- | --- | --- |
 | `bold-content-mock` | Public production alias on `vercel.app`, other deployments protected | Validated public JSON and referenced portraits | Committed public fixture |
-| `bold-website` | Vercel Authentication on all deployments | Next.js sources and approved website assets | Preview variable `BOLD_OS_STAGING_API_BASE_URL` |
+| `bold-website` | Vercel Authentication with one public exception for `staging.bold-lab.ai` | Next.js sources and approved website assets | Preview variable `BOLD_OS_STAGING_API_BASE_URL` |
 
-Keep both custom domains on their existing providers. Do not import Firebase
+Keep `bold-lab.ai` on GitHub Pages. Do not import Firebase
 credentials, configure the website's production content source or promote a
 preview. BOLD.OS will eventually replace the public mock under the same
 [People contract](people-api.md).
@@ -115,16 +115,14 @@ vercel link --cwd "$work/review" --scope "$team" --project bold-website --yes
 The CLI can create a project-wide automation bypass secret during these
 checks. Revoke any temporary bypass once checks are complete.
 Check that the directory and profile contain the expected researcher and a
-portrait from the mock origin. Share only the protected URL with authorised
-reviewers. Keep credentials, access links and protection bypass values out of
+portrait from the mock origin. For public reviews use [staging](https://staging.bold-lab.ai). Keep credentials, access links and protection bypass values out of
 job summaries and Git.
 
 ## Enable continuous previews
 
 [CI](../.github/workflows/ci.yml) validates pull requests and branch pushes.
 On pushes to the migration branch, `dev` or `staging` in the original
-repository, the second job packages the website. Deployment stays disabled
-until both project identifiers are configured. Pull requests, forks and
+repository, the second job packages the website. Missing project identifiers stop staging. Other branches report a packaging-only run. Pull requests, forks and
 `main` cannot run that job.
 
 After the first working preview, use the team ID and website project ID from
@@ -140,8 +138,12 @@ vercel oidc-policies list --scope "$team"
 for branch in migration/nextjs-people dev staging
 do
   ref="refs/heads/$branch"
+  set -- --command deploy
+  if [ "$branch" = staging ]; then
+    set -- "$@" --command "alias set"
+  fi
   vercel oidc-policies create --scope "$team" --project "$projectId" \
-    --name "bold-preview-${branch##*/}" --command deploy \
+    --name "bold-preview-${branch##*/}" "$@" \
     --issuer https://token.actions.githubusercontent.com \
     --claim aud=https://github.com/boldlabsuk --claim repository="$repo" \
     --claim repository_id=1276970979 --claim event_name=push --claim ref="$ref" \
@@ -157,9 +159,39 @@ token belongs in GitHub. Restrict write access to trusted branches. Review
 changes to the workflow before merging. Remove a branch's policy when the
 branch is retired. For another feature branch use the manual preview command.
 
-A successful deployment writes a protected URL to the job summary. A
-packaging-only run reports pending setup. If the site needs to be withdrawn,
-disable the preview job by removing its project variable, then remove the
-affected deployment in Vercel. If public mock content must be withdrawn,
-remove affected mock deployments and check their URLs separately. Publishing
-a new version alone does not remove earlier copies.
+## Public staging and rollback
+
+Only pushes to `staging` assign the verified preview to `staging.bold-lab.ai`.
+The job checks the live branch head before calling Vercel's deployment alias
+API. The staging policy grants both deployment and alias assignment on this
+project. Keep the other policies limited to deployment. Keep Vercel Authentication
+on all deployments with a single [domain exception](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/deployment-protection-exceptions)
+for the staging hostname. Generated deployment URLs remain protected.
+
+The custom domain uses the Preview environment and the public mock.
+The HTTP checks verify the directory, a profile, opportunities, sitemap,
+indexing controls and blocked source paths. A failure after alias assignment
+requires checking which deployment is serving traffic.
+
+```sh
+node scripts/verify-deployment.mjs staging https://staging.bold-lab.ai
+node scripts/verify-deployment.mjs mock https://bold-content-mock.vercel.app
+vercel api /v4/aliases/staging.bold-lab.ai --scope "$team" | jq '{alias, deploymentId, projectId}'
+```
+
+For a bad release, pause pushes to staging. Check a known-good deployment
+belongs to `bold-website` and targets Preview, then reassign the same alias
+and rerun both checks. Revert the faulty change on `dev` and promote the fix.
+
+```sh
+vercel api "/v2/deployments/$previousId/aliases" --scope "$team" \
+  -X POST -f alias=staging.bold-lab.ai
+```
+
+For a hosting outage, the previous Cloudflare Pages project `bold-lab-preview`
+retains its last working static deployment. Test its TLS and response for the
+staging hostname before restoring just the GoDaddy `staging` CNAME to
+`bold-lab-preview.pages.dev` with TTL 3600. Check authoritative DNS and HTTPS.
+Keep automatic Cloudflare builds paused while `staging` contains Next.js.
+Re-enable them only with a compatible static branch. Never change the apex,
+nameservers, mail records or production branch during staging recovery.

@@ -125,20 +125,24 @@ branch, pull requests and the three long-lived branches.
 
 ## Deployment
 
-Work on `migration/nextjs-people` began from `dev`. Keep the review order
-`dev` → `staging` → `main`. The existing Cloudflare Pages staging site and
-GitHub Pages production site continue on their current branches.
+Work on `dev` and promote reviewed changes to `staging`. Wait for the
+GitHub Actions **Deploy website for review** job before sharing a change.
 
-Use the [Vercel preview runbook](docs/vercel-previews.md) to package and
-verify isolated uploads. The temporary public mock serves the versioned
-People API and portraits. The Next.js project requires Vercel Authentication
-on every deployment. The CI job publishes protected preview URLs only after
-OIDC and repository variables are configured. Keep the checkout disconnected
-from Vercel Git import.
+| Branch | Result after checks |
+| --- | --- |
+| `migration/nextjs-people` and `dev` | A protected Vercel preview in the run summary |
+| `staging` | [Public staging](https://staging.bold-lab.ai) on Vercel, with indexing disabled |
+| `main` | Existing GitHub Pages production site, managed separately |
 
-This branch retires the static Pages workflow. Before promotion, verify the
-staging and production sources, domain routing, rollback and existing supervisor
-review and production approval controls. A production cutover is separate.
+The [Vercel runbook](docs/vercel-previews.md) covers isolated uploads,
+verification and rollback. Staging and previews use the same hosted mock
+API and approved portraits. Local `npm run staging` uses the review API
+without publishing anything. Keep the checkout disconnected from Git import.
+
+Production remains on the previous static release. This Next.js branch
+retires the static Pages workflow. Hold promotion to `main` until production
+hosting, content, rollback and the approval gate are ready.
+Never promote `dev` directly to `main`.
 
 The original source roster, spreadsheets, intake files, repository history
 and previously deployed bundles require a separate privacy review. They are

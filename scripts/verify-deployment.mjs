@@ -84,17 +84,91 @@ export async function verifyProtectedPreview(origin) {
   }
 }
 
+const mockOrigin = 'https://bold-content-mock.vercel.app'
+
+function checkDirectory(document) {
+  const expected = new Map(
+    snapshot.map((person) => [`/people/${person.slug}`, person]),
+  )
+  for (const card of document.querySelectorAll('.person-listing')) {
+    const link = card.querySelector('a[href^="/people/"]')
+    const path = link?.getAttribute('href')
+    const person = expected.get(path)
+    if (
+      !person ||
+      person.name !== link.textContent ||
+      card.querySelector('img')?.src !== mockOrigin + person.image
+    ) {
+      throw new Error('Unexpected directory listing or portrait')
+    }
+    expected.delete(path)
+  }
+  if (expected.size) throw new Error('Incomplete People directory')
+}
+
+export async function verifyStaging(origin) {
+  const { JSDOM } = await import('jsdom')
+  const profile = snapshot.find((p) => p.slug === 'joao-henriques')
+  const pages = {
+    '/': (doc) =>
+      doc.querySelector('h1') && doc.querySelector('a[href="/people"]'),
+    '/people': (doc) => {
+      checkDirectory(doc)
+      return true
+    },
+    [`/people/${profile.slug}`]: (doc) =>
+      doc.querySelector('h1')?.textContent === profile.name &&
+      doc.querySelector(`img[src="${mockOrigin}${profile.image}"]`),
+    '/opportunities': (doc) => doc.querySelector('#express-interest'),
+    '/opportunities/phd': (doc) => doc.querySelector('#how-to-apply'),
+  }
+  for (const path of [...Object.keys(pages), '/sitemap.xml', '/robots.txt']) {
+    const response = await request(origin, path)
+    if (response.status !== 200)
+      throw new Error(`HTTP ${response.status} on ${path}`)
+    if (
+      pages[path] &&
+      !/\bnoindex\b/i.test(response.headers.get('x-robots-tag') ?? '')
+    ) {
+      throw new Error(`Missing noindex on ${path}`)
+    }
+    const body = await response.text()
+    if (pages[path] && !pages[path](new JSDOM(body).window.document))
+      throw new Error(`Unexpected staging content on ${path}`)
+    if (
+      path === '/sitemap.xml' &&
+      !snapshot.every((p) => body.includes(`/people/${p.slug}</loc>`))
+    )
+      throw new Error(`Unexpected staging content on ${path}`)
+    if (
+      path === '/robots.txt' &&
+      !/^User-agent:\s*\*\s+Disallow:\s*\/\s*$/im.test(body)
+    ) {
+      throw new Error('Staging robots.txt must disallow all crawlers')
+    }
+  }
+  for (const path of ['/our_people.json', '/mocks/people.json', '/incoming']) {
+    const response = await request(origin, path)
+    await response.body?.cancel()
+    if (response.status !== 404)
+      throw new Error(`Unexpected public path ${path}`)
+  }
+}
+
 if (import.meta.main) {
   const [mode, origin] = process.argv.slice(2)
   if (mode === 'preview' && origin) {
     await verifyProtectedPreview(origin)
     console.log('Preview protection confirmed')
+  } else if (mode === 'staging' && origin) {
+    await verifyStaging(origin)
+    console.log('Public staging verified')
   } else if (mode === 'mock' && origin) {
     const count = await verifyHostedMock(origin)
     console.log(`Verified ${count} profiles and portraits`)
   } else {
     throw new Error(
-      'Usage: node scripts/verify-deployment.mjs <preview|mock> <url>',
+      'Usage: node scripts/verify-deployment.mjs <preview|staging|mock> <url>',
     )
   }
 }

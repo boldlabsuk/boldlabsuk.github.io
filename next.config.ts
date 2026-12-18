@@ -4,6 +4,15 @@ const config: NextConfig = {
   // Keep this repository's AGENTS.md under manual control.
   agentRules: false,
   experimental: { agentUpgrade: false, serverComponentsHmrCache: false },
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'staging\\.bold-lab\\.ai' }],
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
+      },
+    ]
+  },
   // Sandboxed macOS sessions can lack access to native file events.
   watchOptions: process.env.WATCHPACK_POLLING
     ? { pollIntervalMs: 1000 }

@@ -4,10 +4,12 @@ import { once } from 'node:events'
 import { createServer } from 'node:http'
 import test from 'node:test'
 import { promisify } from 'node:util'
+import snapshot from '../../mocks/people.json' with { type: 'json' }
 import { startPeopleStub } from '../../mocks/people-api.mjs'
 import {
   verifyHostedMock,
   verifyProtectedPreview,
+  verifyStaging,
 } from '../../scripts/verify-deployment.mjs'
 
 test('A hosted mock must match the published directory and serve its portrait data', async (t) => {
@@ -81,4 +83,113 @@ test('A protected preview may redirect to Vercel sign-in for the exact requested
     res.writeHead(302, { location: signIn.href }).end()
   })
   await verifyProtectedPreview(origin)
+})
+
+const runStaging = (origin) =>
+  promisify(execFile)(process.execPath, [
+    'scripts/verify-deployment.mjs',
+    'staging',
+    origin,
+  ])
+
+test('Staging rejects a redirect to sign-in instead of following it', async (t) => {
+  const origin = await hostedSite(t, (_, res) =>
+    res.writeHead(302, { location: '/login' }).end(),
+  )
+  await assert.rejects(runStaging(origin), /HTTP 302 on \//)
+})
+
+function stagingSite(t, overrides = {}, roster = snapshot) {
+  const img = (person) =>
+    `<img src="https://bold-content-mock.vercel.app${person.image}">`
+  const routes = {
+    '/': '<h1>Building the next AI paradigm.</h1><a href="/people">People</a>',
+    '/people': roster
+      .map(
+        (p) =>
+          `<article class="person-listing"><a href="/people/${p.slug}">${p.name}</a>${img(p)}</article>`,
+      )
+      .join(''),
+    '/people/joao-henriques':
+      '<h1>João Henriques</h1><img src="https://bold-content-mock.vercel.app/profile-assets/joao-henriques.webp">',
+    '/opportunities': '<section id="express-interest"></section>',
+    '/opportunities/phd': '<section id="how-to-apply"></section>',
+    '/robots.txt': 'User-agent: *\nDisallow: /\n',
+    '/sitemap.xml': `<urlset>${snapshot.map((p) => `<url><loc>https://bold-lab.ai/people/${p.slug}</loc></url>`).join('')}</urlset>`,
+    ...overrides,
+  }
+  const seen = new Set()
+  const origin = hostedSite(t, (req, res) => {
+    seen.add(req.url)
+    if (req.headers.authorization || req.headers.cookie)
+      return res.writeHead(403).end()
+    const body = routes[req.url]
+    if (typeof body === 'function') return body(res)
+    if (body === undefined) return res.writeHead(404).end()
+    res.writeHead(200, { 'X-Robots-Tag': 'noindex' }).end(body)
+  })
+  return { origin, seen }
+}
+
+test('Staging verifies public pages and blocked source paths anonymously', async (t) => {
+  const { origin, seen } = stagingSite(t)
+  const { stdout } = await runStaging(await origin)
+  assert.match(stdout, /Public staging verified/)
+  for (const path of [
+    '/',
+    '/people',
+    '/people/joao-henriques',
+    '/opportunities',
+    '/opportunities/phd',
+    '/sitemap.xml',
+    '/robots.txt',
+    '/our_people.json',
+    '/mocks/people.json',
+    '/incoming',
+  ]) {
+    assert.ok(seen.has(path), path)
+  }
+})
+
+test('Staging blocks indexing on every public HTML page', async (t) => {
+  const { origin } = stagingSite(t, {
+    '/opportunities/phd': (res) =>
+      res.end('<section id="how-to-apply"></section>'),
+  })
+  await assert.rejects(
+    verifyStaging(await origin),
+    /noindex.*opportunities\/phd/,
+  )
+})
+
+test('Staging must disallow crawlers across the whole site', async (t) => {
+  const { origin } = stagingSite(t, {
+    '/robots.txt': 'User-agent: *\nDisallow: /people\n',
+  })
+  await assert.rejects(verifyStaging(await origin), /robots.txt/)
+})
+
+test('Staging rejects a directory with an unapproved portrait address', async (t) => {
+  const { origin } = stagingSite(t, {}, [
+    { ...snapshot[0], image: '/unapproved.webp' },
+    ...snapshot.slice(1),
+  ])
+  await assert.rejects(verifyStaging(await origin), /directory/)
+})
+
+test('Staging checks the actual public page when a route returns a 200 login shell', async (t) => {
+  for (const path of [
+    '/',
+    '/opportunities',
+    '/opportunities/phd',
+    '/people/joao-henriques',
+    '/sitemap.xml',
+  ]) {
+    const { origin } = stagingSite(t, { [path]: '<h1>Sign in</h1>' })
+    await assert.rejects(
+      verifyStaging(await origin),
+      /Unexpected staging content/,
+      path,
+    )
+  }
 })

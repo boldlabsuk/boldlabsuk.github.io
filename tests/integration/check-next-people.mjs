@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
+import { once } from 'node:events'
 import { readdir, readFile } from 'node:fs/promises'
+import { get } from 'node:http'
 import { JSDOM } from 'jsdom'
 import snapshot from '../../mocks/people.json' with { type: 'json' }
 import { startPeopleStub } from '../../mocks/people-api.mjs'
@@ -12,6 +14,23 @@ const profilePath = '/people/joao-henriques'
 const portrait = '/profile-assets/joao-henriques.webp'
 
 async function checkPages(origin) {
+  // Set the host header while connecting only to the loopback server.
+  for (const [host, expected] of [
+    ['staging.bold-lab.ai', 'noindex'],
+    ['bold-lab.ai', undefined],
+  ]) {
+    for (const path of ['/', profilePath]) {
+      const request = get(origin + path, {
+        headers: { host },
+        signal: AbortSignal.timeout(15000),
+      })
+      const [response] = await once(request, 'response')
+      response.resume()
+      assert.equal(response.statusCode, 200)
+      assert.equal(response.headers['x-robots-tag'], expected, host + path)
+    }
+  }
+
   async function checkImage(path, base = origin) {
     const response = await fetch(base + path, {
       method: 'HEAD',
