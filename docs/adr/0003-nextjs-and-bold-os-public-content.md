@@ -101,7 +101,12 @@ The new site needs a server runtime. In return it can render crawlable profiles,
 prepare link previews and refresh content independently of software releases.
 The stub supports testing changes and withdrawals across the website boundary.
 The [working v1 contract](../people-api.md) and failure handling are provisional.
-No hosted integration has been verified.
+The [preview rollout](../vercel-previews.md) uses a separately deployed
+temporary mock for review. The mock publishes the same approved directory
+and referenced portraits as the local stub. Website uploads exclude the mock,
+raw inputs and internal tooling. Vercel protects the review website while its
+server and visitors can retrieve public mock content. Hosting this fixture
+does not establish a BOLD.OS integration or change either custom domain.
 
 - **Contract and storage**. Agree the API host, response schema, slug and
   asset lifecycle, backend storage layout and how approved content is produced.

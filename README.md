@@ -44,7 +44,7 @@ See [.env.example](.env.example) for examples. Keep these settings server-side.
 | --- | --- | --- |
 | `npm run dev` | Development | Bundled local stub or `BOLD_OS_LOCAL_API_BASE_URL` |
 | `npm run preview` | Built site | Same local selection as development |
-| `npm run staging` | Development | `BOLD_OS_STAGING_API_BASE_URL` for the staging Firebase project |
+| `npm run staging` | Development | `BOLD_OS_STAGING_API_BASE_URL` for the shared review API |
 | `npm start` or `npm run production` | Built site | `BOLD_OS_PRODUCTION_API_BASE_URL` for published content |
 
 Run `npm run build` before preview or production. Building requires no
@@ -58,7 +58,8 @@ Production. The [server configuration](src/server/config.ts) reads
 `VERCEL_ENV` and rejects conflicting overrides. The local launcher sets
 `BOLD_CONTENT_ENV` explicitly. `NODE_ENV` controls framework behaviour only.
 The website has no Firebase SDK, service account or direct Firestore access.
-The actual Firebase projects and function URLs need to be supplied by BOLD.OS.
+During review, the staging setting can point to the temporary hosted public
+mock. BOLD.OS will provide the eventual Firebase-backed endpoints.
 
 ## Project structure
 
@@ -128,12 +129,16 @@ Work on `migration/nextjs-people` began from `dev`. Keep the review order
 `dev` → `staging` → `main`. The existing Cloudflare Pages staging site and
 GitHub Pages production site continue on their current branches.
 
-This branch produces a Next.js server build. It retires the static Pages
-workflow. Before promotion, configure Vercel for the Next.js framework,
-review the staging and production data sources, verify domain routing and
-rollback, and preserve the existing supervisor review and production approval
-controls. No hosted project, DNS or live deployment changes are part of this
-branch.
+Use the [Vercel preview runbook](docs/vercel-previews.md) to package and
+verify isolated uploads. The temporary public mock serves the versioned
+People API and portraits. The Next.js project requires Vercel Authentication
+on every deployment. The CI job publishes protected preview URLs only after
+OIDC and repository variables are configured. Keep the checkout disconnected
+from Vercel Git import.
+
+This branch retires the static Pages workflow. Before promotion, verify the
+staging and production sources, domain routing, rollback and existing supervisor
+review and production approval controls. A production cutover is separate.
 
 The original source roster, spreadsheets, intake files, repository history
 and previously deployed bundles require a separate privacy review. They are

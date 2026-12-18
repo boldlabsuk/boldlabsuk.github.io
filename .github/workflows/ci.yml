@@ -33,3 +33,61 @@ jobs:
 
       - name: Run full validation
         run: npm run check
+
+  preview:
+    name: Protected website preview
+    needs: validate
+    if: >-
+      github.repository == 'boldlabsuk/boldlabsuk.github.io' &&
+      github.event_name == 'push' &&
+      (github.ref == 'refs/heads/migration/nextjs-people' ||
+       github.ref == 'refs/heads/dev' ||
+       github.ref == 'refs/heads/staging')
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+
+      - name: Prepare isolated website sources
+        run: node scripts/build-website-source.mjs "$RUNNER_TEMP/website"
+
+      - name: Report pending Vercel setup
+        if: vars.VERCEL_ORG_ID == '' || vars.VERCEL_PROJECT_ID == ''
+        run: |
+          echo "Website packaged. Preview deployment awaits Vercel setup." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install verification tools and Vercel CLI
+        if: vars.VERCEL_ORG_ID != '' && vars.VERCEL_PROJECT_ID != ''
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm install --prefix "$RUNNER_TEMP/cli" --ignore-scripts --no-audit --no-fund vercel@69.5.0
+
+      - name: Obtain short-lived website deployment credentials
+        if: vars.VERCEL_ORG_ID != '' && vars.VERCEL_PROJECT_ID != ''
+        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: ${{ vars.VERCEL_ORG_ID }}
+          audience: https://github.com/boldlabsuk
+
+      - name: Publish and check the protected preview
+        if: vars.VERCEL_ORG_ID != '' && vars.VERCEL_PROJECT_ID != ''
+        env:
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          VERCEL_TELEMETRY_DISABLED: 1
+        run: |
+          url=$("$RUNNER_TEMP/cli/node_modules/.bin/vercel" deploy \
+            --cwd "$RUNNER_TEMP/website" --environment preview --non-interactive)
+          [[ "$url" =~ ^https://[a-z0-9-]+\.vercel\.app$ ]] || exit 1
+          node scripts/verify-deployment.mjs preview "$url"
+          echo "[Open the protected website preview]($url)" >> "$GITHUB_STEP_SUMMARY"
