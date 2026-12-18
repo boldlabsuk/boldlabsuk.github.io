@@ -16,6 +16,10 @@ dist-ssr
 # Contains internal contact data and raw assets; publish sanitized outputs only.
 context/
 /our_people.json
+/incoming/
+/*.xlsx
+/*.csv
+/*.zip
 
 # Editor directories and files
 .vscode/*
@@ -27,3 +31,11 @@ context/
 *.njsproj
 *.sln
 *.sw?
+
+# Next.js build and local configuration
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+.vercel/

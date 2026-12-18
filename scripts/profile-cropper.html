@@ -468,7 +468,7 @@
 
     function renderProgress() {
       const saved = state.entries.filter((entry) => entry.saved).length;
-      elements.progress.textContent = saved + ' of ' + state.entries.length + ' saved';
+      elements.progress.textContent = `${saved} of ${state.entries.length} saved`;
     }
 
     function currentEntry() {
@@ -491,13 +491,13 @@
       elements.status.className = 'status';
       elements.status.textContent = entry.saved ? 'Saved' : 'Unsaved';
       elements.currentName.textContent = entry.name;
-      elements.currentMeta.textContent = entry.sourceKind + ' source: ' + entry.sourceFile + ' -> ' + entry.outputFile;
+      elements.currentMeta.textContent = `${entry.sourceKind} source: ${entry.sourceFile} -> ${entry.outputFile}`;
       elements.previousButton.disabled = state.index === 0;
       elements.nextButton.disabled = state.index === state.entries.length - 1;
       elements.saveButton.disabled = true;
       renderList();
 
-      const imageUrl = '/image/' + encodeURIComponent(entry.id) + '?v=' + Date.now();
+      const imageUrl = `/image/${encodeURIComponent(entry.id)}?v=${Date.now()}`;
       elements.photo.onload = () => {
         state.imageReady = true;
         elements.photo.style.display = 'block';
@@ -543,9 +543,9 @@
       const width = elements.photo.naturalWidth * state.scale;
       const height = elements.photo.naturalHeight * state.scale;
 
-      elements.photo.style.width = width + 'px';
-      elements.photo.style.height = height + 'px';
-      elements.photo.style.transform = 'translate(' + state.offsetX + 'px, ' + state.offsetY + 'px)';
+      elements.photo.style.width = `${width}px`;
+      elements.photo.style.height = `${height}px`;
+      elements.photo.style.transform = `translate(${state.offsetX}px, ${state.offsetY}px)`;
     }
 
     function clampOffsets() {
@@ -596,7 +596,7 @@
 
       elements.saveButton.disabled = true;
       elements.status.className = 'status';
-      elements.status.textContent = 'Saving ' + entry.outputFile;
+      elements.status.textContent = `Saving ${entry.outputFile}`;
 
       try {
         const response = await fetch('/api/save-crop', {
@@ -616,7 +616,7 @@
         entry.saved = true;
         entry.crop = data.crop;
         renderList();
-        elements.status.textContent = 'Saved ' + entry.outputFile;
+        elements.status.textContent = `Saved ${entry.outputFile}`;
         goToNextUnsavedOrNext();
       } catch (error) {
         elements.status.className = 'status error';

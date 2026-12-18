@@ -4,26 +4,34 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "check": "biome ci . && npm test && npm run build",
+    "dev": "node scripts/run-site.mjs dev",
+    "staging": "node scripts/run-site.mjs staging",
+    "production": "node scripts/run-site.mjs production",
+    "build": "next build",
+    "start": "node scripts/run-site.mjs production",
+    "preview": "node scripts/run-site.mjs preview",
+    "stub": "node mocks/people-api.mjs",
+    "test": "node --test tests/*/*.test.mjs",
+    "check": "npm run check:biome && npm test && npm run build && npm run check:people",
     "check:biome": "biome ci .",
-    "dev": "vite",
+    "check:people": "node tests/integration/check-next-people.mjs && node tests/integration/check-people-api.mjs && node tests/integration/check-environments.mjs",
+    "lint": "biome lint .",
     "fix": "biome check --write .",
     "format": "biome format --write .",
     "format:check": "biome format .",
-    "build": "tsc -b && vite build && node scripts/generate-static-routes.mjs",
-    "lint": "biome lint .",
     "profile-cropper": "node scripts/profile-cropper.mjs",
-    "preview": "vite preview",
-    "sandcastle": "tsx .sandcastle/main.mts",
-    "test": "node --test tests/*.test.mjs"
+    "sandcastle": "tsx .sandcastle/main.mts"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^7.2.0",
     "@fortawesome/free-brands-svg-icons": "^7.2.0",
     "@fortawesome/free-solid-svg-icons": "^7.2.0",
     "@fortawesome/react-fontawesome": "^3.3.1",
+    "@next/env": "^16.5.3",
+    "next": "^16.5.3",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
+    "server-only": "^0.0.1",
     "zod": "^4.4.3"
   },
   "devDependencies": {
@@ -33,11 +41,9 @@
     "@types/node": "^24.12.3",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.1",
     "commander": "^15.0.0",
     "jsdom": "^29.1.1",
     "tsx": "^4.22.4",
-    "typescript": "~6.0.2",
-    "vite": "^8.0.12"
+    "typescript": "~6.0.2"
   }
 }

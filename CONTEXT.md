@@ -113,11 +113,14 @@ A public profile entry for someone associated with the lab.
 _Avoid_: Member record
 
 **Website Roster**:
-The source-backed set of people imported into website content for public people data and attribution. It contains people from the main spreadsheet sheet with profile pictures, excluding Slack-only additions and rows explicitly marked not to list on the BOLD website; entries marked as alumni are retained in content but omitted from the public Our People directory.
+The set of public profiles available for presentation on the website. During development a local HTTP stub serves the visible directory from a public fixture. BOLD.OS will decide publication eligibility and supply the Website Roster through its public API. The historical spreadsheet import also kept alumni for attribution. The mock includes only people with public directory listings.
 _Avoid_: All spreadsheet rows, Slack additions
 
+**BOLD.OS public content API**:
+The versioned HTTP interface through which BOLD.OS publishes approved website content. The local stub implements the [working People contract](docs/people-api.md) at `GET /api/public/v1/people`. See [ADR 0003](docs/adr/0003-nextjs-and-bold-os-public-content.md).
+
 **People Section**:
-A public grouping on the Our People page. The canonical People Sections are Principal Investigator, Adjunct Faculty, Postdoc, Research Engineers, PhD Student, Masters Student, and Associate Members; alumni-marked people do not have a public directory People Section, while public section headings may use plural display labels.
+A public grouping on the Our People page. In display order the sections are Principal Investigator, Adjunct Faculty, Postdoc, PhD Student, Research Engineers, Masters Student, Incoming PhD Students, Associate Faculty and Associate Members. Empty sections are omitted. Headings may use plural labels.
 _Avoid_: Role filter, group bucket
 
 **People Research Area**:
@@ -125,11 +128,11 @@ A canonical public filter category for People entries on the Our People page. So
 _Avoid_: Raw research keyword, Research Direction, spreadsheet tag
 
 **Person Listing**:
-The compact Our People page entry for a person. It shows the person's name, photo, optional affiliation, and compact social/profile links; it excludes per-person role text, biography snippets, and research-area tags.
+The compact Our People page entry for a person. The name and portrait open the public profile. A listing can also show affiliation, compact professional links, a faculty title or a PhD start year. Biographies and research interests appear on the profile.
 _Avoid_: Person card, profile preview
 
 **Primary Person Link**:
-The default destination for clicking a person's photo or name in a Person Listing. It prefers the person's website, then Google Scholar, then an available social link; if no links exist, the listing is not clickable.
+The preferred external destination for a Person. It prioritises a personal website, then Google Scholar, then an available social link. The directory provides these destinations separately from the internal profile link.
 _Avoid_: Profile route, card link
 
 **Person Affiliation**:

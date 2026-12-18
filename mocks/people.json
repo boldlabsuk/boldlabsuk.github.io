@@ -1,0 +1,2458 @@
+[
+  {
+    "slug": "jakob-foerster",
+    "name": "Jakob Foerster",
+    "role": "Faculty",
+    "section": "Principal Investigator",
+    "piRole": "Director / Human-Centric Learning and Discovery",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/jakob-foerster-new.png",
+    "researchAreas": ["Multi-Agent Systems", "Reinforcement Learning"],
+    "links": {
+      "website": "https://www.jakobfoerster.com",
+      "googleScholar": "https://scholar.google.com/citations?user=6z4lQzMAAAAJ&hl=en",
+      "github": "https://github.com/jakobnicolaus",
+      "twitter": "https://twitter.com/j_foerst"
+    }
+  },
+  {
+    "slug": "tim-rocktaschel",
+    "name": "Tim Rocktäschel",
+    "role": "BOLD PI",
+    "section": "Principal Investigator",
+    "piRole": "Stakeholder Engagement",
+    "affiliation": "UCL",
+    "bio": "",
+    "image": "/profile-assets/tim-rocktaschel.webp",
+    "researchAreas": ["Open-Ended Learning"],
+    "links": {
+      "website": "https://rockt.ai",
+      "googleScholar": "https://scholar.google.co.uk/citations?user=mWBY8aIAAAAJ&hl=en",
+      "linkedin": "https://www.linkedin.com/in/rockt",
+      "github": "https://github.com/rockt",
+      "twitter": "https://x.com/_rockt"
+    }
+  },
+  {
+    "slug": "ani-calinescu",
+    "name": "Ani Calinescu",
+    "role": "BOLD PI",
+    "section": "Principal Investigator",
+    "piRole": "Training Environment",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/ani-calinescu-new.jpg",
+    "researchAreas": ["Complex Systems"],
+    "links": {
+      "website": "https://www.cs.ox.ac.uk/people/ani.calinescu",
+      "googleScholar": "https://scholar.google.co.uk/citations?user=aCljaCYAAAAJ&hl=en&oi=ao"
+    }
+  },
+  {
+    "slug": "antoine-cully",
+    "name": "Antoine Cully",
+    "role": "BOLD PI",
+    "section": "Principal Investigator",
+    "piRole": "Strategy / Embodied Learning",
+    "affiliation": "Imperial",
+    "bio": "",
+    "image": "/profile-assets/Antoine-Cully-new.png",
+    "researchAreas": [
+      "Open-Ended Learning",
+      "Robotics",
+      "Reinforcement Learning",
+      "Robustness & Generalization",
+      "Evolutionary Computation"
+    ],
+    "links": {
+      "website": "https://antoinecully.com",
+      "googleScholar": "https://scholar.google.com/citations?user=rZtJlPQAAAAJ&hl=fr",
+      "github": "https://github.com/Aneoshun"
+    }
+  },
+  {
+    "slug": "laura-toni",
+    "name": "Laura Toni",
+    "role": "BOLD PI",
+    "section": "Principal Investigator",
+    "piRole": "EDI / Beyond Backpropagation",
+    "affiliation": "UCL",
+    "bio": "",
+    "image": "/profile-assets/laura-toni.webp",
+    "researchAreas": [
+      "Reinforcement Learning",
+      "Generative Models",
+      "Language Models",
+      "Machine Learning"
+    ],
+    "links": {
+      "website": "https://profiles.ucl.ac.uk/55855-laura-toni",
+      "googleScholar": "https://scholar.google.com/citations?user=fQ-oWKUAAAAJ&hl=en"
+    }
+  },
+  {
+    "slug": "joao-henriques",
+    "name": "João Henriques",
+    "role": "BOLD PI",
+    "section": "Principal Investigator",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/joao-henriques.webp",
+    "researchAreas": ["Open-Ended Learning", "Robotics"],
+    "links": {
+      "website": "https://www.robots.ox.ac.uk/~joao",
+      "googleScholar": "https://scholar.google.com/citations?user=aCQjyp0AAAAJ"
+    }
+  },
+  {
+    "slug": "roberta-raileanu",
+    "name": "Roberta Raileanu",
+    "role": "Adjunct Faculty",
+    "section": "Adjunct Faculty",
+    "affiliation": "UCL",
+    "bio": "",
+    "image": "/profile-assets/roberta-raileanu.webp",
+    "researchAreas": [
+      "Open-Ended Learning",
+      "Reinforcement Learning",
+      "AI Agents"
+    ],
+    "links": {
+      "website": "https://rraileanu.github.io",
+      "googleScholar": "https://scholar.google.com/citations?user=462OoekAAAAJ&hl=en",
+      "linkedin": "https://www.linkedin.com/in/roberta-raileanu-44b25660",
+      "github": "https://github.com/rraileanu",
+      "twitter": "https://x.com/robertarail"
+    }
+  },
+  {
+    "slug": "ed-grefenstette",
+    "name": "Ed Grefenstette",
+    "role": "Adjunct Faculty",
+    "section": "Adjunct Faculty",
+    "affiliation": "UCL",
+    "bio": "",
+    "image": "/profile-assets/ed-grefenstette.webp",
+    "researchAreas": ["Machine Learning", "Language Models"],
+    "links": {
+      "website": "https://www.egrefen.com",
+      "googleScholar": "https://scholar.google.com/citations?user=ezllEwMAAAAJ&hl=en&oi=ao",
+      "linkedin": "https://www.linkedin.com/in/egrefen",
+      "github": "https://github.com/egrefen",
+      "twitter": "https://x.com/egrefen"
+    }
+  },
+  {
+    "slug": "jack-parker-holder",
+    "name": "Jack Parker-Holder",
+    "role": "Adjunct Faculty",
+    "section": "Adjunct Faculty",
+    "affiliation": "UCL",
+    "bio": "",
+    "image": "/profile-assets/jack-parker-holder.webp",
+    "researchAreas": [
+      "World Models",
+      "Open-Ended Learning",
+      "Reinforcement Learning"
+    ],
+    "links": {
+      "website": "https://jparkerholder.github.io",
+      "googleScholar": "https://scholar.google.com/citations?user=2O_ESc4AAAAJ&hl=en",
+      "linkedin": "https://www.linkedin.com/in/jack-parker-holder-0bb66a29",
+      "github": "https://github.com/jparkerholder",
+      "twitter": "https://x.com/jparkerholder"
+    }
+  },
+  {
+    "slug": "shimon-whiteson",
+    "name": "Shimon Whiteson",
+    "role": "Adjunct Faculty",
+    "section": "Adjunct Faculty",
+    "affiliation": "Google DeepMind",
+    "bio": "",
+    "image": "/profile-assets/shimon-whiteson-new.jpg",
+    "researchAreas": ["Reinforcement Learning", "Machine Learning"],
+    "links": {
+      "website": "https://whirl.cs.ox.ac.uk",
+      "googleScholar": "https://scholar.google.nl/citations?user=9zeEI-cAAAAJ&hl=en&oi=ao",
+      "github": "https://github.com/shimon8282"
+    }
+  },
+  {
+    "slug": "dylan-cope",
+    "name": "Dylan Cope",
+    "role": "Postdoc",
+    "section": "Postdoc",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/dylan-cope.webp",
+    "researchAreas": [
+      "Multi-Agent Systems",
+      "Reinforcement Learning",
+      "Evolutionary Computation"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "website": "https://dylancope.com",
+      "googleScholar": "https://scholar.google.com/citations?user=_PKVsiQAAAAJ&hl=en",
+      "github": "https://github.com/DylanCope",
+      "twitter": "https://twitter.com/DylanRobertCope"
+    }
+  },
+  {
+    "slug": "branton-demoss",
+    "name": "Branton DeMoss",
+    "role": "Postdoc",
+    "section": "Postdoc",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/branton-demoss.webp",
+    "researchAreas": [
+      "Complex Systems",
+      "Machine Learning",
+      "Robustness & Generalization"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "website": "https://brantondemoss.com/research",
+      "github": "https://github.com/brantondemoss",
+      "twitter": "https://x.com/BrantonDeMoss"
+    }
+  },
+  {
+    "slug": "mattie-fellows",
+    "name": "Mattie Fellows",
+    "role": "Postdoc",
+    "section": "Postdoc",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/mattie-fellows.webp",
+    "researchAreas": [
+      "Reinforcement Learning",
+      "Machine Learning",
+      "Evolutionary Computation"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?user=7TVJf1gAAAAJ&hl=en"
+    }
+  },
+  {
+    "slug": "johannes-forkel",
+    "name": "Johannes Forkel",
+    "role": "Postdoc",
+    "section": "Postdoc",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/johannes-forkel.webp",
+    "researchAreas": [
+      "Multi-Agent Systems",
+      "Reinforcement Learning",
+      "Human-AI Interaction"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?user=aENyqu4AAAAJ&hl=en"
+    }
+  },
+  {
+    "slug": "cong-sun",
+    "name": "Cong Sun",
+    "role": "Postdoc",
+    "section": "Postdoc",
+    "affiliation": "Imperial",
+    "bio": "",
+    "image": "/profile-assets/cong-sun.webp",
+    "researchAreas": ["Computer Vision", "Robotics", "Machine Learning"],
+    "supervisors": ["Antoine Cully"]
+  },
+  {
+    "slug": "paul-templier",
+    "name": "Paul Templier",
+    "role": "Postdoc",
+    "section": "Postdoc",
+    "affiliation": "Imperial",
+    "bio": "",
+    "image": "/profile-assets/paul-templier.webp",
+    "researchAreas": [
+      "Evolutionary Computation",
+      "Reinforcement Learning",
+      "Multi-Agent Systems",
+      "Open-Ended Learning"
+    ],
+    "supervisors": ["Antoine Cully"],
+    "links": {
+      "website": "https://templierpaul.github.io",
+      "googleScholar": "https://scholar.google.com/citations?user=lPrCGzYAAAAJ&hl=fr&oi=ao",
+      "linkedin": "https://www.linkedin.com/in/paul-templier",
+      "github": "https://github.com/TemplierPaul",
+      "bluesky": "https://bsky.app/profile/templierpaul.bsky.social"
+    }
+  },
+  {
+    "slug": "yulin-wang",
+    "name": "Yulin Wang",
+    "role": "Postdoc",
+    "section": "Postdoc",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/yulin-wang.webp",
+    "researchAreas": ["AI for Science", "Computer Vision"],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "website": "https://wyl.cool",
+      "googleScholar": "https://scholar.google.com/citations?user=gBP38gcAAAAJ"
+    }
+  },
+  {
+    "slug": "tanish-baranwal",
+    "name": "Tanish Baranwal",
+    "role": "PhD Student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/tanish-baranwal.webp",
+    "researchAreas": [
+      "World Models",
+      "Open-Ended Learning",
+      "Language Models",
+      "Reinforcement Learning"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2026,
+    "links": {
+      "website": "https://tekotan.github.io",
+      "googleScholar": "https://scholar.google.com/citations?user=7Fg3KXAAAAAJ&hl=en",
+      "linkedin": "https://www.linkedin.com/in/btanish",
+      "twitter": "https://x.com/tanishbaranwal"
+    }
+  },
+  {
+    "slug": "francesco-capuano",
+    "name": "Francesco Capuano",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/francesco-capuano.webp",
+    "researchAreas": ["World Models", "Reinforcement Learning", "Robotics"],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2026,
+    "links": {
+      "website": "https://fracapuano.github.io",
+      "googleScholar": "https://scholar.google.com/citations?user=E6WpTrUAAAAJ&hl=en&oi=ao",
+      "linkedin": "https://www.linkedin.com/in/fracapuano",
+      "github": "https://github.com/fracapuano",
+      "twitter": "https://x.com/_fracapuano"
+    }
+  },
+  {
+    "slug": "jess-carr",
+    "name": "Jess Carr",
+    "role": "PhD Student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/jess-carr.webp",
+    "researchAreas": [
+      "Complex Systems",
+      "AI for Science",
+      "Machine Learning",
+      "Meta-Learning & Adaptation"
+    ],
+    "supervisors": ["Ani Calinescu"],
+    "phdStartYear": 2026,
+    "links": {
+      "linkedin": "https://www.linkedin.com/in/jess-carr-3420a9217"
+    }
+  },
+  {
+    "slug": "max-davy",
+    "name": "Max Davy",
+    "role": "PhD Student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/max-davy.webp",
+    "researchAreas": [
+      "AI Agents",
+      "AI Safety & Governance",
+      "AI Evaluations",
+      "Automated Discovery",
+      "Causal Inference",
+      "Human-AI Interaction",
+      "Interpretability"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2026,
+    "links": {
+      "website": "https://maxdavy.com",
+      "googleScholar": "https://scholar.google.com/citations?user=QS6E49AAAAAJ&hl=en",
+      "linkedin": "https://www.linkedin.com/in/maxdavy",
+      "github": "https://github.com/daxmavy"
+    }
+  },
+  {
+    "slug": "antoine-gorceix",
+    "name": "Antoine Gorceix",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/antoine-gorceix.webp",
+    "researchAreas": [
+      "Reinforcement Learning",
+      "Multi-Agent Systems",
+      "Open-Ended Learning",
+      "Language Models",
+      "World Models"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2026,
+    "links": {
+      "linkedin": "https://www.linkedin.com/in/antoine-%20gorceix-3a91531a0"
+    }
+  },
+  {
+    "slug": "utkarsh-gupta",
+    "name": "Utkarsh Gupta",
+    "role": "PhD Student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/utkarsh-gupta.webp",
+    "researchAreas": [
+      "Automated Discovery",
+      "Open-Ended Learning",
+      "AI for Science",
+      "Human-AI Interaction",
+      "AI Agents"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2026,
+    "links": {
+      "website": "https://sites.google.com/view/utkarshgupta1496",
+      "googleScholar": "https://scholar.google.com/citations?user=hpGjXSUAAAAJ&hl=en",
+      "linkedin": "https://www.linkedin.com/in/utkarsh1496",
+      "github": "https://github.com/Utkarsh-Gupta1496",
+      "twitter": "https://x.com/Utkarsh_1496"
+    }
+  },
+  {
+    "slug": "jakob-hartmann",
+    "name": "Jakob Hartmann",
+    "role": "PhD Student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/jakob-hartmann.webp",
+    "researchAreas": [
+      "Machine Learning",
+      "Multi-Agent Systems",
+      "Open-Ended Learning",
+      "Reinforcement Learning"
+    ],
+    "supervisors": ["Jakob Foerster", "Shimon Whiteson"],
+    "phdStartYear": 2026,
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?user=1Ptmm2EAAAAJ",
+      "linkedin": "https://www.linkedin.com/in/jakobhartmann99",
+      "github": "https://github.com/jakobhartmann",
+      "twitter": "https://x.com/jakobhartmann99"
+    }
+  },
+  {
+    "slug": "james-harvey",
+    "name": "James Harvey",
+    "role": "PhD Student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/james-harvey.webp",
+    "researchAreas": [
+      "AI for Science",
+      "Automated Discovery",
+      "Complex Systems",
+      "Open-Ended Learning",
+      "Meta-Learning & Adaptation"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2026,
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?view_op=list_works&hl=en&user=yB6szXsAAAAJ",
+      "linkedin": "https://www.linkedin.com/in/james-ed-luke-harvey",
+      "github": "https://github.com/james-harvey-git",
+      "twitter": "https://x.com/JamesHa46471726"
+    }
+  },
+  {
+    "slug": "george-mavroghenis",
+    "name": "George Mavroghenis",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Imperial",
+    "bio": "",
+    "image": "/profile-assets/george-mavroghenis.webp",
+    "researchAreas": [
+      "Robotics",
+      "World Models",
+      "Reinforcement Learning",
+      "Language Models",
+      "Meta-Learning & Adaptation",
+      "Robustness & Generalization"
+    ],
+    "supervisors": ["Antoine Cully"],
+    "phdStartYear": 2026
+  },
+  {
+    "slug": "bassel-al-omari",
+    "name": "Bassel Al Omari",
+    "role": "PhD Student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/bassel-al-omari.webp",
+    "researchAreas": [
+      "AI Agents",
+      "Automated Discovery",
+      "Reinforcement Learning",
+      "Language Models"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2026,
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?user=4EEtql8AAAAJ",
+      "linkedin": "https://www.linkedin.com/in/baselomari",
+      "twitter": "https://x.com/basselralomari"
+    }
+  },
+  {
+    "slug": "anqi-qu",
+    "name": "Anqi Qu",
+    "role": "PhD Student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/anqi-qu.webp",
+    "researchAreas": [
+      "AI Safety & Governance",
+      "Evolutionary Computation",
+      "Meta-Learning & Adaptation",
+      "Reinforcement Learning",
+      "Robustness & Generalization"
+    ],
+    "supervisors": ["Jakob Foerster", "Shimon Whiteson"],
+    "phdStartYear": 2026,
+    "links": {
+      "website": "https://www.anqiqu.com",
+      "github": "https://github.com/AnqiQu",
+      "twitter": "https://x.com/Anqinator"
+    }
+  },
+  {
+    "slug": "evzen-wybitul",
+    "name": "Evžen Wybitul",
+    "role": "PhD Student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/evzen-wybitul.webp",
+    "researchAreas": [
+      "AI Safety & Governance",
+      "Interpretability",
+      "Language Models",
+      "Human-AI Interaction"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2026,
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?user=O_KgypMAAAAJ&hl=cs",
+      "linkedin": "https://www.linkedin.com/in/ev%C5%BEen-wybitul-a93857a3",
+      "github": "https://github.com/Eugleo",
+      "twitter": "https://x.com/evzen_wy",
+      "instagram": "https://www.instagram.com/evzen.w"
+    }
+  },
+  {
+    "slug": "austin-andrews",
+    "name": "Austin Andrews",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/austin-andrews.webp",
+    "researchAreas": [
+      "Machine Learning Systems",
+      "Reinforcement Learning",
+      "NeuroAI"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2025,
+    "links": {
+      "website": "https://austinandrews.co.uk",
+      "googleScholar": "https://scholar.google.com/citations?user=I2BmrSwAAAAJ&hl=en",
+      "github": "https://github.com/A-Andrews",
+      "twitter": "https://twitter.com/myrddin_neuro"
+    }
+  },
+  {
+    "slug": "richard-bornemann",
+    "name": "Richard Bornemann",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Imperial",
+    "bio": "",
+    "image": "/profile-assets/richard-bornemann.webp",
+    "researchAreas": [
+      "Open-Ended Learning",
+      "Reinforcement Learning",
+      "Automated Discovery",
+      "AI for Science",
+      "Optimization"
+    ],
+    "supervisors": ["Antoine Cully"],
+    "phdStartYear": 2025,
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?user=7ZsIrPEAAAAJ&hl=de&oi=sra"
+    }
+  },
+  {
+    "slug": "hannah-erlebach",
+    "name": "Hannah Erlebach",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/hannah-erlebach.webp",
+    "researchAreas": [
+      "Multi-Agent Systems",
+      "AI Safety & Governance",
+      "Game Theory"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2025,
+    "links": {
+      "website": "https://hannaherlebach.com",
+      "googleScholar": "https://scholar.google.com/citations?user=2Brif-UAAAAJ&hl=en",
+      "github": "https://github.com/hannaherlebach",
+      "twitter": "https://twitter.com/hannaherlebach"
+    }
+  },
+  {
+    "slug": "tingchen-fu",
+    "name": "Tingchen Fu",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/tingchen-fu.webp",
+    "researchAreas": ["Automated Discovery", "AI Agents", "Language Models"],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2025,
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?user=bv_8Q_kAAAAJ&hl=en",
+      "github": "https://github.com/TingchenFu"
+    }
+  },
+  {
+    "slug": "ravi-hammond",
+    "name": "Ravi Hammond",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/ravi-hammond.png",
+    "researchAreas": [
+      "Multi-Agent Systems",
+      "Reinforcement Learning",
+      "Human-AI Interaction",
+      "Game Theory",
+      "Interpretability",
+      "Language Models",
+      "Machine Learning",
+      "Robustness & Generalization"
+    ],
+    "supervisors": ["Jakob Foerster", "Shimon Whiteson"],
+    "phdStartYear": 2025,
+    "links": {
+      "website": "https://ravihammond.com",
+      "googleScholar": "https://scholar.google.com/citations?user=OGyagjQAAAAJ",
+      "linkedin": "https://www.linkedin.com/in/ravihammond",
+      "github": "https://github.com/ravihammond",
+      "twitter": "https://x.com/ravihammond"
+    }
+  },
+  {
+    "slug": "antonio-leon-villares",
+    "name": "Antonio León Villares",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/antonio-leon-villares.webp",
+    "researchAreas": ["Language Models", "Machine Learning"],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2025,
+    "links": {
+      "website": "https://alv31415.github.io",
+      "googleScholar": "https://scholar.google.com/citations?user=5_s1NdQAAAAJ&hl=en",
+      "github": "https://github.com/alv31415"
+    }
+  },
+  {
+    "slug": "gregory-levy",
+    "name": "Gregory Levy",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/gregory-levy.webp",
+    "researchAreas": [
+      "Complex Systems",
+      "Causal Inference",
+      "Robustness & Generalization"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2025,
+    "links": {
+      "website": "https://gregorylevy.github.io",
+      "linkedin": "https://www.linkedin.com/in/greg-levy-3779071a3",
+      "github": "https://github.com/gregorylevy"
+    }
+  },
+  {
+    "slug": "jarek-liesen",
+    "name": "Jarek Liesen",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/jarek-liesen.webp",
+    "researchAreas": ["Reinforcement Learning", "World Models"],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2025,
+    "links": {
+      "website": "https://jarek.ai",
+      "googleScholar": "https://scholar.google.com/citations?user=fIJ-WPcAAAAJ",
+      "github": "https://github.com/keraJLi",
+      "twitter": "https://x.com/JarekLiesen"
+    }
+  },
+  {
+    "slug": "aneesh-muppidi",
+    "name": "Aneesh Muppidi",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/aneesh-muppidi.webp",
+    "researchAreas": ["Robotics", "Reinforcement Learning"],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2025,
+    "links": {
+      "website": "https://aneeshers.github.io",
+      "googleScholar": "https://scholar.google.com/citations?user=OAWT85oAAAAJ&hl=en",
+      "github": "https://github.com/Aneeshers",
+      "twitter": "https://x.com/aneeshers"
+    }
+  },
+  {
+    "slug": "ross-murphy",
+    "name": "Ross Murphy",
+    "role": "PhD Student",
+    "section": "PhD Student",
+    "affiliation": "UCL",
+    "bio": "",
+    "image": "/profile-assets/ross-murphy.webp",
+    "researchAreas": [
+      "Human-AI Interaction",
+      "Generative Models",
+      "Computer Vision",
+      "Reinforcement Learning"
+    ],
+    "supervisors": ["Tim Rocktäschel"],
+    "phdStartYear": 2025,
+    "links": {
+      "website": "https://rossamurphy.com"
+    }
+  },
+  {
+    "slug": "shashank-reddy",
+    "name": "Shashank Reddy",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/shashank-reddy.webp",
+    "researchAreas": [
+      "Multi-Agent Systems",
+      "Reinforcement Learning",
+      "Human-AI Interaction",
+      "Meta-Learning & Adaptation"
+    ],
+    "supervisors": ["Jakob Foerster", "Shimon Whiteson"],
+    "phdStartYear": 2025,
+    "links": {
+      "website": "https://shshnkreddy.github.io",
+      "googleScholar": "https://scholar.google.co.uk/citations?user=sJMID3oAAAAJ&hl=en",
+      "github": "https://github.com/shshnkreddy",
+      "twitter": "https://twitter.com/shashankrc8"
+    }
+  },
+  {
+    "slug": "j-rosser",
+    "name": "J Rosser",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/j-rosser.webp",
+    "researchAreas": ["Interpretability", "AI Safety & Governance"],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2025,
+    "links": {
+      "website": "https://jrosser.co.uk",
+      "googleScholar": "https://scholar.google.com/citations?user=OVXyJ5MAAAAJ&hl=en",
+      "github": "https://github.com/jrosseruk",
+      "twitter": "https://x.com/jrosseruk"
+    }
+  },
+  {
+    "slug": "lukas-seier",
+    "name": "Lukas Seier",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/lukas-seier.webp",
+    "researchAreas": [
+      "Multi-Agent Systems",
+      "Reinforcement Learning",
+      "Complex Systems"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2025,
+    "links": {
+      "website": "https://lukasseier.com",
+      "googleScholar": "https://scholar.google.com/citations?user=E1qVdMgAAAAJ&hl=en",
+      "github": "https://github.com/flipbagels",
+      "twitter": "https://x.com/l_seier"
+    }
+  },
+  {
+    "slug": "theo-wolf",
+    "name": "Theo Wolf",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/theo-wolf.webp",
+    "researchAreas": [
+      "Reinforcement Learning",
+      "World Models",
+      "Planning & Control",
+      "AI Safety & Governance"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2025,
+    "links": {
+      "website": "https://theo-wolf.com",
+      "googleScholar": "https://scholar.google.com/citations?user=TRAhumoAAAAJ",
+      "github": "https://github.com/TheodoreWolf",
+      "twitter": "https://x.com/TheoW0lf"
+    }
+  },
+  {
+    "slug": "lisa-coiffard",
+    "name": "Lisa Coiffard",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Imperial",
+    "bio": "",
+    "image": "/profile-assets/lisa-coiffard.webp",
+    "researchAreas": [
+      "Robotics",
+      "Open-Ended Learning",
+      "Reinforcement Learning"
+    ],
+    "supervisors": ["Antoine Cully"],
+    "phdStartYear": 2024,
+    "links": {
+      "twitter": "https://x.com/lisa_coiffard"
+    }
+  },
+  {
+    "slug": "thom-foster",
+    "name": "Thom Foster",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/thom-foster.webp",
+    "researchAreas": ["Reinforcement Learning", "Automated Discovery"],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2024,
+    "links": {
+      "website": "https://thom.fyi",
+      "googleScholar": "https://scholar.google.com/citations?user=eqgV1JgAAAAJ&hl=en&authuser=1",
+      "github": "https://github.com/thomfoster",
+      "twitter": "https://twitter.com/_tomwithanh"
+    }
+  },
+  {
+    "slug": "ahmet-hamdi-guzel",
+    "name": "Ahmet Hamdi Guzel",
+    "role": "PhD Student",
+    "section": "PhD Student",
+    "affiliation": "UCL",
+    "bio": "",
+    "image": "/profile-assets/ahmet-hamdi-guzel.webp",
+    "researchAreas": ["Reinforcement Learning", "World Models"],
+    "supervisors": ["Tim Rocktäschel"],
+    "phdStartYear": 2024,
+    "links": {
+      "twitter": "https://x.com/ahguzelUK"
+    }
+  },
+  {
+    "slug": "nathan-herr",
+    "name": "Nathan Herr",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "UCL",
+    "bio": "",
+    "image": "/profile-assets/nathan-herr.webp",
+    "researchAreas": [
+      "Language Models",
+      "Meta-Learning & Adaptation",
+      "Reinforcement Learning",
+      "Planning & Control"
+    ],
+    "supervisors": ["Tim Rocktäschel"],
+    "phdStartYear": 2024,
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?user=zLT4AOQAAAAJ&hl=en",
+      "linkedin": "https://www.linkedin.com/in/nathan-herr-006"
+    }
+  },
+  {
+    "slug": "alistair-letcher",
+    "name": "Alistair Letcher",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/alistair-letcher.webp",
+    "researchAreas": [
+      "Reinforcement Learning",
+      "AI Safety & Governance",
+      "Machine Learning",
+      "Game Theory"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2024,
+    "links": {
+      "website": "https://aletcher.github.io",
+      "googleScholar": "https://scholar.google.com/citations?user=o28w0mwAAAAJ",
+      "github": "https://github.com/aletcher",
+      "twitter": "https://x.com/_aletcher"
+    }
+  },
+  {
+    "slug": "runjun-mao",
+    "name": "Runjun Mao",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Imperial",
+    "bio": "",
+    "image": "/profile-assets/runjun-mao.webp",
+    "researchAreas": ["Reinforcement Learning", "Robotics"],
+    "supervisors": ["Antoine Cully"],
+    "phdStartYear": 2024
+  },
+  {
+    "slug": "harry-mead",
+    "name": "Harry Mead",
+    "role": "PhD Student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/harry-mead.webp",
+    "researchAreas": [
+      "Reinforcement Learning",
+      "Open-Ended Learning",
+      "Robustness & Generalization"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2024,
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?user=aNeK16QAAAAJ&hl=en",
+      "github": "https://github.com/HarryMJMead"
+    }
+  },
+  {
+    "slug": "konstantinos-mitsides",
+    "name": "Konstantinos Mitsides",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Imperial",
+    "bio": "",
+    "image": "/profile-assets/konstantinos-mitsides.webp",
+    "researchAreas": [
+      "Open-Ended Learning",
+      "Reinforcement Learning",
+      "Evolutionary Computation"
+    ],
+    "supervisors": ["Antoine Cully"],
+    "phdStartYear": 2024,
+    "links": {
+      "website": "https://konstantinosmitsides.github.io",
+      "googleScholar": "https://scholar.google.com/citations?user=wGBxqc8AAAAJ&hl=en",
+      "github": "https://github.com/konstantinosmitsides",
+      "twitter": "https://x.com/k_mitsides"
+    }
+  },
+  {
+    "slug": "valentin-mohl",
+    "name": "Valentin Mohl",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/valentin-mohl.webp",
+    "researchAreas": [
+      "Language Models",
+      "Multi-Agent Systems",
+      "Reinforcement Learning",
+      "Financial AI",
+      "Interpretability"
+    ],
+    "supervisors": ["Ani Calinescu"],
+    "phdStartYear": 2024,
+    "links": {
+      "github": "https://github.com/vmohl"
+    }
+  },
+  {
+    "slug": "sumeet-motwani",
+    "name": "Sumeet Motwani",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/sumeet-motwani.webp",
+    "researchAreas": ["Language Models", "Reinforcement Learning"],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2024,
+    "links": {
+      "website": "https://sumeetmotwani.com",
+      "googleScholar": "https://scholar.google.com/citations?user=zrKaZuMAAAAJ&hl=en&oi=ao",
+      "twitter": "https://x.com/sumeetrm"
+    }
+  },
+  {
+    "slug": "darius-muglich",
+    "name": "Darius Muglich",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/darius-muglich.webp",
+    "researchAreas": [
+      "Reinforcement Learning",
+      "Multi-Agent Systems",
+      "Optimization",
+      "Machine Learning",
+      "Robustness & Generalization"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2024,
+    "links": {
+      "website": "https://dariusmuglich.com",
+      "googleScholar": "https://scholar.google.com/citations?user=EOXzZqoAAAAJ&hl=en",
+      "github": "https://github.com/gfppoy"
+    }
+  },
+  {
+    "slug": "george-nigmatulin",
+    "name": "George Nigmatulin",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/george-nigmatulin.webp",
+    "researchAreas": [
+      "Generative Models",
+      "Reinforcement Learning",
+      "Financial AI"
+    ],
+    "supervisors": ["Ani Calinescu", "Jakob Foerster"],
+    "phdStartYear": 2024,
+    "links": {
+      "website": "https://george-nigm.github.io",
+      "googleScholar": "https://scholar.google.com/citations?user=jGPYeWIAAAAJ&hl=en",
+      "linkedin": "https://www.linkedin.com/in/george-nigmatulin",
+      "github": "https://github.com/george-nigm",
+      "twitter": "https://x.com/george_nigm"
+    }
+  },
+  {
+    "slug": "bidipta-sarkar",
+    "name": "Bidipta Sarkar",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/bidipta-sarkar.webp",
+    "researchAreas": ["Evolutionary Computation", "Foundation Models"],
+    "supervisors": ["Jakob Foerster", "Shimon Whiteson"],
+    "phdStartYear": 2024,
+    "links": {
+      "website": "https://bsarkar321.github.io",
+      "googleScholar": "https://scholar.google.com/citations?user=wr9RgmcAAAAJ",
+      "github": "https://github.com/bsarkar321",
+      "twitter": "https://twitter.com/bidiptas13"
+    }
+  },
+  {
+    "slug": "zilin-wang",
+    "name": "Zilin Wang",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/zilin-wang.webp",
+    "researchAreas": [
+      "Reinforcement Learning",
+      "Robotics",
+      "Planning & Control",
+      "Generative Models"
+    ],
+    "supervisors": ["Jakob Foerster", "Shimon Whiteson"],
+    "phdStartYear": 2024,
+    "links": {
+      "website": "https://zerlinwang.github.io",
+      "googleScholar": "https://scholar.google.com/citations?user=rVky_6EAAAAJ",
+      "github": "https://github.com/zerlinwang",
+      "twitter": "https://twitter.com/nirhso"
+    }
+  },
+  {
+    "slug": "clarisse-wibault",
+    "name": "Clarisse Wibault",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/clarisse-wibault.webp",
+    "researchAreas": ["Reinforcement Learning"],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2024,
+    "links": {
+      "website": "https://clarisse-wibault.github.io/clarissewibault",
+      "googleScholar": "https://scholar.google.com/citations?user=kGeNzbEAAAAJ&hl=en&oi=ao",
+      "github": "https://github.com/CWibault",
+      "twitter": "https://x.com/ClarisseWibault"
+    }
+  },
+  {
+    "slug": "eltayeb-ahmed",
+    "name": "Eltayeb Ahmed",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/eltayeb-ahmed.webp",
+    "researchAreas": ["Reinforcement Learning", "Language Models"],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2023,
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?user=4PAd9qgAAAAJ",
+      "github": "https://github.com/EltayebAhmed",
+      "twitter": "https://x.com/clockwk7"
+    }
+  },
+  {
+    "slug": "uljad-berdica",
+    "name": "Uljad Berdica",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/uljad-berdica.webp",
+    "researchAreas": [
+      "Reinforcement Learning",
+      "Language Models",
+      "World Models"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2023,
+    "links": {
+      "website": "https://uljad.com",
+      "googleScholar": "https://scholar.google.com/citations?user=Hha-A2UAAAAJ&hl",
+      "linkedin": "https://www.linkedin.com/in/uljad",
+      "github": "https://github.com/uljad",
+      "twitter": "https://twitter.com/uljadb99"
+    }
+  },
+  {
+    "slug": "michael-beukman",
+    "name": "Michael Beukman",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/michael-beukman.webp",
+    "researchAreas": ["Open-Ended Learning", "Reinforcement Learning"],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2023,
+    "links": {
+      "website": "https://michaelbeukman.com",
+      "googleScholar": "https://scholar.google.com/citations?user=CaRgqC4AAAAJ&hl=en",
+      "github": "https://github.com/Michael-Beukman",
+      "twitter": "https://x.com/mcbeukman"
+    }
+  },
+  {
+    "slug": "jonny-cook",
+    "name": "Jonny Cook",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/jonny-cook.webp",
+    "researchAreas": [
+      "Reinforcement Learning",
+      "Language Models",
+      "Meta-Learning & Adaptation"
+    ],
+    "supervisors": ["Tim Rocktäschel", "Jakob Foerster"],
+    "phdStartYear": 2023,
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?user=7tcPHHYAAAAJ&hl=en",
+      "github": "https://github.com/jonathan-cook235",
+      "twitter": "https://x.com/jonnycoook?s=11"
+    }
+  },
+  {
+    "slug": "sam-coward",
+    "name": "Sam Coward",
+    "role": "DPhil Student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/sam-coward.webp",
+    "researchAreas": ["Multi-Agent Systems", "Reinforcement Learning"],
+    "phdStartYear": 2023,
+    "links": {
+      "website": "https://dramacow.github.io",
+      "googleScholar": "https://scholar.google.com/citations?user=-0_t2_EAAAAJ&hl=en",
+      "github": "https://github.com/DramaCow",
+      "twitter": "https://twitter.com/scowardai"
+    }
+  },
+  {
+    "slug": "alex-goldie",
+    "name": "Alex Goldie",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/alex-goldie.webp",
+    "researchAreas": [
+      "Automated Discovery",
+      "Meta-Learning & Adaptation",
+      "Reinforcement Learning",
+      "Language Models"
+    ],
+    "supervisors": ["Jakob Foerster", "Shimon Whiteson"],
+    "phdStartYear": 2023,
+    "links": {
+      "website": "https://alexgoldie.github.io",
+      "googleScholar": "https://scholar.google.com/citations?user=wogOjBsAAAAJ&hl=en",
+      "github": "https://github.com/AlexGoldie",
+      "twitter": "https://x.com/AlexDGoldie"
+    }
+  },
+  {
+    "slug": "alisia-lupidi",
+    "name": "Alisia Lupidi",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/alisia-lupidi.webp",
+    "researchAreas": ["Automated Discovery", "Open-Ended Learning"],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2023,
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?user=5xzdzq4AAAAJ&hl=en",
+      "linkedin": "https://uk.linkedin.com/in/alisia-maria-lupidi",
+      "github": "https://github.com/hufflepuff1089"
+    }
+  },
+  {
+    "slug": "michael-matthews",
+    "name": "Michael Matthews",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/michael-matthews.webp",
+    "researchAreas": ["Reinforcement Learning"],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2023,
+    "links": {
+      "website": "https://www.mtmatthews.com",
+      "googleScholar": "https://scholar.google.com/citations?authuser=1&user=ubOhfnIAAAAJ",
+      "github": "https://github.com/MichaelTMatthews",
+      "twitter": "https://twitter.com/mitrma"
+    }
+  },
+  {
+    "slug": "harry-mayne",
+    "name": "Harry Mayne",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/harry-mayne.webp",
+    "researchAreas": [
+      "AI Safety & Governance",
+      "Interpretability",
+      "Human-AI Interaction"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2023,
+    "links": {
+      "website": "https://www.harrymayne.com",
+      "googleScholar": "https://scholar.google.com/citations?user=XdD4wp4AAAAJ&hl=en",
+      "github": "https://github.com/HarryMayne",
+      "twitter": "https://twitter.com/HarryMayne5"
+    }
+  },
+  {
+    "slug": "alex-zakharov",
+    "name": "Alex Zakharov",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/alex-zakharov.webp",
+    "researchAreas": [
+      "Reinforcement Learning",
+      "World Models",
+      "Robotics",
+      "Foundation Models"
+    ],
+    "supervisors": ["Shimon Whiteson"],
+    "phdStartYear": 2023,
+    "links": {
+      "website": "https://azak.cc",
+      "googleScholar": "https://scholar.google.com/citations?user=x17I0JcAAAAJ&hl=en",
+      "twitter": "https://x.com/az_prd"
+    }
+  },
+  {
+    "slug": "matthew-jackson",
+    "name": "Matthew Jackson",
+    "role": "DPhil Student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/matthew-jackson.webp",
+    "researchAreas": ["Multi-Agent Systems", "Reinforcement Learning"],
+    "supervisors": ["Jakob Foerster", "Shimon Whiteson"],
+    "phdStartYear": 2022,
+    "links": {
+      "website": "https://matthewtjackson.com",
+      "googleScholar": "https://scholar.google.com/citations?user=SdGawnwAAAAJ&hl=en",
+      "github": "https://github.com/EmptyJackson",
+      "twitter": "https://twitter.com/JacksonMattT"
+    }
+  },
+  {
+    "slug": "hannah-janmohamed",
+    "name": "Hannah Janmohamed",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Imperial",
+    "bio": "",
+    "image": "/profile-assets/hannah-janmohamed.webp",
+    "researchAreas": [
+      "Evolutionary Computation",
+      "Open-Ended Learning",
+      "Reinforcement Learning",
+      "Robotics",
+      "Automated Discovery"
+    ],
+    "supervisors": ["Antoine Cully"],
+    "phdStartYear": 2022,
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?user=LIzoINkAAAAJ&hl=en",
+      "github": "https://github.com/hannah-jan",
+      "twitter": "https://x.com/hannah_janmo"
+    }
+  },
+  {
+    "slug": "keyue-jiang",
+    "name": "Keyue Jiang",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "UCL",
+    "bio": "",
+    "image": "/profile-assets/keyue-jiang.webp",
+    "researchAreas": [
+      "Reinforcement Learning",
+      "Generative Models",
+      "Language Models"
+    ],
+    "supervisors": ["Laura Toni"],
+    "phdStartYear": 2022,
+    "links": {
+      "website": "https://garyball.github.io",
+      "googleScholar": "https://scholar.google.com/citations?user=cZJ-ZAkAAAAJ&hl=en",
+      "github": "https://github.com/GaryBall"
+    }
+  },
+  {
+    "slug": "ola-kalisz",
+    "name": "Ola Kalisz",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/ola-kalisz.webp",
+    "researchAreas": [
+      "Game Theory",
+      "Multi-Agent Systems",
+      "AI for Science",
+      "Reinforcement Learning"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2022,
+    "links": {
+      "website": "https://olakalisz.github.io",
+      "googleScholar": "https://scholar.google.com/citations?hl=en&user=vVecmyEAAAAJ",
+      "github": "https://github.com/olakalisz",
+      "twitter": "https://x.com/OlaKalisz8"
+    }
+  },
+  {
+    "slug": "kang-li",
+    "name": "Kang Li",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/kang-li.webp",
+    "researchAreas": ["Reinforcement Learning", "Foundation Models"],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2022,
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?user=12Q-VD4AAAAJ&hl=en",
+      "github": "https://github.com/KangOxford",
+      "twitter": "https://twitter.com/Kang__Oxford"
+    }
+  },
+  {
+    "slug": "andrei-lupu",
+    "name": "Andrei Lupu",
+    "role": "DPhil Student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/andrei-lupu.webp",
+    "researchAreas": ["Multi-Agent Systems", "Reinforcement Learning"],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2022,
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?user=I6aB-YUAAAAJ&hl=en&oi=ao",
+      "github": "https://github.com/lupuandr",
+      "twitter": "https://twitter.com/_andreilupu"
+    }
+  },
+  {
+    "slug": "alexander-rutherford",
+    "name": "Alexander Rutherford",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/alexander-rutherford.webp",
+    "researchAreas": ["Reinforcement Learning", "Open-Ended Learning"],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2022,
+    "links": {
+      "website": "https://amacrutherford.com",
+      "googleScholar": "https://scholar.google.com/citations?user=EOjYGf0AAAAJ&hl=en",
+      "github": "https://github.com/amacrutherford",
+      "twitter": "https://twitter.com/alexrutherford0"
+    }
+  },
+  {
+    "slug": "silvia-sapora",
+    "name": "Silvia Sapora",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/silvia-sapora.webp",
+    "researchAreas": [
+      "Reinforcement Learning",
+      "Meta-Learning & Adaptation",
+      "Language Models"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2022,
+    "links": {
+      "website": "https://silviasapora.github.io",
+      "googleScholar": "https://scholar.google.com/citations?user=FxdgVLkAAAAJ",
+      "github": "https://github.com/SilviaSapora",
+      "twitter": "https://x.com/silviasapora"
+    }
+  },
+  {
+    "slug": "anya-sims",
+    "name": "Anya Sims",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/anya-sims.webp",
+    "researchAreas": [
+      "Language Models",
+      "Reinforcement Learning",
+      "Automated Discovery"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2022,
+    "links": {
+      "website": "https://anyasims.github.io",
+      "googleScholar": "https://scholar.google.com/citations?user=MSQalu0AAAAJ&hl=en",
+      "github": "https://github.com/anyasims",
+      "twitter": "https://x.com/anyaasims"
+    }
+  },
+  {
+    "slug": "sebastian-towers",
+    "name": "Sebastian Towers",
+    "role": "DPhil Student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/sebastian-towers.webp",
+    "researchAreas": ["Multi-Agent Systems", "Reinforcement Learning"],
+    "phdStartYear": 2022
+  },
+  {
+    "slug": "qizhen-zhang-irene",
+    "name": "Qizhen Zhang (Irene)",
+    "role": "DPhil Student",
+    "section": "PhD Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/qizhen-zhang-irene.webp",
+    "researchAreas": ["Multi-Agent Systems", "Reinforcement Learning"],
+    "supervisors": ["Jakob Foerster"],
+    "phdStartYear": 2022,
+    "links": {
+      "website": "https://irenezhang30.github.io",
+      "googleScholar": "https://scholar.google.com/citations?user=RbjPWpEAAAAJ&hl=en",
+      "github": "https://github.com/irenezhang30",
+      "twitter": "https://twitter.com/IreneZhang30"
+    }
+  },
+  {
+    "slug": "nagham-osman",
+    "name": "Nagham Osman",
+    "role": "PhD student",
+    "section": "PhD Student",
+    "affiliation": "UCL",
+    "bio": "",
+    "image": "/profile-assets/nagham-osman.webp",
+    "researchAreas": [
+      "Generative Models",
+      "Machine Learning",
+      "AI for Science"
+    ],
+    "supervisors": ["Laura Toni"],
+    "phdStartYear": 2021,
+    "links": {
+      "website": "https://nagham-osman.github.io",
+      "googleScholar": "https://scholar.google.com/citations?user=6vFD59wAAAAJ&hl=en",
+      "linkedin": "https://www.linkedin.com/in/nagham-osman-4711731a3",
+      "github": "https://github.com/nagham-osman",
+      "twitter": "https://x.com/osman_nagham"
+    }
+  },
+  {
+    "slug": "jiankai-wang",
+    "name": "Jiankai Wang",
+    "role": "Research Engineer",
+    "section": "Research Engineers",
+    "affiliation": "Imperial",
+    "bio": "",
+    "image": "/profile-assets/jiankai-wang.webp",
+    "researchAreas": [
+      "World Models",
+      "Reinforcement Learning",
+      "Meta-Learning & Adaptation",
+      "Robustness & Generalization"
+    ],
+    "supervisors": ["Antoine Cully"],
+    "links": {
+      "linkedin": "https://www.linkedin.com/in/jiankai-wang"
+    }
+  },
+  {
+    "slug": "oscar-pang",
+    "name": "Oscar Pang",
+    "role": "Research Engineer",
+    "section": "Research Engineers",
+    "affiliation": "Imperial",
+    "bio": "",
+    "image": "/profile-assets/oscar-pang.webp",
+    "researchAreas": [
+      "Planning & Control",
+      "Robotics",
+      "Machine Learning Systems",
+      "Optimization"
+    ],
+    "supervisors": ["Antoine Cully"],
+    "links": {
+      "linkedin": "https://www.linkedin.com/in/oscarkfpang",
+      "github": "https://github.com/oscarkfpang"
+    }
+  },
+  {
+    "slug": "mert-albeyoglu",
+    "name": "Mert Albeyoglu",
+    "role": "MEng Computer Science ’26",
+    "section": "Masters Student",
+    "affiliation": "UCL",
+    "bio": "",
+    "image": "/profile-assets/mert-albeyoglu.webp",
+    "researchAreas": ["Machine Learning"],
+    "supervisors": ["Tim Rocktäschel"],
+    "links": {
+      "linkedin": "https://www.linkedin.com/in/mertalbeyoglu",
+      "github": "https://github.com/LYOK0"
+    }
+  },
+  {
+    "slug": "alexandre-bismuth",
+    "name": "Alexandre Bismuth",
+    "role": "Masters Student",
+    "section": "Masters Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/alexandre-bismuth.webp",
+    "researchAreas": ["Machine Learning", "Foundation Models", "Financial AI"],
+    "supervisors": ["Ani Calinescu", "Jakob Foerster"],
+    "links": {
+      "website": "https://alexandre-bismuth.github.io",
+      "github": "https://github.com/alexandre-bismuth"
+    }
+  },
+  {
+    "slug": "michal-bravansky",
+    "name": "Michal Bravansky",
+    "role": "Masters Student",
+    "section": "Masters Student",
+    "affiliation": "METR",
+    "bio": "",
+    "image": "/profile-assets/michal-bravansky.webp",
+    "researchAreas": [
+      "AI Evaluations",
+      "AI Safety & Governance",
+      "Automated Discovery"
+    ],
+    "supervisors": ["Tim Rocktäschel"],
+    "links": {
+      "website": "https://bravansky.com",
+      "googleScholar": "https://scholar.google.com/citations?user=vbgTpo0AAAAJ"
+    }
+  },
+  {
+    "slug": "kevin-buhler",
+    "name": "Kevin Buhler",
+    "role": "Masters Student",
+    "section": "Masters Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/kevin-buhler.webp",
+    "researchAreas": ["Reinforcement Learning"],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "website": "https://kevinbuhler.com",
+      "linkedin": "https://www.linkedin.com/in/kevin-buhler",
+      "github": "https://github.com/kevbuh"
+    }
+  },
+  {
+    "slug": "ali-farhat",
+    "name": "Ali Farhat",
+    "role": "Master Student",
+    "section": "Masters Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/ali-farhat.webp",
+    "researchAreas": ["Reinforcement Learning", "Automated Discovery"],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "linkedin": "https://www.linkedin.com/in/ali-d-farhat"
+    }
+  },
+  {
+    "slug": "yuhe-gao",
+    "name": "Yuhe Gao",
+    "role": "Master Student",
+    "section": "Masters Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/yuhe-gao.webp",
+    "researchAreas": [
+      "Multi-Agent Systems",
+      "Reinforcement Learning",
+      "AI for Science",
+      "AI Safety & Governance"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "github": "https://github.com/yhg01"
+    }
+  },
+  {
+    "slug": "suhas-hariharan",
+    "name": "Suhas Hariharan",
+    "role": "Masters Student",
+    "section": "Masters Student",
+    "affiliation": "UCL",
+    "bio": "",
+    "image": "/profile-assets/suhas-hariharan.webp",
+    "researchAreas": [
+      "AI Evaluations",
+      "Open-Ended Learning",
+      "Evolutionary Computation",
+      "Financial AI",
+      "Automated Discovery"
+    ],
+    "supervisors": ["Tim Rocktäschel"],
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?hl=en&user=wC2ujJthFt4C",
+      "twitter": "https://x.com/hariharansuhas"
+    }
+  },
+  {
+    "slug": "henry-heppe",
+    "name": "Henry Heppe",
+    "role": "Masters Student",
+    "section": "Masters Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/henry-heppe.webp",
+    "researchAreas": ["Reinforcement Learning", "Open-Ended Learning"],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "github": "https://github.com/henry-heppe"
+    }
+  },
+  {
+    "slug": "arina-kosovskaia",
+    "name": "Arina Kosovskaia",
+    "role": "Masters Student",
+    "section": "Masters Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/arina-kosovskaia.webp",
+    "researchAreas": ["Machine Learning", "Generative Models"],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "linkedin": "https://www.linkedin.com/in/arinakosovskaia"
+    }
+  },
+  {
+    "slug": "aramis-marti-shahandeh",
+    "name": "Aramis Marti-Shahandeh",
+    "role": "Master Student",
+    "section": "Masters Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/aramis-marti-shahandeh.webp",
+    "researchAreas": ["Machine Learning"],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "github": "https://github.com/barrelman200"
+    }
+  },
+  {
+    "slug": "nathan-monette",
+    "name": "Nathan Monette",
+    "role": "Master Student",
+    "section": "Masters Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/nathan-monette.webp",
+    "researchAreas": [
+      "Reinforcement Learning",
+      "Game Theory",
+      "Robustness & Generalization"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "website": "https://nmonette.github.io",
+      "googleScholar": "https://scholar.google.com/citations?user=t_pLFtsAAAAJ&hl=en",
+      "github": "https://github.com/nmonette",
+      "twitter": "https://x.com/nathanrmonette"
+    }
+  },
+  {
+    "slug": "aaron-rose",
+    "name": "Aaron Rose",
+    "role": "Masters Student",
+    "section": "Masters Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/aaron-rose.webp",
+    "researchAreas": ["Foundation Models", "Financial AI"],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?hl=en&user=l2LSjZsAAAAJ"
+    }
+  },
+  {
+    "slug": "samuel-simons",
+    "name": "Samuel Simons",
+    "role": "Current Masters Student, but inc. PhD this fall with Jakob+Shimon",
+    "section": "Masters Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/samuel-simons.webp",
+    "researchAreas": [
+      "Reinforcement Learning",
+      "Meta-Learning & Adaptation",
+      "Open-Ended Learning"
+    ],
+    "supervisors": ["Jakob Foerster", "Shimon Whiteson"],
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?user=3c4xmRkAAAAJ&hl=en&oi=ao",
+      "github": "https://github.com/sjsimons",
+      "twitter": "https://x.com/sjsimons04"
+    }
+  },
+  {
+    "slug": "jacinto-suner",
+    "name": "Jacinto Suner",
+    "role": "Master Student",
+    "section": "Masters Student",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/jacinto-suner.webp",
+    "researchAreas": [
+      "AI for Science",
+      "Foundation Models",
+      "Reinforcement Learning",
+      "Robotics"
+    ],
+    "supervisors": ["Jakob Foerster", "Shimon Whiteson"],
+    "links": {
+      "linkedin": "https://www.linkedin.com/in/jacinto-suner-soler",
+      "github": "https://github.com/jacintosuner"
+    }
+  },
+  {
+    "slug": "luca-furieri",
+    "name": "Luca Furieri",
+    "role": "Associate Professor",
+    "section": "Associate Faculty",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/luca-furieri.webp",
+    "researchAreas": [
+      "Planning & Control",
+      "Optimization",
+      "Reinforcement Learning"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?user=Sxta_doAAAAJ&hl=it"
+    }
+  },
+  {
+    "slug": "zhengyao-jiang",
+    "name": "Zhengyao Jiang",
+    "role": "Professor",
+    "section": "Associate Faculty",
+    "affiliation": "Tongji University",
+    "bio": "",
+    "image": "/profile-assets/zhengyao-jiang.webp",
+    "researchAreas": ["Automated Discovery", "AI Agents"],
+    "supervisors": ["Tim Rocktäschel"],
+    "links": {
+      "twitter": "https://x.com/zhengyaojiang"
+    }
+  },
+  {
+    "slug": "aya-kayal",
+    "name": "Aya Kayal",
+    "role": "Assistant Professor",
+    "section": "Associate Faculty",
+    "affiliation": "American University of Beirut",
+    "bio": "",
+    "image": "/profile-assets/aya-kayal.webp",
+    "researchAreas": ["Reinforcement Learning", "Language Models"],
+    "supervisors": ["Laura Toni"],
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?user=2f2nQOQAAAAJ&hl=en&oi=ao"
+    }
+  },
+  {
+    "slug": "kristen-menou",
+    "name": "Kristen Menou",
+    "role": "Associate Faculty",
+    "section": "Associate Faculty",
+    "affiliation": "University of Toronto",
+    "bio": "",
+    "image": "/profile-assets/kristen-menou.webp",
+    "researchAreas": ["AI for Science", "Automated Discovery"],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "website": "https://kmenou.github.io/aips_website"
+    }
+  },
+  {
+    "slug": "xi-xiong",
+    "name": "Xi Xiong",
+    "role": "Associate Faculty",
+    "section": "Associate Faculty",
+    "affiliation": "Tongji University",
+    "bio": "",
+    "image": "/profile-assets/xi-xiong.webp",
+    "researchAreas": [
+      "Reinforcement Learning",
+      "World Models",
+      "Multi-Agent Systems",
+      "Robotics"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "website": "https://xi-xiong.github.io"
+    }
+  },
+  {
+    "slug": "stefan-zohren",
+    "name": "Stefan Zohren",
+    "role": "Associate Faculty",
+    "section": "Associate Faculty",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/stefan-zohren.webp",
+    "researchAreas": ["Financial AI", "Machine Learning"],
+    "supervisors": ["Ani Calinescu", "Jakob Foerster"],
+    "links": {
+      "website": "https://eng.ox.ac.uk/people/stefan-zohren",
+      "googleScholar": "http://scholar.google.co.uk/citations?user=mtNQD-8AAAAJ&hl=en",
+      "linkedin": "https://www.linkedin.com/in/zohren"
+    }
+  },
+  {
+    "slug": "satyam-agarwal",
+    "name": "Satyam Agarwal",
+    "role": "Engineering 4YP Student",
+    "section": "Associate Members",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/satyam-agarwal.webp",
+    "researchAreas": [
+      "Financial AI",
+      "World Models",
+      "Machine Learning Systems"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "website": "https://sat-a.github.io",
+      "linkedin": "https://www.linkedin.com/in/satyam-aga",
+      "github": "https://github.com/Sat-A"
+    }
+  },
+  {
+    "slug": "elif-akata",
+    "name": "Elif Akata",
+    "role": "Visitor",
+    "section": "Associate Members",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/elif-akata.webp",
+    "researchAreas": ["Language Models", "Human-AI Interaction"],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "website": "https://eliaka.github.io",
+      "googleScholar": "https://scholar.google.com/citations?user=T__E730AAAAJ&hl=en&oi=ao",
+      "twitter": "https://x.com/elifakata"
+    }
+  },
+  {
+    "slug": "mohammed-amara",
+    "name": "Mohammed Amara",
+    "role": "Associate Members",
+    "section": "Associate Members",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/mohammed-amara.webp",
+    "researchAreas": [
+      "NeuroAI",
+      "Reinforcement Learning",
+      "Open-Ended Learning"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?user=RaqcRDQAAAAJ&hl=en&oi=ao"
+    }
+  },
+  {
+    "slug": "junming-an",
+    "name": "Junming An",
+    "role": "Intern",
+    "section": "Associate Members",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/junming-an.webp",
+    "researchAreas": [
+      "Reinforcement Learning",
+      "Multi-Agent Systems",
+      "Robotics",
+      "Machine Learning Systems"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "twitter": "https://x.com/AdamAn1202"
+    }
+  },
+  {
+    "slug": "simon-buhrer",
+    "name": "Simon Bührer",
+    "role": "Visitor",
+    "section": "Associate Members",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/simon-buhrer.webp",
+    "researchAreas": ["Machine Learning Systems"],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "website": "https://simonbuehrer.com",
+      "linkedin": "https://www.linkedin.com/in/simon-buehrer",
+      "github": "https://github.com/sbuehrer"
+    }
+  },
+  {
+    "slug": "aniket-chatterjee",
+    "name": "Aniket Chatterjee",
+    "role": "Associate Members",
+    "section": "Associate Members",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/aniket-chatterjee.webp",
+    "researchAreas": [
+      "AI for Science",
+      "Reinforcement Learning",
+      "Interpretability"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?view_op=list_works&hl=en&user=kHwm9EsAAAAJ"
+    }
+  },
+  {
+    "slug": "evangelos-chatzaroulas",
+    "name": "Evangelos Chatzaroulas",
+    "role": "Visitor",
+    "section": "Associate Members",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/evangelos-chatzaroulas.webp",
+    "researchAreas": [
+      "World Models",
+      "Reinforcement Learning",
+      "Planning & Control",
+      "Meta-Learning & Adaptation",
+      "AI Agents"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?user=H0FOMNcAAAAJ"
+    }
+  },
+  {
+    "slug": "jack-dalton",
+    "name": "Jack Dalton",
+    "role": "Associate Members",
+    "section": "Associate Members",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/jack-dalton.webp",
+    "researchAreas": [
+      "AI for Science",
+      "Human-AI Interaction",
+      "Machine Learning",
+      "Robotics"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "website": "https://jackatdalton.github.io"
+    }
+  },
+  {
+    "slug": "juan-agustin-duque",
+    "name": "Juan Agustin Duque",
+    "role": "Associate Members",
+    "section": "Associate Members",
+    "affiliation": "MILA",
+    "bio": "",
+    "image": "/profile-assets/juan-agustin-duque.webp",
+    "researchAreas": [
+      "Evolutionary Computation",
+      "Game Theory",
+      "Multi-Agent Systems"
+    ],
+    "supervisors": ["Jakob Foerster", "Shimon Whiteson"],
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?user=Ugv5DHgAAAAJ&hl=en"
+    }
+  },
+  {
+    "slug": "erik-feng",
+    "name": "Erik Feng",
+    "role": "Visiting Student",
+    "section": "Associate Members",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/erik-feng.webp",
+    "researchAreas": [
+      "Reinforcement Learning",
+      "Evolutionary Computation",
+      "Meta-Learning & Adaptation"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "github": "https://github.com/phangzs"
+    }
+  },
+  {
+    "slug": "tim-franzmeyer",
+    "name": "Tim Franzmeyer",
+    "role": "Associate PhD",
+    "section": "Associate Members",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/tim-franzmeyer.webp",
+    "researchAreas": ["Multi-Agent Systems", "Reinforcement Learning"],
+    "links": {
+      "website": "https://www.robots.ox.ac.uk/~frtim",
+      "googleScholar": "https://scholar.google.com/citations?user=Jvv1rkkAAAAJ",
+      "github": "https://github.com/fratim",
+      "twitter": "https://twitter.com/frtimlive"
+    }
+  },
+  {
+    "slug": "adrian-hayler",
+    "name": "Adrian Hayler",
+    "role": "Associate Members",
+    "section": "Associate Members",
+    "affiliation": "Prior Labs",
+    "bio": "",
+    "image": "/profile-assets/adrian-hayler.webp",
+    "researchAreas": [
+      "Open-Ended Learning",
+      "Foundation Models",
+      "Multi-Agent Systems"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?user=eYIe5FcAAAAJ&hl=en"
+    }
+  },
+  {
+    "slug": "aime-bienfait-igiraneza",
+    "name": "Aime Bienfait Igiraneza",
+    "role": "Associate Members",
+    "section": "Associate Members",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/aime-bienfait-igiraneza.webp",
+    "researchAreas": [
+      "AI for Science",
+      "Reinforcement Learning",
+      "Machine Learning"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "linkedin": "https://www.linkedin.com/in/aim%C3%A9-bienfait-igiraneza-45b62210b"
+    }
+  },
+  {
+    "slug": "brandon-kaplowitz",
+    "name": "Brandon Kaplowitz",
+    "role": "Associate Members",
+    "section": "Associate Members",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/brandon-kaplowitz.webp",
+    "researchAreas": [
+      "Multi-Agent Systems",
+      "Reinforcement Learning",
+      "Financial AI",
+      "World Models",
+      "Game Theory"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "website": "https://www.bkaplowitz.com"
+    }
+  },
+  {
+    "slug": "robert-kirk",
+    "name": "Robert Kirk",
+    "role": "Associate Members",
+    "section": "Associate Members",
+    "affiliation": "UK AISI",
+    "bio": "",
+    "image": "/profile-assets/robert-kirk.webp",
+    "researchAreas": ["AI Safety & Governance", "AI Evaluations"],
+    "supervisors": ["Tim Rocktäschel"],
+    "links": {
+      "twitter": "https://x.com/_robertkirk"
+    }
+  },
+  {
+    "slug": "alfie-lamerton",
+    "name": "Alfie Lamerton",
+    "role": "Academic Collaborator",
+    "section": "Associate Members",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/alfie-lamerton.webp",
+    "researchAreas": ["AI Safety & Governance"],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "website": "https://alfielamerton.co.uk",
+      "googleScholar": "https://scholar.google.com/citations?user=zJlvbNcAAAAJ&hl=en",
+      "twitter": "https://x.com/alfie_lamerton"
+    }
+  },
+  {
+    "slug": "borja-gonzalez-leon",
+    "name": "Borja Gonzalez Leon",
+    "role": "Associate Members",
+    "section": "Associate Members",
+    "affiliation": "Iconic",
+    "bio": "",
+    "image": "/profile-assets/borja-gonzalez-leon.webp",
+    "researchAreas": ["Open-Ended Learning"],
+    "supervisors": ["Tim Rocktäschel", "Jakob Foerster", "Antoine Cully"],
+    "links": {
+      "website": "https://borjagleon.com",
+      "googleScholar": "https://scholar.google.es/citations?user=sJiadiMAAAAJ&hl=en",
+      "linkedin": "https://www.linkedin.com/in/borja-gonzalez-leon",
+      "twitter": "https://x.com/borruell"
+    }
+  },
+  {
+    "slug": "colin-lu",
+    "name": "Colin Lu",
+    "role": "Associate Members",
+    "section": "Associate Members",
+    "affiliation": "MILA",
+    "bio": "",
+    "image": "/profile-assets/colin-lu.webp",
+    "researchAreas": ["Multi-Agent Systems", "Reinforcement Learning"],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "website": "https://simplegeometry.github.io",
+      "twitter": "https://x.com/_colin_lu"
+    }
+  },
+  {
+    "slug": "marek-masiak",
+    "name": "Marek Masiak",
+    "role": "Associate Members",
+    "section": "Associate Members",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/marek-masiak.webp",
+    "researchAreas": ["Interpretability", "AI Safety & Governance"],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?user=XBUX-cwAAAAJ",
+      "linkedin": "https://www.linkedin.com/in/marekmasiak",
+      "twitter": "https://x.com/marekmmas"
+    }
+  },
+  {
+    "slug": "roberto-rafael-maura-rivero",
+    "name": "Roberto-Rafael Maura-Rivero",
+    "role": "Associate Members",
+    "section": "Associate Members",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/roberto-rafael-maura-rivero.webp",
+    "researchAreas": [
+      "Evolutionary Computation",
+      "Reinforcement Learning",
+      "Human-AI Interaction",
+      "Game Theory"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "website": "https://sites.google.com/view/rrmaura/home",
+      "twitter": "https://x.com/rrmaura"
+    }
+  },
+  {
+    "slug": "davide-paglieri",
+    "name": "Davide Paglieri",
+    "role": "Associate Members",
+    "section": "Associate Members",
+    "affiliation": "UCL",
+    "bio": "",
+    "image": "/profile-assets/davide-paglieri.webp",
+    "researchAreas": [
+      "AI Agents",
+      "Multi-Agent Systems",
+      "Open-Ended Learning"
+    ],
+    "supervisors": ["Tim Rocktäschel"],
+    "links": {
+      "website": "https://davidepaglieri.github.io",
+      "googleScholar": "https://scholar.google.com/citations?user=d545-VYAAAAJ&hl=en",
+      "twitter": "https://x.com/PaglieriDavide"
+    }
+  },
+  {
+    "slug": "mikayel-samvelyan",
+    "name": "Mikayel Samvelyan",
+    "role": "Associate Members",
+    "section": "Associate Members",
+    "affiliation": "UCL",
+    "bio": "",
+    "image": "/profile-assets/mikayel-samvelyan.webp",
+    "researchAreas": [
+      "Open-Ended Learning",
+      "Automated Discovery",
+      "Reinforcement Learning",
+      "Multi-Agent Systems"
+    ],
+    "supervisors": ["Tim Rocktäschel"],
+    "links": {
+      "website": "https://samvelyan.com",
+      "googleScholar": "https://scholar.google.com/citations?user=2Qs19WAAAAAJ&hl=en",
+      "twitter": "https://x.com/_samvelyan"
+    }
+  },
+  {
+    "slug": "efstathios-siatras",
+    "name": "Efstathios Siatras",
+    "role": "Associate Members",
+    "section": "Associate Members",
+    "affiliation": "UCL",
+    "bio": "",
+    "image": "/profile-assets/efstathios-siatras.webp",
+    "researchAreas": [
+      "Robustness & Generalization",
+      "AI Safety & Governance",
+      "AI Evaluations",
+      "Evolutionary Computation",
+      "Open-Ended Learning",
+      "Multi-Agent Systems"
+    ],
+    "supervisors": ["Tim Rocktäschel"],
+    "links": {
+      "website": "https://siatras.com",
+      "twitter": "https://x.com/efsiatras"
+    }
+  },
+  {
+    "slug": "kale-ab-tessera",
+    "name": "Kale-ab Tessera",
+    "role": "Associate Members",
+    "section": "Associate Members",
+    "affiliation": "Edinburgh",
+    "bio": "",
+    "image": "/profile-assets/kale-ab-tessera.webp",
+    "researchAreas": [
+      "Multi-Agent Systems",
+      "Open-Ended Learning",
+      "AI Agents",
+      "Language Models"
+    ],
+    "supervisors": ["Tim Rocktäschel"],
+    "links": {
+      "website": "https://kaleabtessera.com"
+    }
+  },
+  {
+    "slug": "edan-toledo",
+    "name": "Edan Toledo",
+    "role": "Associate Members",
+    "section": "Associate Members",
+    "affiliation": "UCL",
+    "bio": "",
+    "image": "/profile-assets/edan-toledo.webp",
+    "researchAreas": ["Automated Discovery"],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "googleScholar": "https://scholar.google.com/citations?user=_bLUH-MAAAAJ&hl=en&oi=ao",
+      "twitter": "https://x.com/EdanToledo"
+    }
+  },
+  {
+    "slug": "timon-willi",
+    "name": "Timon Willi",
+    "role": "Associate Members",
+    "section": "Associate Members",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/timon-willi.webp",
+    "researchAreas": [
+      "Multi-Agent Systems",
+      "Open-Ended Learning",
+      "Automated Discovery",
+      "Reinforcement Learning",
+      "Meta-Learning & Adaptation"
+    ],
+    "supervisors": ["Jakob Foerster"],
+    "links": {
+      "website": "https://www.timonwilli.com",
+      "googleScholar": "https://scholar.google.com/citations?user=Dn-udzAAAAAJ&hl=en",
+      "twitter": "https://x.com/TimonWilli"
+    }
+  },
+  {
+    "slug": "maksymilian-wolski",
+    "name": "Maksymilian Wolski",
+    "role": "Visiting Student (MSc)",
+    "section": "Associate Members",
+    "affiliation": "Oxford",
+    "bio": "",
+    "image": "/profile-assets/maksymilian-wolski.webp",
+    "researchAreas": ["Multi-Agent Systems", "Reinforcement Learning"],
+    "supervisors": ["Jakob Foerster"]
+  },
+  {
+    "slug": "yingchen-xu",
+    "name": "Yingchen Xu",
+    "role": "Associate Members",
+    "section": "Associate Members",
+    "affiliation": "UCL",
+    "bio": "",
+    "image": "/profile-assets/yingchen-xu.webp",
+    "researchAreas": ["Reinforcement Learning", "World Models", "Robotics"],
+    "supervisors": ["Tim Rocktäschel"],
+    "links": {
+      "website": "https://ycxuyingchen.github.io",
+      "googleScholar": "https://scholar.google.com/citations?user=-JbfMp6gAAAAJ&user=JbfMp6gAAAAJ",
+      "twitter": "https://x.com/YingchenX"
+    }
+  }
+]

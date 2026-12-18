@@ -1,118 +1,155 @@
-# BOLD Website
+# BOLD Lab website
 
-Static Vite and React website for BOLD, a unified AI research lab in the UK
-formed from three university AI labs.
+The public site is a single Next.js App Router application with React, TypeScript
+and a Node.js server. People is the first integration with the BOLD.OS public
+content API. [ADR 0003](docs/adr/0003-nextjs-and-bold-os-public-content.md)
+records the architecture, ownership and rollout decisions.
 
-## Getting Started
+## Run locally
 
-Install dependencies once:
+Use Node.js 24 LTS and npm.
 
-```bash
-npm install
-```
-
-Start the local development server:
-
-```bash
+```sh
+npm ci
 npm run dev
 ```
 
-Vite prints the local URL after the server starts, usually
-`http://localhost:5173/`.
+Open [Our People](http://localhost:3000/people), try
+[a name search](http://localhost:3000/people?q=Joao) and follow a profile.
+The command starts Next.js and a loopback HTTP server on an available port.
+The terminal prints both addresses. Ctrl+C stops them together. No Firebase
+account, credentials, emulators or BOLD.OS checkout are needed.
 
-## Useful Commands
+Edit [mocks/people.json](mocks/people.json) and reload the page to see the
+change. Keep the data public. The directory currently contains 130 profiles
+in display order. Portraits live under `mocks/profile-assets/`. The stub
+serves only the files referenced by the current validated directory.
+The mock is intended for a browser on the development machine.
 
-```bash
-npm run dev      # start the local development server
-npm test         # run the node test suite
-npm run lint     # run Biome linting
-npm run format   # format supported files with Biome
-npm run check    # run Biome, tests, and production build
-npm run build    # type-check, build, and generate static routes
-npm run preview  # preview the production build locally
+Run `npm run stub` to inspect the local API separately at
+[GET /api/public/v1/people](http://127.0.0.1:4100/api/public/v1/people).
+To connect a running standalone stub or a local Functions emulator, set
+`BOLD_OS_LOCAL_API_BASE_URL` in `.env.local` and restart the site.
+
+If macOS reports an unavailable FSEvent stream in a sandbox, add
+`WATCHPACK_POLLING=1000` to `.env.local` and restart.
+
+## Select a content environment
+
+The server always requests `GET /api/public/v1/people`. The base URL can
+include a Firebase function prefix. Omit the endpoint path itself.
+See [.env.example](.env.example) for examples. Keep these settings server-side.
+
+| Command | Next.js mode | Public API |
+| --- | --- | --- |
+| `npm run dev` | Development | Bundled local stub or `BOLD_OS_LOCAL_API_BASE_URL` |
+| `npm run preview` | Built site | Same local selection as development |
+| `npm run staging` | Development | `BOLD_OS_STAGING_API_BASE_URL` for the staging Firebase project |
+| `npm start` or `npm run production` | Built site | `BOLD_OS_PRODUCTION_API_BASE_URL` for published content |
+
+Run `npm run build` before preview or production. Building requires no
+content service. Staging runs a local website against the shared review API.
+It does not publish the website. Hosted URLs must use HTTPS. Local overrides
+must use a loopback address. If a required setting is missing, the command
+stops. The website never falls back to another environment.
+
+On Vercel, scope the staging URL to Preview and the production URL to
+Production. The [server configuration](src/server/config.ts) reads
+`VERCEL_ENV` and rejects conflicting overrides. The local launcher sets
+`BOLD_CONTENT_ENV` explicitly. `NODE_ENV` controls framework behaviour only.
+The website has no Firebase SDK, service account or direct Firestore access.
+The actual Firebase projects and function URLs need to be supplied by BOLD.OS.
+
+## Project structure
+
+```text
+src/
+  app/                Next.js routes, layouts, metadata, errors and sitemap
+  client/
+    components/       Reusable React UI
+    features/         Page views, controls and hooks grouped by feature
+    styles/           Global and feature CSS
+  server/
+    config.ts         Environment and endpoint selection
+    people.ts         Server-only HTTP reader and public projections
+  shared/
+    contracts/        Runtime schemas and corresponding TypeScript types
+    content/          Public copy, labels and configuration
+    domain/           Filtering, grouping and URL behaviour
+    lib/              Formatting and URL helpers
+mocks/                Development API, public fixture and portraits
+public/               Website-owned assets served without access checks
+scripts/              Local launcher, portrait tooling and intake verification
+tests/                Client, server, shared, script and integration checks
+docs/                 Decisions, research and operational notes
 ```
 
-## Routes
+Use `@/` for cross-folder imports in the Next.js application. Direct Node.js
+scripts and tests use relative file paths with extensions. Routes compose the
+UI and server data. Modules under `client` and `server` may depend on
+`shared`. Only interactive React entry points need `'use client'`. A
+presentation component can render on the server even when it lives in
+`client`. An [import test](tests/shared/architecture.test.mjs) checks these
+dependencies, including type imports.
 
-- `/` - homepage and hero landing page
-- `/people` - people directory
-- `/people/[slug]` - optional person profile pages
-- `/opportunities` - current adverts and the embedded Expression of Interest form
-- `/opportunities/phd` - BOLD PhD Advert and formal application instructions
+## Public routes
 
-The homepage’s “Express interest” link goes directly to
-`/opportunities#express-interest`. See the [intake guide](docs/agents/tally-expression-of-interest.md#website-invitation)
-for how the PhD deadline affects the advert and available form options.
+- `/` presents the lab, its research and its mission.
+- `/people` renders the directory, including shared query filters, before
+  browser-side search, filtering and history navigation take over.
+- `/people/[slug]` renders one published Person, canonical URL and link
+  preview. An unknown or withdrawn profile returns HTTP 404.
+- `/opportunities` includes the [Expression of Interest intake](docs/agents/tally-expression-of-interest.md).
+- `/opportunities/phd` presents the formal PhD application path.
+- `/sitemap.xml` reflects the current public roster. `/robots.txt` discourages
+  crawling outside production.
 
-News and papers modules/content are retained in `src`, but those routes are not
-enabled for the launch site.
+News and papers remain inactive. BOLD.OS owns authentication, publication
+and editing. See the [People v1 contract](docs/people-api.md) for the HTTP
+format, portrait handling and failure behaviour.
+
+## Validation
+
+```sh
+npm test               # Unit, UI, script and contract tests
+npm run build          # Next.js production build and type check
+npm run check:people   # Check a built site against loopback HTTP servers
+npm run check          # Biome, tests, production build and integration checks
+```
+
+The integration checks exercise server-rendered HTML, metadata, portraits,
+the client bundle, updates and withdrawals without a rebuild, and failures.
+They do not need a hosted project. CI runs the same checks on the migration
+branch, pull requests and the three long-lived branches.
 
 ## Deployment
 
-The repository uses three long-lived branches and a one-direction promotion
-flow:
+Work on `migration/nextjs-people` began from `dev`. Keep the review order
+`dev` → `staging` → `main`. The existing Cloudflare Pages staging site and
+GitHub Pages production site continue on their current branches.
 
-| Branch | Purpose | Deployment |
-| --- | --- | --- |
-| `dev` | Local development and integration | None |
-| `staging` | Supervisor review | [staging.bold-lab.ai](https://staging.bold-lab.ai) through Cloudflare Pages |
-| `main` | Public production | `https://bold-lab.ai` through GitHub Pages |
+This branch produces a Next.js server build. It retires the static Pages
+workflow. Before promotion, configure Vercel for the Next.js framework,
+review the staging and production data sources, verify domain routing and
+rollback, and preserve the existing supervisor review and production approval
+controls. No hosted project, DNS or live deployment changes are part of this
+branch.
 
-Routine work starts on `dev`. Promote a reviewed commit from `dev` to
-`staging`; after approval, promote the same commit from `staging` to `main`.
-Do not merge `dev` directly into `main`.
+The original source roster, spreadsheets, intake files, repository history
+and previously deployed bundles require a separate privacy review. They are
+outside the application dependency graph. Ignore patterns do not remove
+files already tracked by Git. Do not place internal inputs under `public/`
+or `mocks/`.
 
-A push to `main` starts the production workflow. The existing `github-pages`
-environment protection then requires approval from `ravihammond` or
-`boldlabsuk` before that deployment becomes live.
+## Local portrait maintenance
 
-`.github/workflows/ci.yml` validates pushes to all three long-lived branches.
-`.github/workflows/deploy.yml` builds only `main` and publishes `dist` to
-GitHub Pages. The separate Cloudflare Pages project `bold-lab-preview` builds
-only `staging`. Cloudflare calls this the project's production branch because
-[custom domains with external DNS](https://developers.cloudflare.com/pages/how-to/custom-branch-aliases/)
-serve that branch. GoDaddy points the `staging` CNAME to `bold-lab-preview.pages.dev`.
-The Cloudflare build adds `X-Robots-Tag: noindex` to the review site.
-Staging is publicly accessible. Share the custom domain for reviews.
-
-The workflow has a deploy-job guard so only these GitHub actors can start or
-rerun the Pages deployment from the current workflow definition:
-
-- `ravihammond`
-- the current repository owner, via `github.repository_owner`
-
-Other collaborators can still commit, push, create branches, and submit pull
-requests. If another user pushes to `main` or manually starts the deploy
-workflow, the deploy job is skipped and no GitHub Pages deployment is created.
-
-This workflow guard is not a substitute for repository-level protection: a user
-with direct permission to change workflow files on `main` could edit the guard.
-GitHub repository settings should also protect the `github-pages` environment
-with `ravihammond` and `boldlabsuk` as required reviewers, admin bypass disabled
-for strict enforcement, and deployment branches limited to `main`.
-
-## Project Structure
-
-- `src/app` - application shell and document metadata
-- `src/features` - route-level feature pages
-- `src/ui` - shared layout, cards, forms, and primitive components
-- `src/content` - structured site content
-- `src/domain` - domain types and content shaping
-- `public` - static assets served directly
-- `scripts` - build and maintenance scripts
-
-The GitHub Pages workflow publishes the Vite build output from `dist`. The
-Vercel rewrite in `vercel.json` is retained for hosting environments that need
-all direct route visits to serve `index.html`.
-
-## Profile Cropping
-
-```bash
+```sh
+npm run profile-cropper -- --list
 npm run profile-cropper
-npm run profile-cropper -- --source-dir path/to/replacement-photos
+npm run profile-cropper -- --source-dir path/to/approved-images
 ```
 
-The cropper opens a local browser UI for manual square crops. Full roster mode
-loads the Website Roster sources. `--source-dir` mode loads only the images in
-that folder, matches them to known people by filename/name/slug when possible,
-and writes the cropped outputs to `public/profile-assets/`.
+The cropper uses ImageMagick for previews and crops. It matches the public
+fixture by slug, display name or portrait filename. It writes to
+`mocks/profile-assets/` by default. Unmatched files require an explicit
+`--output-dir` outside the mock portrait directory and `public/`.

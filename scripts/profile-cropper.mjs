@@ -3,8 +3,11 @@ import {
   createReadStream,
   existsSync,
   mkdirSync,
+  mkdtempSync,
   readdirSync,
   readFileSync,
+  realpathSync,
+  rmSync,
   statSync,
 } from 'node:fs'
 import { rename, stat, writeFile } from 'node:fs/promises'
@@ -13,15 +16,16 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
+import snapshot from '../mocks/people.json' with { type: 'json' }
+import { publicPeopleSchema } from '../src/shared/contracts/people.ts'
 
 const execFileAsync = promisify(execFile)
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '..')
-const rawImageDir = path.join(rootDir, 'context', 'our_people_pictures')
-const publicImageDir = path.join(rootDir, 'public', 'profile-assets')
+const publicDir = path.join(rootDir, 'public')
+const mockImageDir = path.join(rootDir, 'mocks', 'profile-assets')
 const cropRecordPath = path.join(rootDir, 'context', 'profile-crops.json')
-const previewDir = path.join(os.tmpdir(), 'bold-profile-cropper-previews')
 const previewMaxSize = 2400
 const outputSize = 640
 const imageSourceExtensions = new Set([
@@ -37,16 +41,11 @@ const imageSourceExtensions = new Set([
   '.webp',
 ])
 
-const personSlugAliases = {
-  'alex-rutherford': 'alexander-rutherford',
-  'jonathan-cook': 'jonny-cook',
-}
-
 const cliOptions = parseCliOptions(process.argv.slice(2))
 const defaultPort = Number(cliOptions.port ?? process.env.PORT ?? 4177)
 const outputImageDir = cliOptions.outputDir
   ? resolveCliPath(cliOptions.outputDir)
-  : publicImageDir
+  : mockImageDir
 
 if (cliOptions.help) {
   printHelp()
@@ -57,11 +56,9 @@ if (!Number.isInteger(defaultPort) || defaultPort <= 0) {
   throw new Error(`Invalid port: ${cliOptions.port ?? process.env.PORT}`)
 }
 
-mkdirSync(previewDir, { recursive: true })
 mkdirSync(outputImageDir, { recursive: true })
 
 const manifest = buildManifest(cliOptions)
-const cropRecords = loadCropRecords()
 
 if (cliOptions.list) {
   console.log(
@@ -79,6 +76,13 @@ if (cliOptions.list) {
   )
   process.exit(0)
 }
+
+// Keep previews local to this session. A different input folder can reuse a slug.
+const previewDir = mkdtempSync(path.join(os.tmpdir(), 'bold-profile-cropper-'))
+process.on('exit', () => rmSync(previewDir, { recursive: true, force: true }))
+process.once('SIGINT', () => process.exit(130))
+process.once('SIGTERM', () => process.exit(143))
+const cropRecords = loadCropRecords()
 
 let port = defaultPort
 const server = createServer(handleRequest)
@@ -251,15 +255,14 @@ function printHelp() {
 
 Options:
   --source-dir <folder>  Crop only image/PDF files from this folder.
-  --output-dir <folder>  Override the output folder. Defaults to public/profile-assets.
+  --output-dir <folder>  Override the output folder. Defaults to mocks/profile-assets.
   --port <port>          Override the local server port. Defaults to PORT or 4177.
   --list                 Print the resolved crop manifest and exit.
   --help                 Show this help text.
 
-Folder mode matching:
-  Files are matched to Website Roster people by current asset filename, person slug,
-  person name, or source profilePicture filename. Unmatched files are saved as
-  public/profile-assets/<filename-slug>.webp and must be wired into content separately.`)
+Default mode reads portraits from mocks/profile-assets.
+Folder mode matches files by public image filename, profile slug or display name.
+Unmatched files require an explicit --output-dir outside public and mocks/profile-assets.`)
 }
 
 function resolveCliPath(value) {
@@ -267,62 +270,42 @@ function resolveCliPath(value) {
 }
 
 function buildManifest(options) {
-  const sourcePeople = readSourcePeople()
-
-  return options.sourceDir
-    ? buildSourceDirManifest(options.sourceDir, sourcePeople)
-    : buildRosterManifest(sourcePeople)
-}
-
-function readSourcePeople() {
-  return JSON.parse(readFileSync(path.join(rootDir, 'our_people.json'), 'utf8'))
-}
-
-function buildRosterManifest(sourcePeople) {
-  const rosterPeople = [
-    ...sourcePeople.filter(isWebsiteRosterSourcePerson),
-    ...sourcePeople.filter(isSupplementalAlumniSourcePerson),
-  ]
-  const seenSlugs = new Set()
-  const entries = []
-
-  for (const sourcePerson of rosterPeople) {
-    const slug = getCanonicalPersonSlug(sourcePerson.name)
-
-    if (seenSlugs.has(slug)) {
-      continue
-    }
-
-    seenSlugs.add(slug)
-
-    const outputFile = getProfileAssetFilename(slug)
-    const rawPath = path.join(rawImageDir, sourcePerson.profilePicture)
-    const outputPath = path.join(outputImageDir, outputFile)
-    const sourcePath = existsSync(rawPath) ? rawPath : outputPath
-
-    if (!existsSync(sourcePath)) {
-      throw new Error(
-        `No source image found for ${sourcePerson.name}: ${sourcePath}`,
-      )
-    }
-
-    entries.push({
-      id: slug,
-      slug,
-      name: sourcePerson.name.trim(),
-      role: sourcePerson.role.trim(),
-      sourceKind: existsSync(rawPath) ? 'raw' : 'existing-public-asset',
-      sourcePath,
-      outputPath,
+  const people = publicPeopleSchema
+    .parse(snapshot)
+    .map(({ slug, name, role, image }) => {
+      if (!image.startsWith('/profile-assets/')) {
+        throw new Error(`The cropper needs a local portrait for ${slug}`)
+      }
+      return { slug, name, role, outputFile: path.basename(image) }
     })
-  }
 
+  const entries = options.sourceDir
+    ? buildSourceDirManifest(options.sourceDir, people)
+    : people.map(buildRosterEntry)
+
+  assertUniqueOutputTargets(entries)
   return entries.sort((a, b) => a.name.localeCompare(b.name))
 }
 
-function buildSourceDirManifest(sourceDir, sourcePeople) {
-  const resolvedSourceDir = resolveCliPath(sourceDir)
+function buildRosterEntry({ slug, name, role, outputFile }) {
+  const sourcePath = path.join(mockImageDir, outputFile)
+  if (!existsSync(sourcePath)) {
+    throw new Error(`No mock portrait found for ${name}: ${sourcePath}`)
+  }
 
+  return {
+    id: slug,
+    slug,
+    name,
+    role,
+    sourceKind: 'mock-portrait',
+    sourcePath,
+    outputPath: path.join(outputImageDir, outputFile),
+  }
+}
+
+function buildSourceDirManifest(sourceDir, people) {
+  const resolvedSourceDir = resolveCliPath(sourceDir)
   if (
     !existsSync(resolvedSourceDir) ||
     !statSync(resolvedSourceDir).isDirectory()
@@ -331,19 +314,14 @@ function buildSourceDirManifest(sourceDir, sourcePeople) {
   }
 
   const imagePaths = listImageSourcePaths(resolvedSourceDir)
-
   if (imagePaths.length === 0) {
     throw new Error(`No supported image files found in ${resolvedSourceDir}`)
   }
 
-  const matcher = buildPersonMatcher(sourcePeople)
-  const entries = imagePaths.map((sourcePath) =>
-    buildSourceDirEntry(sourcePath, matcher),
+  const matchMap = buildPersonMatchMap(people)
+  return imagePaths.map((sourcePath) =>
+    buildSourceDirEntry(sourcePath, findPersonMatch(sourcePath, matchMap)),
   )
-
-  assertUniqueOutputTargets(entries)
-
-  return entries.sort((a, b) => a.name.localeCompare(b.name))
 }
 
 function listImageSourcePaths(dir) {
@@ -367,13 +345,18 @@ function listImageSourcePaths(dir) {
     .sort((a, b) => a.localeCompare(b))
 }
 
-function buildSourceDirEntry(sourcePath, matcher) {
-  const match = matcher.match(sourcePath)
+function buildSourceDirEntry(sourcePath, match) {
   const fallbackSlug = getSourceFileSlug(sourcePath)
   const person = match?.person
   const slug = person?.slug ?? fallbackSlug
   const outputFile = person?.outputFile ?? `${slug}.webp`
   const outputPath = path.join(outputImageDir, outputFile)
+
+  if (!person && (!cliOptions.outputDir || isWebsiteOutputDirectory())) {
+    throw new Error(
+      `Unmatched portrait ${sourcePath}. Use a public slug, name or asset filename, or specify --output-dir outside public and mocks/profile-assets.`,
+    )
+  }
 
   if (!person && existsSync(outputPath)) {
     throw new Error(
@@ -392,11 +375,22 @@ function buildSourceDirEntry(sourcePath, matcher) {
   }
 }
 
-function buildPersonMatcher(sourcePeople) {
-  const people = buildKnownPeople(sourcePeople)
-  const matchMap = buildPersonMatchMap(people)
+function isWebsiteOutputDirectory() {
+  const resolved = realpathSync(outputImageDir)
+  return [publicDir, mockImageDir].some(
+    (directory) =>
+      isWithin(directory, outputImageDir) ||
+      (existsSync(directory) && isWithin(realpathSync(directory), resolved)),
+  )
+}
 
-  return { match: (sourcePath) => findPersonMatch(sourcePath, matchMap) }
+function isWithin(directory, outputPath) {
+  const relative = path.relative(directory, outputPath)
+  return (
+    !relative.startsWith(`..${path.sep}`) &&
+    relative !== '..' &&
+    !path.isAbsolute(relative)
+  )
 }
 
 function buildPersonMatchMap(people) {
@@ -415,19 +409,6 @@ function buildPersonMatchMap(people) {
       `slug:${slugify(getFileStem(person.outputFile))}`,
       person,
     )
-
-    if (person.profilePicture) {
-      addMatchKey(
-        matchMap,
-        `filename:${normalizeFileName(person.profilePicture)}`,
-        person,
-      )
-      addMatchKey(
-        matchMap,
-        `slug:${slugify(getFileStem(person.profilePicture))}`,
-        person,
-      )
-    }
   }
 
   return matchMap
@@ -460,35 +441,6 @@ function findPersonMatch(sourcePath, matchMap) {
   return undefined
 }
 
-function buildKnownPeople(sourcePeople) {
-  const peopleBySlug = new Map()
-  const preferredPeople = [
-    ...sourcePeople.filter(isWebsiteRosterSourcePerson),
-    ...sourcePeople.filter(isSupplementalAlumniSourcePerson),
-    ...sourcePeople.filter((sourcePerson) =>
-      Boolean(sourcePerson.name?.trim()),
-    ),
-  ]
-
-  for (const sourcePerson of preferredPeople) {
-    const slug = getCanonicalPersonSlug(sourcePerson.name)
-
-    if (peopleBySlug.has(slug)) {
-      continue
-    }
-
-    peopleBySlug.set(slug, {
-      slug,
-      name: sourcePerson.name.trim(),
-      role: sourcePerson.role?.trim() || 'Person',
-      profilePicture: sourcePerson.profilePicture?.trim(),
-      outputFile: getProfileAssetFilename(slug),
-    })
-  }
-
-  return [...peopleBySlug.values()]
-}
-
 function addMatchKey(matchMap, key, person) {
   if (!key || key.endsWith(':')) {
     return
@@ -514,50 +466,6 @@ function assertUniqueOutputTargets(entries) {
 
     outputTargets.set(key, entry)
   }
-}
-
-function isWebsiteRosterSourcePerson(sourcePerson) {
-  return (
-    normalizeSourceName(sourcePerson.source) === 'main' &&
-    hasWebsiteRosterRequiredFields(sourcePerson)
-  )
-}
-
-function isSupplementalAlumniSourcePerson(sourcePerson) {
-  return (
-    normalizeSourceName(sourcePerson.source) === 'foerster-alumni' &&
-    isExplicitAlumniMarker(sourcePerson.alumni) &&
-    hasWebsiteRosterRequiredFields(sourcePerson)
-  )
-}
-
-function hasWebsiteRosterRequiredFields(sourcePerson) {
-  return (
-    Boolean(sourcePerson.name?.trim()) &&
-    Boolean(sourcePerson.role?.trim()) &&
-    Boolean(sourcePerson.profilePicture?.trim()) &&
-    sourcePerson.listOnBoldWebsite?.trim().toLowerCase() !== 'no'
-  )
-}
-
-function normalizeSourceName(source) {
-  return String(source ?? '')
-    .trim()
-    .toLowerCase()
-}
-
-function isExplicitAlumniMarker(value) {
-  if (typeof value === 'boolean') {
-    return value
-  }
-
-  return /^(?:1|alumni|true|y|yes)$/i.test(String(value ?? '').trim())
-}
-
-function getCanonicalPersonSlug(name) {
-  const slug = slugify(name)
-
-  return personSlugAliases[slug] ?? slug
 }
 
 function getSourceFileSlug(sourcePath) {
@@ -597,30 +505,6 @@ function slugify(value) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
-}
-
-function getProfileAssetFilename(slug) {
-  if (slug === 'ani-calinescu') {
-    return 'ani-calinescu-new.jpg'
-  }
-
-  if (slug === 'antoine-cully') {
-    return 'Antoine-Cully-new.png'
-  }
-
-  if (slug === 'jakob-foerster') {
-    return 'jakob-foerster-new.png'
-  }
-
-  if (slug === 'ravi-hammond') {
-    return 'ravi-hammond.png'
-  }
-
-  if (slug === 'shimon-whiteson') {
-    return 'shimon-whiteson-new.jpg'
-  }
-
-  return `${slug}.webp`
 }
 
 function getEntry(id) {
@@ -794,6 +678,7 @@ async function recordCrop(entry, crop) {
     updatedAt: cropRecords.updatedAt,
   }
 
+  mkdirSync(path.dirname(cropRecordPath), { recursive: true })
   await writeFile(cropRecordPath, `${JSON.stringify(cropRecords, null, 2)}\n`)
 }
 

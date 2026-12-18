@@ -1,0 +1,17 @@
+# Only website code and approved public assets belong in a deployment.
+incoming/
+context/
+legacy/
+temp-*/
+.sandcastle*/
+.github/
+our_people.json
+*.xlsx
+*.csv
+*.zip
+*.local
+.env*
+dist/
+tests/
+scripts/
+mocks/
