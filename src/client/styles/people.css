@@ -543,6 +543,9 @@
 .person-profile-link:hover,
 .person-profile-link:focus-visible {
   color: var(--blue);
+}
+
+.person-profile-link:focus-visible {
   text-decoration: underline;
 }
 
