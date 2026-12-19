@@ -10,9 +10,9 @@ Never run `vercel deploy` against the checkout.
 | `bold-content-mock` | Public production alias on `vercel.app`, other deployments protected | Validated public JSON and referenced portraits | Committed public fixture |
 | `bold-website` | Vercel Authentication with one public exception for `staging.bold-lab.ai` | Next.js sources and approved website assets | Preview variable `BOLD_OS_STAGING_API_BASE_URL` |
 
-Keep `bold-lab.ai` on GitHub Pages. Do not import Firebase
-credentials, configure the website's production content source or promote a
-preview. BOLD.OS will eventually replace the public mock under the same
+Use the separate [production projects](production.md) for `bold-lab.ai`.
+Keep production configuration out of the review projects. Do not import
+Firebase credentials or promote a preview. BOLD.OS will eventually replace the public mock under the same
 [People contract](people-api.md).
 
 ## Prepare uploads
@@ -198,7 +198,7 @@ vercel api "/v2/deployments/$previousId/aliases" --scope "$team" \
 ```
 
 During the DNS cutover, `bold-lab-preview` served a static copy of the
-public Vercel pages from `fe0a752` to visitors still reaching Cloudflare.
+public Vercel pages from `78eddf9` to visitors still reaching Cloudflare.
 It does not receive subsequent updates or reflect server-side content changes.
 For a hosting outage, check the snapshot for withdrawn content, confirm
 its TLS and test both URL forms on the staging hostname before restoring

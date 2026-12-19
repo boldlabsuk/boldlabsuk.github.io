@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { isDeepStrictEqual } from 'node:util'
 import snapshot from '../mocks/people.json' with { type: 'json' }
+import { publicSiteUrl } from '../src/shared/content/site.ts'
 import {
   peoplePath,
   publicPeopleSchema,
@@ -84,11 +85,11 @@ export async function verifyProtectedPreview(origin) {
   }
 }
 
-const mockOrigin = 'https://bold-content-mock.vercel.app'
+const stagingMock = 'https://bold-content-mock.vercel.app'
 
-function checkDirectory(document) {
+function checkDirectory(document, mockOrigin, people) {
   const expected = new Map(
-    snapshot.map((person) => [`/people/${person.slug}`, person]),
+    people.map((person) => [`/people/${person.slug}`, person]),
   )
   for (const card of document.querySelectorAll('.person-listing')) {
     const link = card.querySelector('a[href^="/people/"]')
@@ -104,6 +105,7 @@ function checkDirectory(document) {
     expected.delete(path)
   }
   if (expected.size) throw new Error('Incomplete People directory')
+  return true
 }
 
 function checkNoToolbar(body, path) {
@@ -112,19 +114,56 @@ function checkNoToolbar(body, path) {
   }
 }
 
+function checkProductionMetadata(doc, path) {
+  const robots = doc.querySelectorAll(
+    'meta[name="robots" i], meta[name="googlebot" i]',
+  )
+  if (
+    Array.from(robots).some((tag) => /\b(noindex|none)\b/i.test(tag.content))
+  ) {
+    throw new Error(`Unexpected noindex on ${path}`)
+  }
+  const route = new URL(path, publicSiteUrl).pathname.replace(/\/$/, '') || '/'
+  const links = doc.querySelectorAll('link[rel="canonical"]')
+  if (
+    links.length !== 1 ||
+    URL.parse(links[0].href)?.href !== publicSiteUrl + route
+  ) {
+    throw new Error(`Incorrect production canonical URL on ${path}`)
+  }
+}
+
 export async function verifyStaging(origin) {
+  await verifyWebsite(origin, 'staging', stagingMock)
+}
+
+export async function verifyProduction(origin, mockOrigin) {
+  const mock = URL.parse(mockOrigin)
+  if (
+    mock?.protocol !== 'https:' ||
+    mock.href !== `${mock.origin}/` ||
+    mock.hostname.endsWith('.') ||
+    mock.hostname === new URL(stagingMock).hostname ||
+    mock.hostname === new URL(origin).hostname
+  )
+    throw new Error('Production requires an independent HTTPS mock origin')
+  await verifyWebsite(origin, 'production', mock.origin)
+}
+
+async function verifyWebsite(origin, environment, mockOrigin) {
+  const staging = environment === 'staging'
   const { JSDOM } = await import('jsdom')
   const profile = snapshot.find((p) => p.slug === 'joao-henriques')
+  const portrait = mockOrigin + profile.image
   const pages = {
     '/': (doc) =>
       doc.querySelector('h1') && doc.querySelector('a[href="/people"]'),
-    '/people': (doc) => {
-      checkDirectory(doc)
-      return true
-    },
+    '/people': (doc) => checkDirectory(doc, mockOrigin, snapshot),
     [`/people/${profile.slug}`]: (doc) =>
       doc.querySelector('h1')?.textContent === profile.name &&
-      doc.querySelector(`img[src="${mockOrigin}${profile.image}"]`),
+      doc.querySelector(`img[src="${portrait}"]`) &&
+      (staging ||
+        doc.querySelector('meta[property="og:image"]')?.content === portrait),
     '/opportunities': (doc) => doc.querySelector('#express-interest'),
     '/opportunities/phd': (doc) => doc.querySelector('#how-to-apply'),
   }
@@ -132,23 +171,30 @@ export async function verifyStaging(origin) {
   for (const [path, check] of Object.entries(pages)) {
     if (path !== '/') pages[`${path}/`] = check
   }
+  if (!staging) {
+    for (const path of ['/people?q=Joao', '/people/?q=Joao']) {
+      pages[path] = (doc) => checkDirectory(doc, mockOrigin, [profile])
+    }
+  }
   const scripts = new Set()
   for (const path of [...Object.keys(pages), '/sitemap.xml', '/robots.txt']) {
     const response = await request(origin, path)
     if (response.status !== 200)
       throw new Error(`HTTP ${response.status} on ${path}`)
-    if (
-      pages[path] &&
-      !/\bnoindex\b/i.test(response.headers.get('x-robots-tag') ?? '')
-    ) {
+    const robots = response.headers.get('x-robots-tag') ?? ''
+    if (staging && pages[path] && !/\bnoindex\b/i.test(robots)) {
       throw new Error(`Missing noindex on ${path}`)
+    }
+    if (!staging && /\b(noindex|none)\b/i.test(robots)) {
+      throw new Error(`Unexpected noindex on ${path}`)
     }
     const body = await response.text()
     if (pages[path]) {
       checkNoToolbar(body, path)
       const doc = new JSDOM(body).window.document
+      if (!staging) checkProductionMetadata(doc, path)
       if (!pages[path](doc)) {
-        throw new Error(`Unexpected staging content on ${path}`)
+        throw new Error(`Unexpected ${environment} content on ${path}`)
       }
       for (const script of doc.querySelectorAll(
         'script[src^="/_next/static/"]',
@@ -156,16 +202,35 @@ export async function verifyStaging(origin) {
         scripts.add(script.getAttribute('src'))
       }
     }
-    if (
-      path === '/sitemap.xml' &&
-      !snapshot.every((p) => body.includes(`/people/${p.slug}</loc>`))
-    )
-      throw new Error(`Unexpected staging content on ${path}`)
-    if (
-      path === '/robots.txt' &&
-      !/^User-agent:\s*\*\s+Disallow:\s*\/\s*$/im.test(body)
-    ) {
-      throw new Error('Staging robots.txt must disallow all crawlers')
+    if (path === '/sitemap.xml') {
+      const xml = new JSDOM(body, { contentType: 'application/xml' }).window
+        .document
+      const locations = new Set(
+        Array.from(xml.querySelectorAll('url > loc'), (loc) => loc.textContent),
+      )
+      const paths = snapshot.map((p) => `/people/${p.slug}`)
+      if (!staging)
+        paths.push('/', '/people', '/opportunities', '/opportunities/phd')
+      if (!paths.every((route) => locations.has(publicSiteUrl + route))) {
+        throw new Error(`Unexpected ${environment} content on ${path}`)
+      }
+    }
+    if (path === '/robots.txt') {
+      if (staging && !/^User-agent:\s*\*\s+Disallow:\s*\/\s*$/im.test(body)) {
+        throw new Error('Staging robots.txt must disallow all crawlers')
+      }
+      if (
+        !staging &&
+        (!/^User-agent:\s*\*\s+Allow:\s*\/\s*$/im.test(body) ||
+          /^Disallow:/im.test(body) ||
+          !body
+            .trim()
+            .split(/\r?\n/)
+            .includes(`Sitemap: ${publicSiteUrl}/sitemap.xml`))
+      )
+        throw new Error(
+          'Production robots.txt must allow crawling and advertise the sitemap',
+        )
     }
   }
   // Vercel can inject the feedback loader into a shared client chunk.
@@ -186,19 +251,22 @@ export async function verifyStaging(origin) {
 }
 
 if (import.meta.main) {
-  const [mode, origin] = process.argv.slice(2)
+  const [mode, origin, mockOrigin] = process.argv.slice(2)
   if (mode === 'preview' && origin) {
     await verifyProtectedPreview(origin)
     console.log('Preview protection confirmed')
   } else if (mode === 'staging' && origin) {
     await verifyStaging(origin)
     console.log('Public staging verified')
+  } else if (mode === 'production' && origin && mockOrigin) {
+    await verifyProduction(origin, mockOrigin)
+    console.log('Public production verified')
   } else if (mode === 'mock' && origin) {
     const count = await verifyHostedMock(origin)
     console.log(`Verified ${count} profiles and portraits`)
   } else {
     throw new Error(
-      'Usage: node scripts/verify-deployment.mjs <preview|staging|mock> <url>',
+      'Usage: node scripts/verify-deployment.mjs <preview|staging|mock> <url> or production <url> <mock-origin>',
     )
   }
 }

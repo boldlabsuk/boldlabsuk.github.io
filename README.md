@@ -132,17 +132,18 @@ GitHub Actions **Deploy website for review** job before sharing a change.
 | --- | --- |
 | `migration/nextjs-people` and `dev` | A protected Vercel preview in the run summary |
 | `staging` | [Public staging](https://staging.bold-lab.ai) on Vercel, with indexing disabled |
-| `main` | Existing GitHub Pages production site, managed separately |
+| `main` | Reviewer-gated Vercel production candidate for [bold-lab.ai](https://bold-lab.ai) |
 
 The [Vercel runbook](docs/vercel-previews.md) covers isolated uploads,
 verification and rollback. Staging and previews use the same hosted mock
 API and approved portraits. Local `npm run staging` uses the review API
 without publishing anything. Keep the checkout disconnected from Git import.
 
-Production remains on the previous static release. This Next.js branch
-retires the static Pages workflow. Hold promotion to `main` until production
-hosting, content, rollback and the approval gate are ready.
-Never promote `dev` directly to `main`.
+The [production runbook](docs/production.md) covers candidate checks, promotion
+and rollback. The production website has a separate Vercel project and
+temporary public API, initialised from the verified staging snapshot. Later
+changes to staging content do not update production. Promote the reviewed
+`staging` commit to `main`. Never promote `dev` directly to `main`.
 
 The original source roster, spreadsheets, intake files, repository history
 and previously deployed bundles require a separate privacy review. They are

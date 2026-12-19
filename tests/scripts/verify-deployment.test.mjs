@@ -8,6 +8,7 @@ import snapshot from '../../mocks/people.json' with { type: 'json' }
 import { startPeopleStub } from '../../mocks/people-api.mjs'
 import {
   verifyHostedMock,
+  verifyProduction,
   verifyProtectedPreview,
   verifyStaging,
 } from '../../scripts/verify-deployment.mjs'
@@ -99,23 +100,45 @@ test('Staging rejects a redirect to sign-in instead of following it', async (t) 
   await assert.rejects(runStaging(origin), /HTTP 302 on \//)
 })
 
-function stagingSite(t, overrides = {}, roster = snapshot) {
-  const img = (person) =>
-    `<img src="https://bold-content-mock.vercel.app${person.image}">`
+const productionMock = 'https://production-mock.example.org'
+const stagingMock = 'https://bold-content-mock.vercel.app'
+
+function stagingSite(t, overrides, roster) {
+  return publicSite(t, { overrides, roster, mock: stagingMock })
+}
+
+function publicSite(
+  t,
+  { overrides = {}, roster = snapshot, mock = productionMock } = {},
+) {
+  const staging = mock === stagingMock
+  const img = (person) => `<img src="${mock}${person.image}">`
+  const portrait = `${mock}/profile-assets/joao-henriques.webp`
+  const listing = (p) =>
+    `<article class="person-listing"><a href="/people/${p.slug}">${p.name}</a>${img(p)}</article>`
+  const search = roster
+    .filter((p) => p.slug === 'joao-henriques')
+    .map(listing)
+    .join('')
+  const paths = [
+    '/',
+    '/people',
+    '/opportunities',
+    '/opportunities/phd',
+    ...snapshot.map((p) => `/people/${p.slug}`),
+  ]
   const routes = {
     '/': '<h1>Building the next AI paradigm.</h1><a href="/people">People</a>',
-    '/people': roster
-      .map(
-        (p) =>
-          `<article class="person-listing"><a href="/people/${p.slug}">${p.name}</a>${img(p)}</article>`,
-      )
-      .join(''),
-    '/people/joao-henriques':
-      '<h1>João Henriques</h1><img src="https://bold-content-mock.vercel.app/profile-assets/joao-henriques.webp">',
+    '/people': roster.map(listing).join(''),
+    '/people?q=Joao': search,
+    '/people/?q=Joao': search,
+    '/people/joao-henriques': `<h1>João Henriques</h1><img src="${portrait}"><meta property="og:image" content="${portrait}">`,
     '/opportunities': '<section id="express-interest"></section>',
     '/opportunities/phd': '<section id="how-to-apply"></section>',
-    '/robots.txt': 'User-agent: *\nDisallow: /\n',
-    '/sitemap.xml': `<urlset>${snapshot.map((p) => `<url><loc>https://bold-lab.ai/people/${p.slug}</loc></url>`).join('')}</urlset>`,
+    '/robots.txt': staging
+      ? 'User-agent: *\nDisallow: /\n'
+      : 'User-agent: *\nAllow: /\n\nSitemap: https://bold-lab.ai/sitemap.xml\n',
+    '/sitemap.xml': `<urlset>${paths.map((path) => `<url><loc>https://bold-lab.ai${path}</loc></url>`).join('')}</urlset>`,
     ...overrides,
   }
   const seen = new Set()
@@ -126,10 +149,128 @@ function stagingSite(t, overrides = {}, roster = snapshot) {
     const body = routes[req.url] ?? routes[req.url.replace(/\/$/, '')]
     if (typeof body === 'function') return body(res)
     if (body === undefined) return res.writeHead(404).end()
-    res.writeHead(200, { 'X-Robots-Tag': 'noindex' }).end(body)
+    if (staging) res.setHeader('X-Robots-Tag', 'noindex')
+    const canonical =
+      new URL(req.url, 'https://bold-lab.ai').pathname.replace(/\/$/, '') || '/'
+    if (staging || req.url === '/robots.txt' || req.url === '/sitemap.xml')
+      return res.end(body)
+    res.end(
+      `<link rel="canonical" href="https://bold-lab.ai${canonical}">${body}`,
+    )
   })
   return { origin, seen }
 }
+
+test('Production verifies an independent mock on public pages, legacy URLs and blocked paths', async (t) => {
+  const { origin, seen } = publicSite(t)
+  const { stdout } = await promisify(execFile)(process.execPath, [
+    'scripts/verify-deployment.mjs',
+    'production',
+    await origin,
+    productionMock,
+  ])
+  assert.match(stdout, /Public production verified/)
+  for (const path of [
+    '/',
+    '/people',
+    '/people/',
+    '/people/joao-henriques/',
+    '/opportunities/',
+    '/opportunities/phd/',
+    '/robots.txt',
+    '/sitemap.xml',
+    '/our_people.json',
+    '/incoming',
+    '/mocks/people.json',
+  ]) {
+    assert.ok(seen.has(path), path)
+  }
+})
+
+test('Production requires a separate HTTPS mock and rejects staging portraits', async (t) => {
+  const { origin } = stagingSite(t)
+  for (const base of [
+    stagingMock,
+    'https://BOLD-content-mock.vercel.app:443/',
+    'http://mock.example.org',
+    'https://mock.example.org/path',
+  ]) {
+    await assert.rejects(
+      verifyProduction(await origin, base),
+      /independent HTTPS/,
+    )
+  }
+  const { origin: prod } = publicSite(t)
+  await assert.rejects(
+    verifyProduction(await prod, 'https://other.example.org'),
+    /portrait/,
+  )
+})
+
+test('Production rejects noindex or a canonical URL outside the live website', async (t) => {
+  const html =
+    '<link rel="canonical" href="https://bold-lab.ai/"><h1>BOLD</h1><a href="/people">People</a>'
+  for (const [homepage, error] of [
+    [
+      (res) => res.writeHead(200, { 'X-Robots-Tag': 'noindex' }).end(html),
+      /noindex/,
+    ],
+    [`<meta name="robots" content="noindex, nofollow">${html}`, /noindex/],
+    [
+      (res) => res.end(html.replace('bold-lab.ai', 'staging.bold-lab.ai')),
+      /canonical/,
+    ],
+  ]) {
+    const { origin } = publicSite(t, { overrides: { '/': homepage } })
+    await assert.rejects(verifyProduction(await origin, productionMock), error)
+  }
+})
+
+test('Production requires open robots and a complete sitemap on the canonical host', async (t) => {
+  const foreignSitemap = `<urlset>${snapshot.map((p) => `<url><loc>https://other.example.org/people/${p.slug}</loc></url>`).join('')}</urlset>`
+  for (const overrides of [
+    { '/robots.txt': 'User-agent: *\nDisallow: /\n' },
+    {
+      '/robots.txt':
+        'User-agent: *\nAllow: /\nSitemap: https://other.example.org/sitemap.xml\n',
+    },
+    { '/sitemap.xml': foreignSitemap },
+    {
+      '/sitemap.xml': foreignSitemap.replaceAll(
+        'other.example.org',
+        'bold-lab.ai',
+      ),
+    },
+  ]) {
+    const { origin } = publicSite(t, { overrides })
+    await assert.rejects(
+      verifyProduction(await origin, productionMock),
+      /robots\.txt|sitemap\.xml/,
+    )
+  }
+})
+
+test('Production profile link previews must use the production portrait', async (t) => {
+  const { origin } = publicSite(t, {
+    overrides: {
+      '/people/joao-henriques': `<h1>João Henriques</h1><img src="${productionMock}/profile-assets/joao-henriques.webp"><meta property="og:image" content="${stagingMock}/profile-assets/joao-henriques.webp">`,
+    },
+  })
+  await assert.rejects(
+    verifyProduction(await origin, productionMock),
+    /production content on \/people\/joao-henriques/,
+  )
+})
+
+test('Production People search returns the named profile on both URL forms', async (t) => {
+  for (const path of ['/people?q=Joao', '/people/?q=Joao']) {
+    const { origin } = publicSite(t, { overrides: { [path]: '<p>Empty</p>' } })
+    await assert.rejects(
+      verifyProduction(await origin, productionMock),
+      /directory/,
+    )
+  }
+})
 
 test('Staging verifies public pages and blocked source paths anonymously', async (t) => {
   const { origin, seen } = stagingSite(t)

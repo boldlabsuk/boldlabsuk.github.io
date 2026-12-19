@@ -140,3 +140,85 @@ jobs:
             sleep 10
           done
           exit 1
+
+  production:
+    name: Stage a production candidate
+    needs: validate
+    if: >-
+      github.repository == 'boldlabsuk/boldlabsuk.github.io' &&
+      github.repository_id == '1276970979' &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      (github.actor == 'ravihammond' || github.actor == github.repository_owner) &&
+      (github.triggering_actor == 'ravihammond' || github.triggering_actor == github.repository_owner)
+    # Retain the existing main-only environment and required reviewers.
+    environment: github-pages
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: prj_kRdMjvHxyYKFLwlPdt5Kpt7kBnpN
+      VERCEL_TELEMETRY_DISABLED: 1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+
+      - name: Prepare isolated website sources and deployment tools
+        run: |
+          test -n "$VERCEL_ORG_ID"
+          node scripts/build-website-source.mjs "$RUNNER_TEMP/website"
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm install --prefix "$RUNNER_TEMP/cli" --ignore-scripts --no-audit --no-fund vercel@69.5.0
+
+      - name: Obtain short-lived production deployment credentials
+        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: ${{ vars.VERCEL_ORG_ID }}
+          audience: https://github.com/boldlabsuk
+
+      - name: Verify the protected production candidate without assigning domains
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eo pipefail
+          check_current_main() {
+            local head
+            head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+            if [[ "$head" != "$GITHUB_SHA" ]]; then
+              echo "A newer main commit superseded this candidate." >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+          }
+          check_current_main
+          deployment=$(
+            cd "$RUNNER_TEMP/website"
+            "$RUNNER_TEMP/cli/node_modules/.bin/vercel" deploy \
+              --prod --skip-domain --non-interactive --json \
+              --build-env VERCEL_PREVIEW_FEEDBACK_ENABLED=0 --env VERCEL_PREVIEW_FEEDBACK_ENABLED=0 |
+              jq -ec '.deployment |
+                select(.readyState == "READY" and .environment == "production") |
+                {id,url}'
+          )
+          id=$(jq -er .id <<< "$deployment")
+          url=$(jq -er .url <<< "$deployment")
+          [[ "$id" =~ ^dpl_[a-zA-Z0-9]+$ ]] || exit 1
+          [[ "$url" =~ ^https://[a-z0-9-]+\.vercel\.app$ ]] || exit 1
+          node scripts/verify-deployment.mjs preview "$url"
+          check_current_main
+          {
+            echo "Protected production candidate for $GITHUB_SHA"
+            echo
+            echo "[$id]($url)"
+            echo
+            echo "Live domains are unchanged. Verify the candidate before manual promotion."
+          } >> "$GITHUB_STEP_SUMMARY"
