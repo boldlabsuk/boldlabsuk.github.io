@@ -199,9 +199,12 @@
 
 .home-section {
   padding: clamp(72px, 8vw, 118px) var(--content-edge);
-  border-top: 1px solid #d8dee4;
   background: var(--paper);
   --home-accent: #038dd3;
+}
+
+.home-section:not(:first-child) {
+  border-top: 1px solid #d8dee4;
 }
 
 .home-section-inner {

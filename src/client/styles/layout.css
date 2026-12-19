@@ -7,8 +7,11 @@
 .section-band {
   padding-top: clamp(68px, 8vw, 112px);
   padding-bottom: clamp(68px, 8vw, 112px);
-  border-top: 1px solid var(--line);
   background: var(--paper);
+}
+
+.section-band:not(:first-child) {
+  border-top: 1px solid var(--line);
 }
 
 main > .section-band:first-child {
