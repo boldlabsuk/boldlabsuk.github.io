@@ -122,6 +122,10 @@ export async function verifyStaging(origin) {
     '/opportunities': (doc) => doc.querySelector('#express-interest'),
     '/opportunities/phd': (doc) => doc.querySelector('#how-to-apply'),
   }
+  // Browsers may still have the former host's permanent redirects to /path/.
+  for (const [path, check] of Object.entries(pages)) {
+    if (path !== '/') pages[`${path}/`] = check
+  }
   for (const path of [...Object.keys(pages), '/sitemap.xml', '/robots.txt']) {
     const response = await request(origin, path)
     if (response.status !== 200)

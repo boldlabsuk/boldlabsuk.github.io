@@ -123,7 +123,7 @@ function stagingSite(t, overrides = {}, roster = snapshot) {
     seen.add(req.url)
     if (req.headers.authorization || req.headers.cookie)
       return res.writeHead(403).end()
-    const body = routes[req.url]
+    const body = routes[req.url] ?? routes[req.url.replace(/\/$/, '')]
     if (typeof body === 'function') return body(res)
     if (body === undefined) return res.writeHead(404).end()
     res.writeHead(200, { 'X-Robots-Tag': 'noindex' }).end(body)
@@ -138,9 +138,13 @@ test('Staging verifies public pages and blocked source paths anonymously', async
   for (const path of [
     '/',
     '/people',
+    '/people/',
     '/people/joao-henriques',
+    '/people/joao-henriques/',
     '/opportunities',
+    '/opportunities/',
     '/opportunities/phd',
+    '/opportunities/phd/',
     '/sitemap.xml',
     '/robots.txt',
     '/our_people.json',
@@ -149,6 +153,13 @@ test('Staging verifies public pages and blocked source paths anonymously', async
   ]) {
     assert.ok(seen.has(path), path)
   }
+})
+
+test('Staging rejects a redirect that reverses a cached Pages redirect', async (t) => {
+  const { origin } = stagingSite(t, {
+    '/people/': (res) => res.writeHead(308, { location: '/people' }).end(),
+  })
+  await assert.rejects(verifyStaging(await origin), /HTTP 308 on \/people\//)
 })
 
 test('Staging blocks indexing on every public HTML page', async (t) => {

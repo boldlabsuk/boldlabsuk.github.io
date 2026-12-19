@@ -19,14 +19,23 @@ async function checkPages(origin) {
     ['staging.bold-lab.ai', 'noindex'],
     ['bold-lab.ai', undefined],
   ]) {
-    for (const path of ['/', profilePath]) {
+    // Some browsers cached the old host's permanent redirects to these URLs.
+    // A redirect back to the slashless path would trap those visitors in a loop.
+    for (const path of [
+      '/',
+      profilePath,
+      '/people/',
+      `${profilePath}/`,
+      '/opportunities/',
+      '/opportunities/phd/',
+    ]) {
       const request = get(origin + path, {
         headers: { host },
         signal: AbortSignal.timeout(15000),
       })
       const [response] = await once(request, 'response')
       response.resume()
-      assert.equal(response.statusCode, 200)
+      assert.equal(response.statusCode, 200, host + path)
       assert.equal(response.headers['x-robots-tag'], expected, host + path)
     }
   }

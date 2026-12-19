@@ -3,6 +3,9 @@ import type { NextConfig } from 'next'
 const config: NextConfig = {
   // Keep this repository's AGENTS.md under manual control.
   agentRules: false,
+  // The previous host permanently redirected /people to /people/ and likewise
+  // for other pages. Serve both forms to avoid reversing a cached redirect.
+  skipTrailingSlashRedirect: true,
   experimental: { agentUpgrade: false, serverComponentsHmrCache: false },
   async headers() {
     return [

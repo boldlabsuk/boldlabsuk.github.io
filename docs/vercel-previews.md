@@ -170,8 +170,11 @@ for the staging hostname. Generated deployment URLs remain protected.
 
 The custom domain uses the Preview environment and the public mock.
 The HTTP checks verify the directory, a profile, opportunities, sitemap,
-indexing controls and blocked source paths. A failure after alias assignment
-requires checking which deployment is serving traffic.
+indexing controls and blocked source paths. Page URLs must work with and
+without a trailing slash. Some browsers cached permanent redirects from
+the old Pages site to the slash form. Redirecting back causes a loop.
+A failure after alias assignment requires checking which deployment is
+serving traffic.
 
 ```sh
 node scripts/verify-deployment.mjs staging https://staging.bold-lab.ai
@@ -188,9 +191,12 @@ vercel api "/v2/deployments/$previousId/aliases" --scope "$team" \
   -X POST -f alias=staging.bold-lab.ai
 ```
 
-For a hosting outage, the previous Cloudflare Pages project `bold-lab-preview`
-retains its last working static deployment. Test its TLS and response for the
-staging hostname before restoring just the GoDaddy `staging` CNAME to
+During the DNS cutover, `bold-lab-preview` served a static copy of the
+public Vercel pages from `60d5804` to visitors still reaching Cloudflare.
+It does not receive subsequent updates or reflect server-side content changes.
+For a hosting outage, check the snapshot for withdrawn content, confirm
+its TLS and test both URL forms on the staging hostname before restoring
+just the GoDaddy `staging` CNAME to
 `bold-lab-preview.pages.dev` with TTL 3600. Check authoritative DNS and HTTPS.
 Keep automatic Cloudflare builds paused while `staging` contains Next.js.
 Re-enable them only with a compatible static branch. Never change the apex,
