@@ -106,6 +106,12 @@ function checkDirectory(document) {
   if (expected.size) throw new Error('Incomplete People directory')
 }
 
+function checkNoToolbar(body, path) {
+  if (body.includes('vercel.live/_next-live/feedback/')) {
+    throw new Error(`Vercel Toolbar detected in ${path}`)
+  }
+}
+
 export async function verifyStaging(origin) {
   const { JSDOM } = await import('jsdom')
   const profile = snapshot.find((p) => p.slug === 'joao-henriques')
@@ -126,6 +132,7 @@ export async function verifyStaging(origin) {
   for (const [path, check] of Object.entries(pages)) {
     if (path !== '/') pages[`${path}/`] = check
   }
+  const scripts = new Set()
   for (const path of [...Object.keys(pages), '/sitemap.xml', '/robots.txt']) {
     const response = await request(origin, path)
     if (response.status !== 200)
@@ -137,8 +144,18 @@ export async function verifyStaging(origin) {
       throw new Error(`Missing noindex on ${path}`)
     }
     const body = await response.text()
-    if (pages[path] && !pages[path](new JSDOM(body).window.document))
-      throw new Error(`Unexpected staging content on ${path}`)
+    if (pages[path]) {
+      checkNoToolbar(body, path)
+      const doc = new JSDOM(body).window.document
+      if (!pages[path](doc)) {
+        throw new Error(`Unexpected staging content on ${path}`)
+      }
+      for (const script of doc.querySelectorAll(
+        'script[src^="/_next/static/"]',
+      )) {
+        scripts.add(script.getAttribute('src'))
+      }
+    }
     if (
       path === '/sitemap.xml' &&
       !snapshot.every((p) => body.includes(`/people/${p.slug}</loc>`))
@@ -151,6 +168,15 @@ export async function verifyStaging(origin) {
       throw new Error('Staging robots.txt must disallow all crawlers')
     }
   }
+  // Vercel can inject the feedback loader into a shared client chunk.
+  await Promise.all(
+    Array.from(scripts, async (path) => {
+      const response = await request(origin, path)
+      if (response.status !== 200)
+        throw new Error(`HTTP ${response.status} on ${path}`)
+      checkNoToolbar(await response.text(), path)
+    }),
+  )
   for (const path of ['/our_people.json', '/mocks/people.json', '/incoming']) {
     const response = await request(origin, path)
     await response.body?.cancel()

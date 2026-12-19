@@ -89,10 +89,18 @@ jobs:
           VERCEL_TELEMETRY_DISABLED: 1
         run: |
           set -eo pipefail
+          # The isolated upload has no Git metadata for Vercel branch overrides.
+          feedback_args=()
+          if [[ "$GITHUB_REF" == refs/heads/staging ]]; then
+            feedback_args=(
+              --build-env VERCEL_PREVIEW_FEEDBACK_ENABLED=0
+              --env VERCEL_PREVIEW_FEEDBACK_ENABLED=0
+            )
+          fi
           deployment=$(
             cd "$RUNNER_TEMP/website"
             "$RUNNER_TEMP/cli/node_modules/.bin/vercel" deploy \
-              --environment preview --non-interactive --json |
+              --environment preview "${feedback_args[@]}" --non-interactive --json |
               jq -ec '.deployment |
                 select(.readyState == "READY" and .environment == "preview") |
                 select(.deploymentProtection | index("vercel_authentication")) |

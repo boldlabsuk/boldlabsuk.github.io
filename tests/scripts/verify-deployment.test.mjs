@@ -162,6 +162,18 @@ test('Staging rejects a redirect that reverses a cached Pages redirect', async (
   await assert.rejects(verifyStaging(await origin), /HTTP 308 on \/people\//)
 })
 
+test('Staging rejects the Vercel Toolbar in HTML or a loaded Next.js script', async (t) => {
+  const toolbar = 'https://vercel.live/_next-live/feedback/feedback.js'
+  const chunk = '/_next/static/chunks/app.js'
+  for (const src of [toolbar, chunk]) {
+    const { origin } = stagingSite(t, {
+      '/': `<h1>BOLD</h1><a href="/people">People</a><script src="${src}"></script>`,
+      [chunk]: `document.createElement("script").src = "${toolbar}"`,
+    })
+    await assert.rejects(verifyStaging(await origin), /Vercel Toolbar/)
+  }
+})
+
 test('Staging blocks indexing on every public HTML page', async (t) => {
   const { origin } = stagingSite(t, {
     '/opportunities/phd': (res) =>

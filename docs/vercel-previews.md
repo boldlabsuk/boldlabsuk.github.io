@@ -162,6 +162,12 @@ branch is retired. For another feature branch use the manual preview command.
 ## Public staging and rollback
 
 Only pushes to `staging` assign the verified preview to `staging.bold-lab.ai`.
+The staging job disables the [Vercel Toolbar](https://vercel.com/docs/vercel-toolbar/managing-toolbar)
+with `--build-env VERCEL_PREVIEW_FEEDBACK_ENABLED=0 --env VERCEL_PREVIEW_FEEDBACK_ENABLED=0`.
+Include both flags when rebuilding staging by hand. The isolated upload has
+no Git branch metadata. Development previews retain the project defaults.
+The public checks look for the feedback loader in HTML and Next.js scripts.
+
 The job checks the live branch head before calling Vercel's deployment alias
 API. The staging policy grants both deployment and alias assignment on this
 project. Keep the other policies limited to deployment. Keep Vercel Authentication
@@ -192,7 +198,7 @@ vercel api "/v2/deployments/$previousId/aliases" --scope "$team" \
 ```
 
 During the DNS cutover, `bold-lab-preview` served a static copy of the
-public Vercel pages from `60d5804` to visitors still reaching Cloudflare.
+public Vercel pages from `fe0a752` to visitors still reaching Cloudflare.
 It does not receive subsequent updates or reflect server-side content changes.
 For a hosting outage, check the snapshot for withdrawn content, confirm
 its TLS and test both URL forms on the staging hostname before restoring
