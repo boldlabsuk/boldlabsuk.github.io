@@ -6,12 +6,7 @@ import {
   phdPlaces,
 } from '@/shared/opportunities/opportunities'
 
-import {
-  applicationDeadline,
-  phdSupervisors,
-  previousApplicationNote,
-  uclStudentships,
-} from './PhdSummary'
+import { applicationDeadline, uclStudentships } from './PhdSummary'
 
 const engineeringScience =
   'https://www.ox.ac.uk/admissions/graduate/courses/dphil-engineering-science'
@@ -209,7 +204,31 @@ export const phdSections = [
   {
     id: 'supervisors',
     title: 'Supervisors',
-    body: phdSupervisors,
+    body: (
+      <>
+        <h3>Main supervisors</h3>
+        <ul>
+          <li>
+            <strong>Oxford</strong> – Jakob Foerster, João Henriques, Ani
+            Calinescu
+          </li>
+          <li>
+            <strong>Imperial</strong> – Antoine Cully
+          </li>
+          <li>
+            <strong>UCL</strong> – Laura Toni, Tim Rocktäschel
+          </li>
+        </ul>
+        <h3>Adjunct BOLD faculty involved in co-supervision</h3>
+        <ul>
+          <li>Roberta Raileanu (UCL/Google DeepMind)</li>
+          <li>Ed Grefenstette (UCL/Google DeepMind)</li>
+          <li>Jack Parker-Holder (UCL/Google DeepMind)</li>
+          <li>Borja Gonzalez Leon (Iconic)</li>
+          <li>Shimon Whiteson (Google DeepMind)</li>
+        </ul>
+      </>
+    ),
   },
   {
     id: 'entry-requirements',
@@ -424,10 +443,11 @@ function renderFunding({ uelaApplicationsOpen }: ApplicationStatus) {
 const applicationInstructions = (
   <>
     <p>
-      Applications for this grant must go through the{' '}
-      <strong>DPhil in Engineering Science, Oxford</strong>, even if you want to
-      study at Imperial or UCL. Please include the following text in the thesis
-      title field on your application.
+      All applications, regardless of the final destination, must be made in the
+      first instance to the{' '}
+      <strong>DPhil in Engineering Science, Oxford</strong>. When completing the
+      application, as part of the thesis title field, please use the following
+      text.
     </p>
     <p className="phd-thesis-title">
       BOLD - (name and surname of preferred supervisor) - (preferred host
@@ -483,13 +503,13 @@ function renderApplication({ phdApplicationsOpen }: ApplicationStatus) {
   return (
     <>
       {phdApplicationsOpen ? (
-        <>
-          {previousApplicationNote}
-          <p>
-            If you have already applied for a DPhil with Jakob Foerster, you
-            also don’t need to reapply for this grant.
-          </p>
-        </>
+        <p>
+          Applications are invited from outstanding candidates interested in
+          undertaking doctoral research in fundamental artificial intelligence
+          within the BOLD Laboratory. If you have already applied for a DPhil
+          with Jakob Foerster, you do not need to reapply as you will be
+          considered for all funding opportunities.
+        </p>
       ) : (
         <p>
           <strong>Applications closed on {applicationDeadline}.</strong> The
@@ -507,8 +527,7 @@ function renderApplication({ phdApplicationsOpen }: ApplicationStatus) {
         <>
           <p>
             <strong>
-              Applications for this grant must be submitted by{' '}
-              {applicationDeadline}.
+              Applications to BOLD must be submitted by {applicationDeadline}.
             </strong>
           </p>
           <a

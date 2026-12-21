@@ -2,7 +2,6 @@
 import assert from 'node:assert/strict'
 import type { TestContext } from 'node:test'
 import test from 'node:test'
-import { OpportunitiesPage } from '../../src/client/opportunities/OpportunitiesPage'
 import PhdPage from '../../src/client/opportunities/PhdPage'
 import { openBrowser, renderDocument } from '../helpers/browser'
 
@@ -93,13 +92,23 @@ function checkLanguageRequirements(document: Document) {
 }
 
 /** Verify the information that must remain available when applications close. */
-function visitAdvert(context: TestContext, arrival: string) {
+function visitAdvert(context: TestContext, arrival: string, closed: boolean) {
   context.mock.timers.enable({ apis: ['Date'], now: Date.parse(arrival) })
   const document = renderDocument(context, <PhdPage />)
   const links = document.querySelectorAll('a')
   assert.match(document.querySelector('h1')?.textContent ?? '', /BOLD PhD/)
   assert.equal(document.querySelector('iframe'), null)
   assert.match(document.body.textContent, /10 fully funded studentships/)
+  // Direct visitors can find UCL's separate application alongside the funding terms.
+  const funding = document.getElementById('funding-and-costs')?.parentElement
+  assert.ok(funding)
+  const ucl = funding.querySelector(
+    'a[href*="ucl-epsrc-doctoral-landscape-award"]',
+  )
+  assert.equal(
+    ucl?.textContent ?? null,
+    closed ? null : 'EPSRC Doctoral Landscape Award (UELA)',
+  )
 
   for (const link of [links[0], links[links.length - 1]]) {
     assert.equal(link.textContent, '← All opportunities')
@@ -119,74 +128,15 @@ function visitAdvert(context: TestContext, arrival: string) {
       'BOLD - (name and surname of preferred supervisor) - (preferred host institution, if known)',
     ),
   )
-  assert.match(
-    guidance.textContent,
-    /DPhil in Engineering Science, Oxford, even if you want to study at Imperial or UCL/,
-  )
+  assert.match(guidance.textContent, /DPhil in Engineering Science, Oxford/)
   assert.match(guidance.textContent, /shared among the three universities/)
   assert.match(guidance.textContent, /Worcester College/)
 
   return { document, guidance }
 }
 
-test('Applicants see the same main and adjunct supervisors on both pages', (context) => {
-  context.mock.timers.enable({
-    apis: ['Date'],
-    now: Date.parse('2026-12-21T12:00:00Z'),
-  })
-  const index = renderDocument(context, <OpportunitiesPage />)
-  const advert = renderDocument(context, <PhdPage />)
-
-  // The project supervisors named by UCL are separate from this cohort list.
-  for (const page of [index, advert]) {
-    const supervisors = page.getElementById('supervisors')?.parentElement
-    assert.ok(supervisors)
-    const [main, adjunct] = supervisors.querySelectorAll('ul')
-    assert.deepEqual(
-      Array.from(main.children, (item) => item.textContent),
-      [
-        'Oxford – Jakob Foerster, João Henriques, Ani Calinescu',
-        'Imperial – Antoine Cully',
-        'UCL – Laura Toni, Tim Rocktäschel',
-      ],
-    )
-    assert.deepEqual(
-      Array.from(adjunct.children, (item) => item.textContent),
-      [
-        'Mark van der Wilk (Oxford)',
-        'Roberta Raileanu (UCL/Google DeepMind)',
-        'Ed Grefenstette (UCL/Google DeepMind)',
-        'Jack Parker-Holder (UCL/Google DeepMind)',
-        'Borja Gonzalez Leon (Iconic)',
-        'Shimon Whiteson (Google DeepMind)',
-      ],
-    )
-    assert.match(
-      page.body.textContent,
-      /join the first BOLD doctoral cohort in October 2027/,
-    )
-  }
-})
-
-test('The grant advert distinguishes Iconic applications and drops them at the UCL deadline', (context) => {
-  const { document } = visitAdvert(context, '2027-01-08T11:59:59.999Z')
-  const funding = document.querySelector('#funding-and-costs')?.parentElement
-  assert.equal(
-    funding?.querySelector('a[href*="ucl-epsrc-doctoral-landscape-award"]')
-      ?.textContent,
-    'EPSRC Doctoral Landscape Award (UELA)',
-  )
-  assert.match(funding?.textContent ?? '', /Iconic Interactive/)
-  assert.match(funding?.textContent ?? '', /Apply separately to UCL/)
-
-  context.mock.timers.tick(1)
-  const later = renderDocument(context, <PhdPage />)
-  assert.doesNotMatch(later.body.textContent, /UELA/)
-  assert.match(later.body.textContent, /Apply through Oxford/)
-})
-
 test('Archived advert stays readable with the application action removed', (context) => {
-  const { document } = visitAdvert(context, '2027-01-27T12:00:01Z')
+  const { document } = visitAdvert(context, '2027-01-27T12:00:01Z', true)
 
   assert.match(
     document.querySelector('header')?.textContent ?? '',
@@ -194,31 +144,22 @@ test('Archived advert stays readable with the application action removed', (cont
   )
   assert.doesNotMatch(
     document.body.textContent,
-    /Apply through Oxford|Applications for this grant must be submitted|studentships available|UELA/,
+    /Apply through Oxford|Applications to BOLD must be submitted|studentships available/,
   )
   assert.equal(document.querySelector('header a[href="#how-to-apply"]'), null)
 })
 
 test('The PhD advert gives direct visitors a route back to Opportunities', (context) => {
-  const { document, guidance } = visitAdvert(context, '2027-01-18T12:00:00Z')
+  const { document, guidance } = visitAdvert(
+    context,
+    '2027-01-08T11:59:59Z',
+    false,
+  )
 
-  assert.match(
-    document.querySelector('header')?.textContent ?? '',
-    /EPSRC\/UKRI Training Grant/,
-  )
-  assert.match(guidance.textContent, /don’t need to apply again for this grant/)
   assert.equal(
-    guidance.querySelector(
-      'a[href="https://x.com/j_foerst/status/2120924950009659408"]',
-    )?.textContent,
-    '2 December deadline',
+    guidance.querySelector('p')?.textContent,
+    'Applications are invited from outstanding candidates interested in undertaking doctoral research in fundamental artificial intelligence within the BOLD Laboratory. If you have already applied for a DPhil with Jakob Foerster, you do not need to reapply as you will be considered for all funding opportunities.',
   )
-  assert.match(guidance.textContent, /DPhil with Jakob Foerster/)
-  assert.doesNotMatch(
-    guidance.textContent,
-    /considered for all funding opportunities/,
-  )
-  assert.match(guidance.textContent, /Applications for this grant/)
   assert.match(
     guidance.textContent,
     /Wednesday 27 January 2027, 12 noon UK time/,

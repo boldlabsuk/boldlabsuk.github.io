@@ -11,6 +11,26 @@ function visitIndex(context: TestContext, arrival: string) {
   return renderDocument(context, <OpportunitiesPage />)
 }
 
+test('The introduction links to each open route, including after UCL closes', (context) => {
+  const document = visitIndex(context, '2027-01-08T11:59:59.999Z')
+  const intro = document.querySelector('h1')?.parentElement
+  assert.ok(intro)
+  const links = intro.querySelectorAll('a[href^="#"]')
+  assert.equal(links.length, 3)
+
+  // Readers can jump directly to the relevant deadline on a small screen.
+  for (const link of links) {
+    const target = document.getElementById(link.hash.slice(1))
+    assert.ok(target)
+    assert.equal(target.getAttribute('tabindex'), '-1')
+    assert.match(target.textContent, /January 2027/)
+  }
+  context.mock.timers.tick(1)
+  const later = renderDocument(context, <OpportunitiesPage />)
+  assert.equal(later.querySelectorAll('a[href^="#"]').length, 2)
+  assert.equal(later.querySelector('a[href="#ucl-studentships"]'), null)
+})
+
 test('UCL applicants can compare both Iconic projects and submit references on time', (context) => {
   const document = visitIndex(context, '2027-01-08T11:59:59.999Z')
   const heading = document.querySelector('h2')
@@ -27,7 +47,12 @@ test('UCL applicants can compare both Iconic projects and submit references on t
   assert.match(ucl.textContent, /£7,000 Research Training Support Grant/)
   assert.match(ucl.textContent, /Home and international candidates/)
   assert.match(ucl.textContent, /up to three UELA projects/)
-  assert.match(ucl.textContent, /two references.*by the deadline/i)
+  // Applications and both references must arrive by the same deadline.
+  const requirements = ucl.querySelector('time')?.closest('p')
+  assert.match(
+    requirements?.textContent ?? '',
+    /two references.*by the deadline/i,
+  )
 
   // Each applicant needs the right project code and named supervisors.
   const projects = ucl.querySelectorAll('h3')
@@ -43,7 +68,7 @@ test('UCL applicants can compare both Iconic projects and submit references on t
     /2531cc1044.*Tim Rocktäschel.*Roberta Raileanu/,
   )
 
-  const links = ucl.querySelectorAll('a')
+  const links = ucl.querySelectorAll('a[href^="https://www.ucl.ac.uk/"]')
   assert.deepEqual(
     Array.from(links, (link) => link.href),
     [
@@ -60,11 +85,46 @@ test('UCL applicants can compare both Iconic projects and submit references on t
   assert.notEqual(links[0].ariaLabel, links[1].ariaLabel)
 })
 
+test('The two UCL projects link each named supervisor to their BOLD destination', (context) => {
+  const document = visitIndex(context, '2027-01-05T10:00:00Z')
+  const projects = document.querySelectorAll('li h3')
+  const supervisors = document.getElementById('supervisors')?.parentElement
+  assert.ok(supervisors)
+  const destinations = new Map(
+    Array.from(supervisors.querySelectorAll('a'), (link) => [
+      link.textContent,
+      link.getAttribute('href'),
+    ]),
+  )
+
+  // The same person should lead to the same page in both places.
+  for (const [index, names] of [
+    ['Laura Toni', 'Jack Parker-Holder'],
+    ['Tim Rocktäschel', 'Roberta Raileanu'],
+  ].entries()) {
+    const project = projects[index].parentElement
+    assert.ok(project)
+    const links = project.querySelectorAll('a[href^="/people"]')
+    assert.deepEqual(
+      Array.from(links, (link) => link.textContent),
+      names,
+    )
+    for (const link of links) {
+      assert.equal(
+        link.getAttribute('href'),
+        destinations.get(link.textContent),
+      )
+    }
+    const details = project.querySelector('a[href^="https://www.ucl.ac.uk/"]')
+    assert.ok(details?.ariaLabel?.includes(projects[index].textContent))
+  }
+})
+
 test('December applicants can identify the grant they do not need to apply for again', (context) => {
   const document = visitIndex(context, '2026-12-21T16:45:00Z')
   assert.equal(
     document.querySelector('h1')?.textContent,
-    'Apply for a BOLD PhD',
+    'PhD opportunities at BOLD',
   )
   assert.match(document.body.textContent, /Missed our 2 December deadline\?/)
   assert.match(document.body.textContent, /reviewing applications/)
@@ -81,9 +141,15 @@ test('December applicants can identify the grant they do not need to apply for a
   )
   assert.equal(grant.querySelector('time')?.dateTime, '2027-01-27T12:00:00Z')
   assert.match(grant.textContent, /Wednesday 27 January 2027, 12 noon UK time/)
-  assert.match(grant.textContent, /10 fully funded studentships/)
-  assert.match(grant.textContent, /3–4 years/)
-  assert.match(grant.textContent, /Full-time/)
+  // The full programme details stay on the linked advert.
+  assert.doesNotMatch(
+    document.body.textContent,
+    /10 fully funded studentships|3–4 years|Full-time/,
+  )
+  assert.equal(
+    grant.querySelector('a[href="/opportunities/phd"]')?.textContent,
+    'View the PhD advert and how to apply →',
+  )
   assert.match(grant.textContent, /don’t need to apply again for this grant/)
   assert.equal(
     grant.querySelector(
@@ -114,6 +180,13 @@ test('Oxford training routes link to each programme and close independently at n
     '2027-01-06T12:00:00Z',
   )
 
+  // Show the closest deadline before the later one.
+  assert.ok(before.defaultView)
+  assert.ok(
+    second.compareDocumentPosition(first) &
+      before.defaultView.Node.DOCUMENT_POSITION_FOLLOWING,
+  )
+
   // A fresh visit at noon must still offer the later deadlines.
   context.mock.timers.tick(1)
   const after = renderDocument(context, <OpportunitiesPage />)
@@ -127,11 +200,68 @@ test('Oxford training routes link to each programme and close independently at n
   assert.ok(january.querySelector('a[href="/opportunities/phd"]'))
 })
 
+test('The overview lists main and adjunct supervisors for the first BOLD cohort', (context) => {
+  const document = visitIndex(context, '2026-12-21T12:00:00Z')
+  const supervisors = document.getElementById('supervisors')?.parentElement
+  assert.ok(supervisors)
+  const [main, adjunct] = supervisors.querySelectorAll('ul')
+  assert.deepEqual(
+    Array.from(main.children, (item) => item.textContent),
+    [
+      'Oxford – Jakob Foerster, João Henriques, Ani Calinescu',
+      'Imperial – Antoine Cully',
+      'UCL – Laura Toni, Tim Rocktäschel',
+    ],
+  )
+  assert.deepEqual(
+    Array.from(adjunct.children, (item) => item.textContent),
+    [
+      'Mark van der Wilk (Oxford)',
+      'Roberta Raileanu (UCL/Google DeepMind)',
+      'Ed Grefenstette (UCL/Google DeepMind)',
+      'Jack Parker-Holder (UCL/Google DeepMind)',
+      'Borja Gonzalez Leon (Iconic)',
+      'Shimon Whiteson (Google DeepMind)',
+    ],
+  )
+  assert.match(
+    document.body.textContent,
+    /join the first BOLD doctoral cohort in October 2027/,
+  )
+})
+
+test('Supervisors link only to published BOLD groups or profiles', (context) => {
+  const document = visitIndex(context, '2026-12-21T12:00:00Z')
+  const supervisors = document.getElementById('supervisors')?.parentElement
+  assert.ok(supervisors)
+
+  // Use a profile when a group filter would omit the named supervisor.
+  assert.deepEqual(
+    Array.from(supervisors.querySelectorAll('a'), (link) => [
+      link.textContent,
+      link.getAttribute('href'),
+    ]),
+    [
+      ['Jakob Foerster', '/people?supervisor=Jakob%20Foerster'],
+      ['João Henriques', '/people/joao-henriques'],
+      ['Ani Calinescu', '/people?supervisor=Ani%20Calinescu'],
+      ['Antoine Cully', '/people?supervisor=Antoine%20Cully'],
+      ['Laura Toni', '/people?supervisor=Laura%20Toni'],
+      ['Tim Rocktäschel', '/people?supervisor=Tim%20Rockt%C3%A4schel'],
+      ['Roberta Raileanu', '/people/roberta-raileanu'],
+      ['Ed Grefenstette', '/people/ed-grefenstette'],
+      ['Jack Parker-Holder', '/people/jack-parker-holder'],
+      ['Borja Gonzalez Leon', '/people/borja-gonzalez-leon'],
+      ['Shimon Whiteson', '/people/shimon-whiteson'],
+    ],
+  )
+})
+
 test('Opportunities Index leads with the funded PhD and keeps the informal invitation separate', (context) => {
   const document = visitIndex(context, '2027-01-27T11:59:59.999Z')
   const link = document.querySelector('a[href="/opportunities/phd"]')
   assert.ok(link)
-  assert.equal(link.textContent, 'View programme and how to apply →')
+  assert.equal(link.textContent, 'View the PhD advert and how to apply →')
   assert.equal(link.getAttribute('target'), null)
   const summary = document.body.textContent
   assert.doesNotMatch(summary, /UELA/)
@@ -277,7 +407,7 @@ function checkInterestOptions(context: TestContext, closed: boolean) {
     assert.equal(document.querySelector('a[href="/opportunities/phd"]'), null)
     assert.doesNotMatch(
       document.body.textContent,
-      /Fellows|Apply for a BOLD PhD/,
+      /Fellows|PhD opportunities at BOLD/,
     )
   }
   // Leaving a tab open should not replace choices during an enquiry.

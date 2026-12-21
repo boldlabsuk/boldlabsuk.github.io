@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { SupervisorLink } from '@/client/components/SupervisorLink'
 import { homepageContent } from '@/shared/site'
 import { HeroLogo } from './HeroLogo'
 
@@ -159,12 +160,9 @@ function ResearchPillarsSection() {
                 <div className="pillar-item-heading">
                   <h3>{pillar.name}</h3>
                   <p className="item-kicker">
-                    <a
-                      className="pillar-lead-link"
-                      href={`/people?supervisor=${encodeURIComponent(pillar.lead)}`}
-                    >
+                    <SupervisorLink name={pillar.lead}>
                       Lead: {pillar.lead}
-                    </a>
+                    </SupervisorLink>
                   </p>
                 </div>
                 <p className="pillar-item-description">{pillar.description}</p>
