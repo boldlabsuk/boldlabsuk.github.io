@@ -5,7 +5,7 @@ import {
   peopleSectionLabels,
   peopleSectionOrder,
 } from '../../src/shared/people/directory.ts'
-import { emptyFilters, people } from '../fixtures/website-roster.mjs'
+import { emptyFilters, people } from '../fixtures/people-directory.mjs'
 
 test('Sections use public headings and canonical order even if supplied in reverse', () => {
   const expected = [
@@ -55,25 +55,17 @@ test('Current and incoming students have different sections even in the same coh
 })
 
 test('Filtering preserves the supplied order within sections without changing the roster', () => {
-  const profiles = people
-    .filter((p) => p.section === 'PhD Student')
-    .toReversed()
-
   // Keep a separate copy so an in-place sort would change only one side.
-  const original = structuredClone(profiles)
-  const { sections } = filterPeopleDirectory(profiles, {
+  const original = structuredClone(people)
+  const { sections } = filterPeopleDirectory(people, {
     ...emptyFilters,
     area: 'Human-AI Interaction',
   })
-  const expected = original.filter((p) =>
-    p.researchAreas.includes('Human-AI Interaction'),
-  )
-  assert.ok(expected.length > 1)
   assert.deepEqual(
     sections[0].people.map((p) => p.slug),
-    expected.map((p) => p.slug),
+    ['zoe-xu', 'bea-chen'],
   )
-  assert.deepEqual(profiles, original)
+  assert.deepEqual(people, original)
 })
 
 test('Listings carry only compact presentation fields, including optional PI roles and cohort years', () => {

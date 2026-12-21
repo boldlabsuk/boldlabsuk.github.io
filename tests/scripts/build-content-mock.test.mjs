@@ -63,7 +63,10 @@ async function prepareMock(t, person = example) {
   await mkdir(join(root, 'scripts'))
   await cp(script, join(root, script))
   await cp('mocks/hosted-people.mjs', join(root, 'mocks/hosted-people.mjs'))
-  await symlink(resolve('src'), join(root, 'src'), 'dir')
+  await symlink(resolve('node_modules'), join(root, 'node_modules'), 'dir')
+  await cp('src/shared/people', join(root, 'src/shared/people'), {
+    recursive: true,
+  })
   await writeFile(join(root, 'mocks/people.json'), JSON.stringify([person]))
   return root
 }
@@ -84,7 +87,7 @@ function commitFixture(root) {
     assert.equal(result.status, 0, result.stderr)
   }
   git('init', '--quiet')
-  git('add', 'mocks')
+  git('add', 'mocks', 'src')
   git(
     '-c',
     'user.name=Test',
@@ -262,5 +265,36 @@ test('An unpublished local profile edit cannot enter the hosted mock', async (t)
   const result = runBuild(root)
   assert.notEqual(result.status, 0)
   assert.match(result.stderr, /committed fixture/)
+  await assert.rejects(readdir(join(root, 'output')), { code: 'ENOENT' })
+})
+
+test('The content upload rejects a local replacement of the approved handler', async (t) => {
+  const root = await prepareMock(t)
+  await cp(
+    'mocks/profile-assets/joao-henriques.webp',
+    join(root, 'mocks/profile-assets/portrait.webp'),
+  )
+  commitFixture(root)
+
+  // A local edit must never become server code during a routine release.
+  await writeFile(join(root, 'mocks/hosted-people.mjs'), 'unpublished')
+  const result = runBuild(root)
+  assert.notEqual(result.status, 0)
+  await assert.rejects(readdir(join(root, 'output')), { code: 'ENOENT' })
+})
+
+test('The upload rejects a locally modified public contract', async (t) => {
+  const root = await prepareMock(t)
+  await cp(
+    'mocks/profile-assets/joao-henriques.webp',
+    join(root, 'mocks/profile-assets/portrait.webp'),
+  )
+  commitFixture(root)
+
+  // Keep the schema valid so the check must catch the change to the source.
+  const schema = join(root, 'src/shared/people/contract.ts')
+  await writeFile(schema, `${await readFile(schema, 'utf8')}\n// unpublished\n`)
+  const result = runBuild(root)
+  assert.notEqual(result.status, 0)
   await assert.rejects(readdir(join(root, 'output')), { code: 'ENOENT' })
 })

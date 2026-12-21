@@ -1,25 +1,26 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { allFilterValue } from '../../src/shared/filters.ts'
 import { getPeopleFilterOptions } from '../../src/shared/people/directory.ts'
 import {
   buildPeopleDirectoryUrl,
   parsePeopleDirectoryFilters,
 } from '../../src/shared/people/filters.ts'
-import { people } from '../fixtures/website-roster.mjs'
+import { emptyFilters, people } from '../fixtures/people-directory.mjs'
+
+const options = getPeopleFilterOptions(people)
 
 test('shared People Directory URL restores every filter', () => {
   const filters = parsePeopleDirectoryFilters(
     new URL(
-      'https://bold-lab.ai/people/?q=%20Davide%20&section=Associate+Members&supervisor=Tim+Rockt%C3%A4schel&area=AI+Agents&affiliation=UCL',
+      'https://bold-lab.ai/people/?q=%20Avery%20&section=Associate+Members&supervisor=Kim+M%C3%A4rk&area=AI+Agents&affiliation=UCL',
     ),
-    getPeopleFilterOptions(people),
+    options,
   )
 
   assert.deepEqual(filters, {
-    query: 'Davide',
+    query: 'Avery',
     section: 'Associate Members',
-    supervisor: 'Tim Rocktäschel',
+    supervisor: 'Kim Märk',
     area: 'AI Agents',
     affiliation: 'UCL',
   })
@@ -30,16 +31,10 @@ test('shared People Directory URL ignores stale select-filter values', () => {
     new URL(
       'https://bold-lab.ai/people/?q=Alex&section=Unrecognised+Role&supervisor=Unknown+Person&area=Alchemy&affiliation=Atlantis',
     ),
-    getPeopleFilterOptions(people),
+    options,
   )
 
-  assert.deepEqual(filters, {
-    query: 'Alex',
-    section: allFilterValue,
-    supervisor: allFilterValue,
-    area: allFilterValue,
-    affiliation: allFilterValue,
-  })
+  assert.deepEqual(filters, { ...emptyFilters, query: 'Alex' })
 })
 
 test('People Directory filters produce a shareable URL without losing unrelated URL state', () => {
@@ -48,9 +43,9 @@ test('People Directory filters produce a shareable URL without losing unrelated 
       'https://bold-lab.ai/people/?utm_source=newsletter&section=Old#people-results',
     ),
     {
-      query: "Qizhen O'Connor",
+      query: "Alex O'Connor",
       section: 'PhD Student',
-      supervisor: 'Tim Rocktäschel',
+      supervisor: 'Kim Märk',
       area: 'AI Agents',
       affiliation: 'UCL',
     },
@@ -58,12 +53,11 @@ test('People Directory filters produce a shareable URL without losing unrelated 
 
   assert.equal(
     url.href,
-    'https://bold-lab.ai/people/?utm_source=newsletter&q=Qizhen+O%27Connor&section=PhD+Student&supervisor=Tim+Rockt%C3%A4schel&area=AI+Agents&affiliation=UCL#people-results',
+    'https://bold-lab.ai/people/?utm_source=newsletter&q=Alex+O%27Connor&section=PhD+Student&supervisor=Kim+M%C3%A4rk&area=AI+Agents&affiliation=UCL#people-results',
   )
 })
 
 test('A name search for All survives a shared URL with inactive select filters', () => {
-  const options = getPeopleFilterOptions(people)
   const url = new URL('https://bold-lab.ai/people')
   const filters = { ...parsePeopleDirectoryFilters(url, options), query: 'All' }
   const shared = buildPeopleDirectoryUrl(url, filters)
@@ -75,15 +69,9 @@ test('A name search for All survives a shared URL with inactive select filters',
 test('inactive People Directory filters are omitted from the URL', () => {
   const url = buildPeopleDirectoryUrl(
     new URL(
-      'https://bold-lab.ai/people/?utm_source=newsletter&q=Alex&section=PhD+Student&supervisor=Tim+Rockt%C3%A4schel&area=AI+Agents&affiliation=UCL#people-results',
+      'https://bold-lab.ai/people/?utm_source=newsletter&q=Alex&section=PhD+Student&supervisor=Kim+M%C3%A4rk&area=AI+Agents&affiliation=UCL#people-results',
     ),
-    {
-      query: '   ',
-      section: allFilterValue,
-      supervisor: allFilterValue,
-      area: allFilterValue,
-      affiliation: allFilterValue,
-    },
+    { ...emptyFilters, query: '   ' },
   )
 
   assert.equal(

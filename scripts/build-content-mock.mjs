@@ -14,6 +14,7 @@ import {
 } from '../src/shared/people/contract.ts'
 
 const mock = new URL('../mocks/', import.meta.url)
+const contractFiles = ['contract.ts', 'sections.ts']
 const config = {
   framework: null,
   outputDirectory: 'public',
@@ -98,6 +99,8 @@ async function readPortraits(people) {
 function requireCommittedInputs(portraits) {
   const paths = [
     'people.json',
+    'hosted-people.mjs',
+    ...contractFiles.map((name) => `../src/shared/people/${name}`),
     ...Array.from(portraits.keys(), (name) => `profile-assets/${name}`),
   ]
   const options = { cwd: mock, stdio: 'ignore' }
@@ -139,9 +142,9 @@ async function writeContentServer(output) {
     await regularFile('hosted-people.mjs'),
     join(output, 'mocks/hosted-people.mjs'),
   )
-  for (const name of ['contract.ts', 'sections.ts']) {
+  for (const name of contractFiles) {
     await copyFile(
-      new URL(`../src/shared/people/${name}`, mock),
+      await regularFile(`../src/shared/people/${name}`),
       join(shared, name),
     )
   }
