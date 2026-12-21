@@ -10,8 +10,6 @@
     "includes": [
       "**",
       "!.lavish",
-      "!.sandcastle",
-      "!.sandcastle.old",
       "!coverage",
       "!dist",
       "!incoming",
