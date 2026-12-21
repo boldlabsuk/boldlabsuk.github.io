@@ -15,7 +15,7 @@ export const phdDuration = '3–4 years'
 export const opportunitiesMeta = {
   title: `Opportunities | ${siteMeta.name}`,
   description:
-    'Explore opportunities and express your interest in joining BOLD.',
+    'Explore PhD study with BOLD at Oxford, Imperial and UCL, or express your interest in joining the lab.',
 }
 
 export const phdAdvertMeta = {
@@ -25,15 +25,17 @@ export const phdAdvertMeta = {
 
 export const phdDeadline = '2027-01-27T12:00:00Z'
 export const uelaDeadline = '2027-01-08T12:00:00Z'
+export const foundationsDeadline = '2027-01-06T12:00:00Z'
 
 /**
- * Checks both application windows at the same instant in epoch milliseconds.
+ * Checks the application windows at the same instant in epoch milliseconds.
  * Each window closes at its deadline.
  */
 export function getApplicationStatus(now = Date.now()) {
   return {
     phdApplicationsOpen: now < Date.parse(phdDeadline),
     uelaApplicationsOpen: now < Date.parse(uelaDeadline),
+    foundationsApplicationsOpen: now < Date.parse(foundationsDeadline),
   }
 }
 

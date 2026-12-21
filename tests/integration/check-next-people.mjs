@@ -103,6 +103,11 @@ async function checkOpportunities(origin) {
     opportunities.querySelector('meta[name="description"]')?.content,
     /express your interest/i,
   )
+  // The shared URL should tell prospective students why to open the index.
+  assert.match(
+    opportunities.querySelector('meta[property="og:description"]')?.content,
+    /PhD .*Oxford, Imperial and UCL/,
+  )
   assert.ok(opportunities.querySelector('#express-interest'))
 
   const advert = await page(origin, '/opportunities/phd')

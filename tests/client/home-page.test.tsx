@@ -153,7 +153,7 @@ test('The Research Pillar list links each lead to the corresponding supervisor f
     assert.match(
       pillarsSection,
       new RegExp(
-        `<a class="pillar-lead-link" href="/people\\?supervisor=${encodedLead}">Lead: ${lead}</a>`,
+        `<a class="supervisor-link" href="/people\\?supervisor=${encodedLead}">Lead: ${lead}</a>`,
       ),
     )
   }
@@ -179,9 +179,9 @@ test('Home Page gives the static hero logo and image high loading priority', () 
 })
 
 test('Research Pillar lead links change colour and show a pointer', async () => {
-  const homeStyles = await readFile('src/client/home/home.css', 'utf8')
-  const restingRule = homeStyles.match(
-    /\.pillar-lead-link\s*\{(?<declarations>[^}]*)\}/,
+  const linkStyles = await readFile('src/client/styles/components.css', 'utf8')
+  const restingRule = linkStyles.match(
+    /\.supervisor-link\s*\{(?<declarations>[^}]*)\}/,
   )
 
   assert.ok(restingRule?.groups)
@@ -189,8 +189,8 @@ test('Research Pillar lead links change colour and show a pointer', async () => 
   assert.match(restingRule.groups.declarations, /cursor:\s*pointer;/)
   assert.match(restingRule.groups.declarations, /transition:\s*none;/)
 
-  const interactiveRule = homeStyles.match(
-    /\.pillar-lead-link:hover,\s*\.pillar-lead-link:focus-visible\s*\{(?<declarations>[^}]*)\}/,
+  const interactiveRule = linkStyles.match(
+    /\.supervisor-link:hover,\s*\.supervisor-link:focus-visible\s*\{(?<declarations>[^}]*)\}/,
   )
 
   assert.ok(interactiveRule?.groups)

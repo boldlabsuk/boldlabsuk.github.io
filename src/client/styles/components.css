@@ -1,3 +1,15 @@
+.supervisor-link {
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  transition: none;
+}
+
+.supervisor-link:hover,
+.supervisor-link:focus-visible {
+  color: #026aa7;
+}
+
 .eyebrow {
   margin: 0;
   color: var(--teal);
