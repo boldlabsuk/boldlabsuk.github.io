@@ -1,2 +1,7 @@
 # Deployment and repository control files
 /.github/ @ravihammond @boldlabsuk
+/scripts/build-*.mjs @ravihammond @boldlabsuk
+/scripts/verify-deployment.mjs @ravihammond @boldlabsuk
+/src/shared/people/contract.ts @ravihammond @boldlabsuk
+/mocks/ @ravihammond @boldlabsuk
+/vercel.json @ravihammond @boldlabsuk

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { readdir, readFile } from 'node:fs/promises'
 import { dirname, relative, resolve, sep } from 'node:path'
 import test from 'node:test'
@@ -31,5 +32,16 @@ test('Source imports respect the client, server and public contract boundaries',
         `${file} imports ${specifier}`,
       )
     }
+  }
+})
+
+/** Rejects internal intake files even when someone has force-added them. */
+test('The website index contains only public roster inputs', () => {
+  // Read names only so a failure never prints the private data.
+  const index = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' })
+  const intake =
+    /(?:^|\/)(?:incoming\/|context\/|our_people\.json$|[^/]+\.(?:csv|xlsx|zip)$)/i
+  for (const path of index.split('\0')) {
+    assert.ok(!intake.test(path), 'Remove private intake material from Git')
   }
 })
