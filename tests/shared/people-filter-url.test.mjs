@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { allFilterValue } from '../../src/shared/domain/filters.ts'
-import { getPeopleFilterOptions } from '../../src/shared/domain/people.ts'
+import { allFilterValue } from '../../src/shared/filters.ts'
+import { getPeopleFilterOptions } from '../../src/shared/people/directory.ts'
 import {
   buildPeopleDirectoryUrl,
   parsePeopleDirectoryFilters,
-} from '../../src/shared/domain/peopleFilterUrl.ts'
+} from '../../src/shared/people/filters.ts'
 import { people } from '../fixtures/website-roster.mjs'
 
 test('shared People Directory URL restores every filter', () => {

@@ -1,3 +1,3 @@
-import { HomePage } from '@/client/features/home/HomePage'
+import { HomePage } from '@/client/home/HomePage'
 
 export default HomePage

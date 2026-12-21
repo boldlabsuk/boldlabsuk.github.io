@@ -5,7 +5,7 @@ import {
   getPrimaryPersonLink,
   peopleSectionLabels,
   peopleSectionOrder,
-} from '../../src/shared/domain/people.ts'
+} from '../../src/shared/people/directory.ts'
 import { emptyFilters, people } from '../fixtures/website-roster.mjs'
 
 test('Sections use public headings and canonical order even if supplied in reverse', () => {

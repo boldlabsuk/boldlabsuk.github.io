@@ -3,12 +3,12 @@ import test from 'node:test'
 import {
   canonicalPeopleResearchAreas,
   normalizePeopleText,
-} from '../../src/shared/content/people.ts'
+} from '../../src/shared/people/sections.ts'
 import {
   filterPeopleDirectory,
   getPeopleFilterOptions,
   peopleSectionOrder,
-} from '../../src/shared/domain/people.ts'
+} from '../../src/shared/people/directory.ts'
 import { emptyFilters, people } from '../fixtures/website-roster.mjs'
 
 test('Filter options preserve the published PI order before other supervisors', () => {

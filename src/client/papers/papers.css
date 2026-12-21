@@ -1,0 +1,138 @@
+@import "../news/archives.css";
+
+.button-filter-reset {
+  min-height: 44px;
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.result-count {
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 780;
+}
+
+.paper-card {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.paper-card-top span {
+  color: var(--muted);
+  font-weight: 820;
+}
+
+.authors {
+  color: var(--ink-soft);
+  font-weight: 780;
+}
+
+.inline-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.inline-links a,
+.inline-links span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 820;
+  text-decoration: none;
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.inline-links a:hover,
+.inline-links a:focus-visible {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.bibtex-chip {
+  color: var(--muted);
+}
+
+.publication-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 16px;
+}
+
+.year-group-list {
+  display: grid;
+  gap: 38px;
+}
+
+.year-group > h3 {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-size: 30px;
+}
+
+.publication-list {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+
+.publication-row {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 32px;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.publication-date span,
+.publication-date small {
+  display: block;
+}
+
+.publication-date span {
+  color: var(--ink);
+  font-size: 28px;
+  font-weight: 850;
+  line-height: 1;
+}
+
+.publication-date small {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 760;
+}
+
+.publication-main h4 {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 1.18;
+}
+
+.publication-main p {
+  margin: 8px 0 0;
+}
+
+@media (max-width: 820px) {
+  .publication-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 560px) {
+  .button-filter-reset {
+    width: 100%;
+  }
+}

@@ -26,7 +26,7 @@ const website = [
   'src/app/people/[slug]/page.tsx',
   'src/client/styles/components.css',
   'src/server/people.ts',
-  'src/shared/contracts/people.ts',
+  'src/shared/people/contract.ts',
   'public/bold_full_vector_logo.svg',
   'public/butterfly_swam.png',
 ]
@@ -99,8 +99,8 @@ test('A newly tracked file in public requires explicit approval before deploymen
 
 test('A tracked data file in the application source blocks the website upload', async (t) => {
   const { run, put, git } = await fixture(t)
-  await put('src/shared/content/private.json', 'synthetic data')
-  git('add', 'src/shared/content/private.json')
+  await put('src/shared/people/private.json', 'synthetic data')
+  git('add', 'src/shared/people/private.json')
   const result = run()
   assert.notEqual(result.status, 0)
   assert.match(result.stderr, /unapproved/i)

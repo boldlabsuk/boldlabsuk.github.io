@@ -3,7 +3,7 @@ import { once } from 'node:events'
 import { fileURLToPath } from 'node:url'
 import nextEnv from '@next/env'
 import { publicApiBaseUrl } from '../src/server/config.ts'
-import { peoplePath } from '../src/shared/contracts/people.ts'
+import { peoplePath } from '../src/shared/people/contract.ts'
 
 const [mode, ...args] = process.argv.slice(2)
 const dev = mode === 'dev' || mode === 'staging'

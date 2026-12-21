@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
-import { PeopleDirectory } from '@/client/features/people/PeopleDirectory'
+import { PeopleDirectory } from '@/client/people/PeopleDirectory'
 import { getDirectoryPeople } from '@/server/people'
-import { siteMeta } from '@/shared/content/site'
-import { getPeopleFilterOptions } from '@/shared/domain/people'
-import { parsePeopleDirectoryFilters } from '@/shared/domain/peopleFilterUrl'
+import { getPeopleFilterOptions } from '@/shared/people/directory'
+import { parsePeopleDirectoryFilters } from '@/shared/people/filters'
+import { siteMeta } from '@/shared/site'
 
 export const dynamic = 'force-dynamic'
 

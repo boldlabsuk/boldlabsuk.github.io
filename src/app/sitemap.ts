@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { getPublicPeople } from '@/server/people'
-import { publicSiteUrl } from '@/shared/content/site'
+import { publicSiteUrl } from '@/shared/site'
 
 export const dynamic = 'force-dynamic'
 

@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { PersonDetailPage } from '@/client/features/people/PersonDetailPage'
+import { PersonDetailPage } from '@/client/people/PersonDetailPage'
 import { getPublicPerson, PeopleUnavailableError } from '@/server/people'
-import { siteMeta } from '@/shared/content/site'
+import { siteMeta } from '@/shared/site'
 
 type ProfileProps = { params: Promise<{ slug: string }> }
 

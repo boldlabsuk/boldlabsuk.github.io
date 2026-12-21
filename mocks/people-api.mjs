@@ -5,7 +5,7 @@ import { extname } from 'node:path'
 import {
   peoplePath,
   publicPeopleSchema,
-} from '../src/shared/contracts/people.ts'
+} from '../src/shared/people/contract.ts'
 
 const database = new URL('./people.json', import.meta.url)
 const imageTypes = {

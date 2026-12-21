@@ -1,7 +1,7 @@
 import 'server-only'
 import { headers } from 'next/headers'
-import { peoplePath, publicPeopleSchema } from '@/shared/contracts/people'
-import type { DirectoryPerson } from '@/shared/domain/people'
+import { peoplePath, publicPeopleSchema } from '@/shared/people/contract'
+import type { DirectoryPerson } from '@/shared/people/directory'
 import { publicApiBaseUrl } from './config'
 
 export class PeopleUnavailableError extends Error {

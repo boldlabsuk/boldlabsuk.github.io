@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { contentEnvironment } from '@/server/config'
-import { publicSiteUrl } from '@/shared/content/site'
+import { publicSiteUrl } from '@/shared/site'
 
 export const dynamic = 'force-dynamic'
 

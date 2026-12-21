@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import snapshot from '../../mocks/people.json' with { type: 'json' }
 import { startPeopleStub } from '../../mocks/people-api.mjs'
-import { publicPeopleSchema } from '../../src/shared/contracts/people.ts'
+import { publicPeopleSchema } from '../../src/shared/people/contract.ts'
 
 test('The local API serves only the public v1 directory and listed portraits', async (t) => {
   const stub = await startPeopleStub()

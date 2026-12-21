@@ -11,7 +11,7 @@
     "start": "node scripts/run-site.mjs production",
     "preview": "node scripts/run-site.mjs preview",
     "stub": "node mocks/people-api.mjs",
-    "test": "node --test tests/*/*.test.mjs",
+    "test": "node --import tsx --import ./tests/helpers/static-asset-loader.mjs --test tests/*/*.test.mjs tests/client/*.test.tsx",
     "check": "npm run check:biome && npm test && npm run build && npm run check:people",
     "check:biome": "biome ci .",
     "check:people": "node tests/integration/check-next-people.mjs && node tests/integration/check-people-api.mjs && node tests/integration/check-environments.mjs",

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { filterPeopleDirectory } from '../../src/shared/domain/people.ts'
+import { filterPeopleDirectory } from '../../src/shared/people/directory.ts'
 import { emptyFilters, people } from '../fixtures/website-roster.mjs'
 import * as fixtures from '../fixtures/website-roster-directory.mjs'
 
