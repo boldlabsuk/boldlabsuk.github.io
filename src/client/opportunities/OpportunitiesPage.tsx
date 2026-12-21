@@ -82,76 +82,42 @@ function OpportunitiesHero({ status }: { status: ApplicationStatus }) {
   // Keep each deadline and application link with the funding it covers.
   return (
     <section
-      className="home-section opportunities-hero"
+      className="opportunities-hero opportunities-index-intro phd-overview"
       aria-labelledby="opportunities-title"
     >
-      <div className="home-section-inner opportunities-index-intro">
-        <h1 id="opportunities-title">Apply for a BOLD PhD</h1>
-        <div className="phd-introduction">
-          <p>
-            <strong>Missed our 2 December deadline?</strong> You can still apply
-            to study for a PhD with the BOLD Lab!
-          </p>
-          <p>
-            Thank you to everyone who applied to our initial PhD call. We’re now
-            reviewing applications. If you didn’t get a chance to apply, there
-            are still several routes to join BOLD as a PhD student for{' '}
-            {phdEntry} entry.
-          </p>
-        </div>
-        <PhdRouteLinks status={status} />
-        <ol className="phd-routes">
-          {status.uelaApplicationsOpen && (
-            <li id="ucl-studentships" tabIndex={-1}>
-              <UclStudentships />
-            </li>
-          )}
-          <li id="training-grant" tabIndex={-1}>
-            {trainingGrant}
-          </li>
-          <li id="doctoral-training" tabIndex={-1}>
-            <DoctoralTraining status={status} />
-          </li>
-        </ol>
-        <section className="phd-supervisors" aria-labelledby="supervisors">
-          <h2 id="supervisors">Supervisors</h2>
-          <p>
-            Successful candidates will join the first BOLD doctoral cohort in{' '}
-            {phdEntry}.
-          </p>
-          {phdSupervisors}
-        </section>
+      <h1 id="opportunities-title">Apply for a BOLD PhD</h1>
+      <div className="phd-introduction">
+        <p>
+          <strong>Missed our 2 December deadline?</strong> You can still apply
+          to study for a PhD with the BOLD Lab!
+        </p>
+        <p>
+          Thank you to everyone who applied to our initial PhD call. We’re now
+          reviewing applications. If you didn’t get a chance to apply, there are
+          still several routes to join BOLD as a PhD student for {phdEntry}{' '}
+          entry.
+        </p>
       </div>
+      <ol className="phd-routes">
+        {status.uelaApplicationsOpen && (
+          <li>
+            <UclStudentships />
+          </li>
+        )}
+        <li className="phd-grant">{trainingGrant}</li>
+        <li className="phd-training">
+          <DoctoralTraining status={status} />
+        </li>
+      </ol>
+      <section className="phd-supervisors" aria-labelledby="supervisors">
+        <h2 id="supervisors">Supervisors</h2>
+        <p>
+          Successful candidates will join the first BOLD doctoral cohort in{' '}
+          {phdEntry}.
+        </p>
+        {phdSupervisors}
+      </section>
     </section>
-  )
-}
-
-/** Let applicants compare deadlines before reading the full project descriptions. */
-function PhdRouteLinks({ status }: { status: ApplicationStatus }) {
-  // The grant and AIMS share the last deadline.
-  const lastDeadline = '27 January 2027 · noon UK time'
-
-  // Use native links so a reader can bookmark a route or return with Back.
-  return (
-    <nav className="phd-route-links" aria-label="PhD application routes">
-      {status.uelaApplicationsOpen && (
-        <a href="#ucl-studentships">
-          <strong>UCL × Iconic Interactive</strong>
-          <span>8 January 2027 · noon UK time</span>
-        </a>
-      )}
-      <a href="#training-grant">
-        <strong>EPSRC/UKRI Training Grant</strong>
-        <span>{lastDeadline}</span>
-      </a>
-      <a href="#doctoral-training">
-        <strong>Centres for Doctoral Training</strong>
-        <span>
-          {status.foundationsApplicationsOpen && '6 and '}
-          {lastDeadline}
-        </span>
-      </a>
-    </nav>
   )
 }
 
