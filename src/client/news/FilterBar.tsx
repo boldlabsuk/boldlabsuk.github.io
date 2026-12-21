@@ -1,3 +1,4 @@
+/** Marks the selected filter as pressed and reports the chosen value. */
 export function FilterBar({
   label,
   options,

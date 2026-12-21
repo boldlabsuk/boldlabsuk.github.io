@@ -22,6 +22,7 @@ const researchPillarTones: readonly ResearchPillarTone[] = [
   },
 ]
 
+/** Presents the lab's scientific vision, team and operating model in order. */
 export function HomePage() {
   return (
     <>
@@ -38,6 +39,7 @@ export function HomePage() {
   )
 }
 
+/** Pairs the opening message with the decorative butterfly image. */
 function HomeHero() {
   return (
     <section className="home-hero" aria-labelledby="home-hero-title">
@@ -62,6 +64,7 @@ function HomeHero() {
   )
 }
 
+/** Spells out the lab name below the BOLD logo. */
 function HomeHeroBrand() {
   return (
     <div className="home-hero-brand">
@@ -73,6 +76,7 @@ function HomeHeroBrand() {
   )
 }
 
+/** Introduces the mission, giving the first action visual priority. */
 function HomeHeroCopy() {
   return (
     <div className="home-hero-copy">
@@ -104,6 +108,7 @@ function HomeHeroCopy() {
   )
 }
 
+/** Presents the case for the research programme before its three pillars. */
 function VisionSection() {
   return (
     <section
@@ -124,6 +129,7 @@ function VisionSection() {
   )
 }
 
+/** Links each pillar lead to the directory filtered by that supervisor. */
 function ResearchPillarsSection() {
   return (
     <section
@@ -171,6 +177,7 @@ function ResearchPillarsSection() {
   )
 }
 
+/** Presents the founding faculty in editorial order with their track record. */
 function TeamSection() {
   return (
     <section className="home-section team-section" aria-labelledby="team-title">
@@ -201,6 +208,7 @@ function TeamSection() {
   )
 }
 
+/** Describes the research phases followed by the case for a UK base. */
 function OperatingModelSection() {
   return (
     <section
@@ -235,6 +243,7 @@ function OperatingModelSection() {
   )
 }
 
+/** Pairs each lab fact with its label in the closing summary. */
 function AtAGlanceSection() {
   return (
     <section
@@ -258,7 +267,9 @@ function AtAGlanceSection() {
   )
 }
 
+/** Highlights the capital initials that spell BOLD in the full lab name. */
 function HomeHeroSubtitle({ text }: { text: string }) {
+  // Source offsets distinguish repeated words without changing their text.
   const words = Array.from(text.matchAll(/\S+/g), (match) => ({
     text: match[0],
     offset: match.index,

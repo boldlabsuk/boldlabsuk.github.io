@@ -9,12 +9,23 @@ import {
 } from '../../scripts/verify-tally-expression-of-interest.mjs'
 import { configuredTallyPayload, inputBlocks } from '../fixtures/tally-form.mjs'
 
+/**
+ * Wraps a synthetic form in the script element served by Tally.
+ * @param {object} pageProps JSON-compatible public form definition.
+ * @return {string} HTML for the payload extraction test.
+ */
 function nextDataHtml(pageProps) {
   return `<script id="__NEXT_DATA__" type="application/json">${JSON.stringify({
     props: { pageProps },
   })}</script>`
 }
 
+/**
+ * Finds a field in a fixture with adjacent title and input blocks.
+ * @param {object} payload Mutable form definition for this test.
+ * @param {string} label Exact text of a title present in the fixture.
+ * @return {object} The input block to modify in place.
+ */
 function inputFor(payload, label) {
   const titleIndex = payload.blocks.findIndex(
     (block) =>
@@ -124,6 +135,7 @@ test('the receipt cannot promise contact after acknowledging interest', () => {
 })
 
 test('Tally verifier module can be imported without CLI argv', () => {
+  // Reading from stdin omits the script filename normally in process.argv[1].
   const result = spawnSync(process.execPath, ['--input-type=module'], {
     cwd: process.cwd(),
     input:

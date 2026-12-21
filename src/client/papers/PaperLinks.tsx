@@ -1,6 +1,7 @@
 import { ExternalLink } from '@/client/components/ExternalLink'
 import type { Paper } from '@/shared/papers/content'
 
+/** Shows available publication resources in a consistent order. */
 export function PaperLinks({ paper }: { paper: Paper }) {
   const linkEntries: [string, string | undefined][] = [
     ['Paper', paper.links.paper],
@@ -10,6 +11,7 @@ export function PaperLinks({ paper }: { paper: Paper }) {
     ['BibTeX', paper.links.bibtex],
   ]
 
+  // An entry starting with @ contains the BibTeX citation itself.
   return (
     <div className="inline-links">
       {linkEntries

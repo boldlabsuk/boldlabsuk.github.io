@@ -4,6 +4,7 @@ import { newsTypeLabels } from '@/shared/news/content'
 import { formatDate, getNewsHref } from '@/shared/news/news'
 import { isExternalUrl } from '@/shared/url'
 
+/** Links a post summary to its article, limiting compact cards to two tags. */
 export function ArticleCard({
   post,
   featured = false,

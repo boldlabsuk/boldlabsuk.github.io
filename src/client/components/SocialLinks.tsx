@@ -23,6 +23,7 @@ const socialLinkIcons: Record<string, IconDefinition> = {
   instagram: faInstagram,
 }
 
+/** Shows professional links as labels or compact icons, omitting empty sets. */
 export function SocialLinks({
   links,
   personName,
@@ -65,6 +66,7 @@ export function SocialLinks({
   )
 }
 
+/** Leaves the accessible name to the enclosing link. */
 function SocialLinkIcon({ icon }: { icon: string }) {
   const iconDefinition = socialLinkIcons[icon]
 

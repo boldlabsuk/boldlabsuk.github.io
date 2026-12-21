@@ -1,24 +1,22 @@
-import type { Ref } from 'react'
 import { navigation, siteMeta } from '@/shared/site'
 
 const headerNavigation = [{ label: 'Home', href: '/' }, ...navigation]
 
+/** Marks the active section and announces menu state to screen readers. */
 export function SiteHeader({
   activeSection,
-  brandLogoRef,
   showBrandLogo,
   isMenuOpen,
   onMenuToggle,
 }: {
   activeSection: string
-  brandLogoRef?: Ref<HTMLImageElement>
   showBrandLogo: boolean
   isMenuOpen: boolean
   onMenuToggle: () => void
 }) {
   return (
     <header className="site-header">
-      <HeaderBrand brandLogoRef={brandLogoRef} showBrandLogo={showBrandLogo} />
+      <HeaderBrand showBrandLogo={showBrandLogo} />
 
       <button
         className="menu-toggle"
@@ -52,17 +50,11 @@ export function SiteHeader({
   )
 }
 
-function HeaderBrand({
-  brandLogoRef,
-  showBrandLogo,
-}: {
-  brandLogoRef?: Ref<HTMLImageElement>
-  showBrandLogo: boolean
-}) {
+/** Reserves space for the logo while the homepage hero is in view. */
+function HeaderBrand({ showBrandLogo }: { showBrandLogo: boolean }) {
   const brandLogo = (
     // biome-ignore lint/performance/noImgElement: The vector logo needs no raster optimisation.
     <img
-      ref={brandLogoRef}
       className="brand-logo"
       src="/bold_full_vector_logo.svg"
       width="1995"
@@ -74,6 +66,7 @@ function HeaderBrand({
     />
   )
 
+  // Remove the home link from keyboard navigation while the logo is hidden.
   return showBrandLogo ? (
     <a aria-label={`${siteMeta.name} home`} className="brand" href="/">
       {brandLogo}

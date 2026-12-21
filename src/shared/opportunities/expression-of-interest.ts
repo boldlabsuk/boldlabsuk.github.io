@@ -12,6 +12,10 @@ export const expressionOfInterestFormConfig: ExpressionOfInterestFormConfig = {
 
 const tallyHostnames = new Set(['tally.so', 'www.tally.so'])
 
+/**
+ * Builds the shared Tally embed URL with the selected route prefilled.
+ * Returns undefined if the form or hidden route field is missing.
+ */
 export function getExpressionOfInterestEmbedUrl(
   route: Pick<OpportunityRoute, 'prefillValue'>,
   config:
@@ -33,6 +37,7 @@ export function getExpressionOfInterestEmbedUrl(
     return undefined
   }
 
+  // Use the canonical embed host even when given a public form link.
   const embedUrl = new URL(
     `https://tally.so/embed/${encodeURIComponent(formId)}`,
   )
@@ -41,6 +46,10 @@ export function getExpressionOfInterestEmbedUrl(
   return embedUrl.toString()
 }
 
+/**
+ * Prefers an explicit form ID, then tries a public or embedded Tally URL.
+ * Returns undefined when neither source provides a usable ID.
+ */
 function getTallyFormId(config: ExpressionOfInterestFormConfig) {
   const configuredFormId = normalizeTallyFormId(config.formId)
   if (configuredFormId) {
@@ -71,6 +80,7 @@ function getTallyFormId(config: ExpressionOfInterestFormConfig) {
   return normalizeTallyFormId(formId)
 }
 
+/** Trims the ID and rejects blank values or URL delimiters. */
 function normalizeTallyFormId(formId: string | undefined) {
   const normalizedFormId = formId?.trim()
 

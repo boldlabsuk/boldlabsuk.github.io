@@ -13,6 +13,7 @@ import {
   getNewsTypeOptions,
 } from '@/shared/news/news'
 
+/** Keeps featured posts visible while visitors filter the news archive. */
 export function NewsPage() {
   return (
     <>
@@ -27,6 +28,7 @@ export function NewsPage() {
   )
 }
 
+/** Gives the first featured post the lead position. */
 function FeaturedNews() {
   return (
     <section className="section-band page-content">
@@ -44,6 +46,7 @@ function FeaturedNews() {
   )
 }
 
+/** Shows posts matching both the search text and the selected content type. */
 function NewsArchive() {
   const [type, setType] = useState<NewsPostType | 'all'>('all')
   const [query, setQuery] = useState('')
@@ -75,6 +78,7 @@ function NewsArchive() {
   )
 }
 
+/** Passes text and content type changes to the archive independently. */
 function NewsFilters({
   query,
   type,

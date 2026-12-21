@@ -1,5 +1,6 @@
 import { faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { type FormEvent, useState } from 'react'
 import { SelectFilter } from '@/client/components/SelectFilter'
 import { allFilterValue } from '@/shared/filters'
 import {
@@ -10,6 +11,7 @@ import type { PeopleDirectoryControls } from './usePeopleDirectoryFilters'
 
 type ControlsProps = { controls: PeopleDirectoryControls }
 
+/** Combines the name search, roster choices and removable active filters. */
 export function PeopleFilters({ controls }: ControlsProps) {
   return (
     <section
@@ -23,18 +25,49 @@ export function PeopleFilters({ controls }: ControlsProps) {
   )
 }
 
+// The button and its accessible name stay the same as the visitor types.
+const nameSearchButton = (
+  <button
+    className="people-name-search-submit"
+    type="submit"
+    aria-label="Search by name"
+  >
+    <FontAwesomeIcon
+      icon={faMagnifyingGlass}
+      aria-hidden="true"
+      focusable="false"
+    />
+  </button>
+)
+
+/** Keeps edits local until the visitor submits a nonblank name. */
 function PeopleNameSearch({ controls }: ControlsProps) {
-  const { draftQuery, setDraftQuery, submitNameSearch } = controls
-  const hasDraftQuery = draftQuery.trim().length > 0
+  const [draftQuery, setDraftQuery] = useState('')
+  const trimmedQuery = draftQuery.trim()
+
+  /** Updates the name filter without navigating away or clearing selections. */
+  function submitNameSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (trimmedQuery) controls.updateFilter('query', trimmedQuery)
+    setDraftQuery('')
+  }
+
+  // Keep the input as typed, but offer submission only for a nonblank name.
   return (
     <search className="search-input people-name-search">
-      <form action="/people" method="get" onSubmit={submitNameSearch}>
+      <form
+        ref={controls.searchForm}
+        onReset={() => setDraftQuery('')}
+        action="/people"
+        method="get"
+        onSubmit={submitNameSearch}
+      >
         <label htmlFor="people-search">
           <span>Search by name</span>
         </label>
         <div
           className={
-            hasDraftQuery
+            trimmedQuery
               ? 'people-name-search-control has-submit'
               : 'people-name-search-control'
           }
@@ -47,25 +80,14 @@ function PeopleNameSearch({ controls }: ControlsProps) {
             placeholder="Search people"
             onChange={(event) => setDraftQuery(event.target.value)}
           />
-          {hasDraftQuery && (
-            <button
-              className="people-name-search-submit"
-              type="submit"
-              aria-label="Search by name"
-            >
-              <FontAwesomeIcon
-                icon={faMagnifyingGlass}
-                aria-hidden="true"
-                focusable="false"
-              />
-            </button>
-          )}
+          {trimmedQuery && nameSearchButton}
         </div>
       </form>
     </search>
   )
 }
 
+/** Shows the directory choices in display order with an All option for each. */
 function PeopleSelectFilters({ controls }: ControlsProps) {
   const { options } = controls
   const selectFilters = [
@@ -87,6 +109,7 @@ function PeopleSelectFilters({ controls }: ControlsProps) {
       options: options.affiliations,
     },
   ] as const
+
   return selectFilters.map((filter) => (
     <SelectFilter
       key={filter.key}
@@ -100,11 +123,14 @@ function PeopleSelectFilters({ controls }: ControlsProps) {
   ))
 }
 
+/** Keeps the active filter row mounted until its closing transition ends. */
 function PeopleActiveFilters({ controls }: ControlsProps) {
   const { isMounted, isOpen, activeFilterPills } = controls
+
   if (!isMounted) {
     return null
   }
+
   return (
     <div
       className={
@@ -128,6 +154,7 @@ function PeopleActiveFilters({ controls }: ControlsProps) {
   )
 }
 
+/** Offers a labelled removal button for one filter while the row is open. */
 function PeopleFilterPill({
   pill,
   controls,

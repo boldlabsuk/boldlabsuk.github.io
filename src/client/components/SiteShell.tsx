@@ -6,10 +6,13 @@ import { HeroLogoVisibility } from '@/client/home/HeroLogo'
 import { SiteFooter } from './SiteFooter'
 import { SiteHeader } from './SiteHeader'
 
+/** Coordinates navigation, menu state and branding around the current page. */
 export function SiteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname()
   const isHome = pathname === '/'
   const [menuOpen, setMenuOpen] = useState(false)
+
+  // Start with the header logo hidden on Home until the hero can be measured.
   const [heroLogoVisible, setHeroLogoVisible] = useState(true)
 
   return (

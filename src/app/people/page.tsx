@@ -22,12 +22,15 @@ type DirectoryProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
+/** Renders the directory with URL filters checked against the current roster. */
 export default async function People({ searchParams }: DirectoryProps) {
   const [people, query] = await Promise.all([
     getDirectoryPeople(),
     searchParams,
   ])
   const options = getPeopleFilterOptions(people)
+
+  // Match URLSearchParams.get in the browser when a filter appears twice.
   const params = new URLSearchParams()
   for (const [key, value] of Object.entries(query)) {
     const first = Array.isArray(value) ? value[0] : value

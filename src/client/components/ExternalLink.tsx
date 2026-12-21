@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { isExternalUrl } from '@/shared/url'
 
+/** Opens HTTP(S) links in a new tab and withholds the referring URL. */
 export function ExternalLink({
   href,
   children,

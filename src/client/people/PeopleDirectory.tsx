@@ -14,6 +14,7 @@ import { usePeopleDirectoryFilters } from './usePeopleDirectoryFilters'
 
 const initialViewportPeopleListingImageCount = 6
 
+/** Displays the Website Roster using the filters committed in the URL. */
 export function PeopleDirectory({
   people,
   options,
@@ -25,6 +26,7 @@ export function PeopleDirectory({
 }) {
   const controls = usePeopleDirectoryFilters(options, initialFilters)
   const directory = filterPeopleDirectory(people, controls.filters)
+
   return (
     <section className="section-band page-content people-page-content">
       <h1 className="visually-hidden">Our People</h1>
@@ -34,13 +36,23 @@ export function PeopleDirectory({
   )
 }
 
+/** Marks just the first screen of portraits in section order. */
+function prioritySlugs(sections: PeopleDirectorySection[]) {
+  const slugs = new Set<string>()
+
+  // Slugs are unique in the validated roster. Stop at the sixth listing.
+  for (const section of sections) {
+    for (const { slug } of section.people) {
+      slugs.add(slug)
+      if (slugs.size === initialViewportPeopleListingImageCount) return slugs
+    }
+  }
+
+  return slugs
+}
+
+/** Shows populated sections or announces that the filters have no matches. */
 function PeopleResults({ sections }: { sections: PeopleDirectorySection[] }) {
-  const highPriorityListingSlugs = new Set(
-    sections
-      .flatMap((section) => section.people)
-      .slice(0, initialViewportPeopleListingImageCount)
-      .map((listing) => listing.slug),
-  )
   if (sections.length === 0) {
     return (
       <div
@@ -53,6 +65,10 @@ function PeopleResults({ sections }: { sections: PeopleDirectorySection[] }) {
       </div>
     )
   }
+
+  // All sections share the same limit on high-priority portraits.
+  const highPriorityListingSlugs = prioritySlugs(sections)
+
   return (
     <div className="people-directory" id="people-results">
       {sections.map((section) => (
@@ -68,6 +84,7 @@ function PeopleResults({ sections }: { sections: PeopleDirectorySection[] }) {
   )
 }
 
+/** Links each listing to its profile and sets portrait priority. */
 function PersonListingGrid({
   highPriorityListingSlugs,
   people,

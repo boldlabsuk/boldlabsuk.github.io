@@ -23,6 +23,7 @@ export const metadata: Metadata = {
   },
 }
 
+/** Wraps every route in the English document and shared site navigation. */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" data-scroll-behavior="smooth">

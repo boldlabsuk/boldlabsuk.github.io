@@ -80,12 +80,15 @@ test('only inputs before the thank-you page satisfy the intake contract', () => 
   const emailIndex = payload.blocks.findIndex(
     (block) => block.type === 'INPUT_EMAIL',
   )
+
+  // Keep the title on the form but move its input past the submission boundary.
   const [title, input] = payload.blocks.splice(emailIndex - 1, 2)
   const thanksIndex = payload.blocks.findIndex(
     (block) => block.type === 'PAGE_BREAK',
   )
   payload.blocks.splice(thanksIndex, 0, title)
   payload.blocks.splice(thanksIndex + 2, 0, input)
+
   assert.equal(verifyTallyExpressionOfInterestPayload(payload).ready, false)
 })
 

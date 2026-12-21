@@ -5,6 +5,7 @@ import { paperTypeLabels } from '@/shared/papers/content'
 import { getPrimaryPaperLink } from '@/shared/papers/papers'
 import { PaperLinks } from './PaperLinks'
 
+/** Highlights a paper with its summary or abstract and up to three tags. */
 export function PaperCard({ paper }: { paper: Paper }) {
   const primaryLink = getPrimaryPaperLink(paper)
 

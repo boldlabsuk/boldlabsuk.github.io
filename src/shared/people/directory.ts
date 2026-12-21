@@ -1,4 +1,4 @@
-import { allFilterValue, unique } from '../filters.ts'
+import { allFilterValue } from '../filters.ts'
 import type { PersonLinkSet, PublicPerson } from './contract.ts'
 import {
   canonicalPeopleResearchAreas,
@@ -61,7 +61,6 @@ export type PersonListing = {
   image: string
   links?: PersonLinkSet
   peopleSection: PeopleSection
-  primaryPersonLink: string | null
   phdStartYear?: number
 }
 
@@ -77,6 +76,7 @@ export type PeopleDirectoryViewModel = {
   visiblePeopleCount: number
 }
 
+/** Builds removable pills for the submitted name and active select filters. */
 export function getPeopleActiveFilterPills(
   filters: PeopleDirectoryFilters,
 ): PeopleActiveFilterPill[] {
@@ -87,6 +87,7 @@ export function getPeopleActiveFilterPills(
   const affiliation = filters.affiliation.trim()
   const supervisor = (filters.supervisor ?? allFilterValue).trim()
 
+  // A name is free text, so even a search for "All" gets a pill.
   if (query) {
     pills.push(createPeopleActiveFilterPill('query', 'Name', query))
   }
@@ -120,6 +121,7 @@ export function getPeopleActiveFilterPills(
   return pills
 }
 
+/** Pairs the visible value with a removal label that names the filter too. */
 function createPeopleActiveFilterPill(
   key: keyof PeopleDirectoryFilters,
   label: string,
@@ -134,46 +136,54 @@ function createPeopleActiveFilterPill(
   }
 }
 
+/** Returns the public section heading or preserves an unrecognised value. */
 export function getPeopleSectionFilterLabel(section: string) {
   return peopleSectionOrder.includes(section as PeopleSection)
     ? peopleSectionLabels[section as PeopleSection]
     : section
 }
 
+/** Adds roster areas and supervisors to fixed sections and affiliations. */
 export function getPeopleFilterOptions(directoryPeople: DirectoryPerson[]) {
-  const visibleAreaSet = new Set(
-    directoryPeople.flatMap((person) => person.researchAreas),
+  const visibleAreas = new Set<string>()
+  const supervisors = new Set<string>()
+
+  // Collect distinct labels directly without copying the entire roster.
+  for (const person of directoryPeople) {
+    for (const area of person.researchAreas) visibleAreas.add(area)
+    for (const supervisor of person.supervisors ?? [])
+      supervisors.add(supervisor)
+  }
+
+  // Keep the supplied PI order. A supervisor can appear in many profiles.
+  const principalInvestigators: string[] = []
+  for (const { section, name } of directoryPeople) {
+    if (section === 'Principal Investigator' && supervisors.has(name)) {
+      principalInvestigators.push(name)
+    }
+  }
+
+  for (const name of principalInvestigators) supervisors.delete(name)
+
+  // Each set now needs to sort only the labels outside the preferred order.
+  const canonical = canonicalPeopleResearchAreas.filter((area) =>
+    visibleAreas.delete(area),
   )
-  const canonicalAreaSet = new Set<string>(canonicalPeopleResearchAreas)
-  const supervisorSet = new Set(
-    directoryPeople.flatMap((person) => person.supervisors ?? []),
-  )
-  const principalInvestigatorSupervisors = directoryPeople
-    .filter((person) => person.section === 'Principal Investigator')
-    .map((person) => person.name)
-    .filter((name) => supervisorSet.has(name))
 
   return {
     sections: [...peopleSectionOrder],
-    areas: [
-      ...canonicalPeopleResearchAreas.filter((area) =>
-        visibleAreaSet.has(area),
-      ),
-      ...unique(
-        [...visibleAreaSet].filter((area) => !canonicalAreaSet.has(area)),
-      ),
-    ],
+    areas: [...canonical, ...[...visibleAreas].sort(compareLabels)],
     affiliations: ['Imperial', 'UCL', 'Oxford'],
     supervisors: [
-      ...principalInvestigatorSupervisors,
-      ...unique(
-        [...supervisorSet].filter(
-          (supervisor) =>
-            !principalInvestigatorSupervisors.includes(supervisor),
-        ),
-      ),
+      ...principalInvestigators,
+      ...[...supervisors].sort(compareLabels),
     ],
   }
+}
+
+/** Applies the same alphabetical ordering to new areas and supervisors. */
+function compareLabels(left: string, right: string) {
+  return left.localeCompare(right)
 }
 
 /** Creates one list per People Section. */
@@ -192,7 +202,7 @@ function createSectionLists<T>(): Record<PeopleSection, T[]> {
   }
 }
 
-/** Filter published listings without altering their supplied order. */
+/** Groups matches in section order, preserving the roster order within each. */
 export function filterPeopleDirectory(
   people: DirectoryPerson[],
   filters: PeopleDirectoryFilters,
@@ -212,10 +222,12 @@ export function filterPeopleDirectory(
 
     if (!matchesPeopleDirectoryFilters(person, section, normalizedFilters))
       continue
+
     listings[section].push(buildPersonListing(person, section))
     visiblePeopleCount += 1
   }
 
+  // Empty sections have no heading in the directory.
   const sections = peopleSectionOrder
     .filter((section) => listings[section].length > 0)
     .map((section) => ({
@@ -240,30 +252,22 @@ function matchesPeopleDirectoryFilters(
     peopleSection === 'Principal Investigator' &&
     person.name === supervisor
 
-  // Most visits have no name filter, so skip preparing names until needed.
-  const matchesQuery =
-    !query || normalizePeopleText(person.name).includes(query)
-  const matchesSection =
-    filters.section === allFilterValue || peopleSection === filters.section
-  const matchesArea =
-    filters.area === allFilterValue ||
-    person.researchAreas.some((item) => item === filters.area)
-  const matchesAffiliation =
-    filters.affiliation === allFilterValue ||
-    person.affiliation === filters.affiliation
-  const matchesSupervisor =
-    !hasSupervisorFilter || person.supervisors?.includes(supervisor)
+  // A selected PI remains visible even when only their students match.
+  if (isSelectedSupervisor) return true
 
+  // Reject cheap mismatches before scanning labels or normalising a name.
   return (
-    isSelectedSupervisor ||
-    (matchesQuery &&
-      matchesSection &&
-      matchesArea &&
-      matchesAffiliation &&
-      matchesSupervisor)
+    (filters.section === allFilterValue || peopleSection === filters.section) &&
+    (filters.affiliation === allFilterValue ||
+      person.affiliation === filters.affiliation) &&
+    (!hasSupervisorFilter || person.supervisors?.includes(supervisor)) &&
+    (filters.area === allFilterValue ||
+      person.researchAreas.includes(filters.area)) &&
+    (!query || normalizePeopleText(person.name).includes(query))
   )
 }
 
+/** Picks the compact public fields needed to show a person in their section. */
 function buildPersonListing(person: DirectoryPerson, section: PeopleSection) {
   return {
     slug: person.slug,
@@ -274,31 +278,8 @@ function buildPersonListing(person: DirectoryPerson, section: PeopleSection) {
     image: person.image,
     links: person.links,
     peopleSection: section,
-    primaryPersonLink: getPrimaryPersonLink(person),
     ...(person.phdStartYear === undefined
       ? {}
       : { phdStartYear: person.phdStartYear }),
   }
-}
-
-export function getPrimaryPersonLink(person: Pick<PublicPerson, 'links'>) {
-  const links = person.links
-
-  if (!links) {
-    return null
-  }
-
-  const candidates = [
-    links.website,
-    links.googleScholar,
-    links.github,
-    links.linkedin,
-    links.twitter,
-    links.bluesky,
-    links.instagram,
-  ]
-
-  return (
-    candidates.find((href): href is string => Boolean(href?.trim())) ?? null
-  )
 }

@@ -3,10 +3,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { SocialLinks } from '../../src/client/components/SocialLinks'
-import {
-  getPersonPrimaryLinkName,
-  getPersonSocialLinkItems,
-} from '../../src/client/components/socialLinkItems.ts'
+import { getPersonSocialLinkItems } from '../../src/client/components/socialLinkItems.ts'
 import { PersonListing } from '../../src/client/people/PersonListing'
 import type { PersonListing as PersonListingViewModel } from '../../src/shared/people/directory'
 
@@ -28,31 +25,12 @@ test('Person Listing compact links expose destination and Person names', () => {
   )
 })
 
-test('Person Listing Primary Person Link names distinguish linked and plain listings', () => {
-  assert.equal(
-    getPersonPrimaryLinkName({
-      personName: 'Linked Person',
-      primaryPersonLink: 'https://example.ac.uk/linked-person',
-    }),
-    'Visit Linked Person primary profile',
-  )
-
-  assert.equal(
-    getPersonPrimaryLinkName({
-      personName: 'Plain Person',
-      primaryPersonLink: null,
-    }),
-    null,
-  )
-})
-
 const noLinkListing: PersonListingViewModel = {
   slug: 'no-link-listing',
   name: 'No Link Listing',
   image: '/profile-assets/no-link.webp',
   role: 'Researcher',
   peopleSection: 'Postdoc',
-  primaryPersonLink: null,
 }
 
 const linkedListing = {
@@ -60,7 +38,6 @@ const linkedListing = {
   name: 'Linked Listing',
   role: 'Researcher',
   peopleSection: 'Postdoc',
-  primaryPersonLink: 'https://example.ac.uk/primary-linked-listing',
   image: '/profile-assets/linked-listing.webp',
   links: {
     website: 'https://example.ac.uk/linked-listing',
@@ -76,7 +53,6 @@ const piListing: PersonListingViewModel = {
   piRole: 'Training Environment',
   affiliation: 'Oxford',
   peopleSection: 'Principal Investigator',
-  primaryPersonLink: null,
 }
 
 const phdListing: PersonListingViewModel = {
@@ -86,7 +62,6 @@ const phdListing: PersonListingViewModel = {
   affiliation: 'Oxford',
   image: '/profile-assets/phd-listing.webp',
   peopleSection: 'PhD Student',
-  primaryPersonLink: null,
   phdStartYear: 2026,
 }
 
@@ -97,7 +72,6 @@ const compositeAffiliationListing: PersonListingViewModel = {
   role: 'Researcher',
   affiliation: 'Google DeepMind; UCL',
   peopleSection: 'Postdoc',
-  primaryPersonLink: null,
 }
 
 test('Person Listing reserves a compact social slot without empty links', () => {
@@ -121,7 +95,6 @@ test('Person Listing prioritises the portrait and labels only public compact lin
     linkedCard,
     /<img class="avatar avatar-standard" src="\/profile-assets\/linked-listing\.webp" alt="Linked Listing" width="150" height="150" loading="eager" decoding="sync" fetchPriority="high"\/>/,
   )
-  assert.doesNotMatch(linkedCard, /primary-linked-listing/)
   assert.match(linkedCard, /aria-label="Website for Linked Listing"/)
   assert.doesNotMatch(linkedCard, /aria-label="Email for Linked Listing"/)
   assert.match(linkedCard, /data-social-link-key="website"/)

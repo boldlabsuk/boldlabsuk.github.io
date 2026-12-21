@@ -4,6 +4,7 @@ import { TagList } from '@/client/components/TagList'
 import { Avatar } from '@/client/people/Avatar'
 import type { PublicPerson } from '@/shared/people/contract'
 
+/** Presents the public profile and any published research interests. */
 export function PersonDetailPage({ person }: { person: PublicPerson }) {
   return (
     <>

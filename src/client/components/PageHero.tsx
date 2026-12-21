@@ -1,3 +1,4 @@
+/** Introduces a page with its main heading and one or two paragraphs. */
 export function PageHero({
   eyebrow,
   title,

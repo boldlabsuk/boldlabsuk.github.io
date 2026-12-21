@@ -1,3 +1,4 @@
+/** Reports the search text on each edit so archive results update as typed. */
 export function SearchInput({
   id,
   label,

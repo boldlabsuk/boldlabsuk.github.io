@@ -10,6 +10,7 @@ globalThis.fetch = async (input) => {
   return Response.json([])
 }
 
+/** Checks crawler policy and API isolation for both Vercel environments. */
 async function checkEnvironments(origin) {
   delete process.env.BOLD_CONTENT_ENV
   process.env.BOLD_OS_STAGING_API_BASE_URL =
@@ -17,6 +18,12 @@ async function checkEnvironments(origin) {
   process.env.BOLD_OS_PRODUCTION_API_BASE_URL =
     'https://production.example.org/publicContent'
 
+  /**
+   * Requires the exact list of requests, including none for missing settings.
+   * @param {number} status Expected directory status.
+   * @param {string[]} expected Public API destinations in request order.
+   * @return {Promise<void>} Rejects if the directory selects another source.
+   */
   async function checkDirectory(status, expected = []) {
     const response = await localFetch(`${origin}/people`)
     await response.text()

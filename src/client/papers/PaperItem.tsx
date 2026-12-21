@@ -5,6 +5,7 @@ import { paperTypeLabels } from '@/shared/papers/content'
 import { getPrimaryPaperLink } from '@/shared/papers/papers'
 import { PaperLinks } from './PaperLinks'
 
+/** Lists a publication with all its research areas and available resources. */
 export function PaperItem({ paper }: { paper: Paper }) {
   const primaryLink = getPrimaryPaperLink(paper)
 

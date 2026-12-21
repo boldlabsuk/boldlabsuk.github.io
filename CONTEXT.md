@@ -131,10 +131,6 @@ _Avoid_: Raw research keyword, Research Direction, spreadsheet tag
 The compact Our People page entry for a person. The name and portrait open the public profile. A listing can also show affiliation, compact professional links, a faculty title or a PhD start year. Biographies and research interests appear on the profile.
 _Avoid_: Person card, profile preview
 
-**Primary Person Link**:
-The preferred external destination for a Person. It prioritises a personal website, then Google Scholar, then an available social link. The directory provides these destinations separately from the internal profile link.
-_Avoid_: Profile route, card link
-
 **Person Affiliation**:
 The public institution name shown in a Person Listing. Long source institution names are shortened for public display, such as University of Oxford to Oxford, Imperial College London to Imperial, and University College London to UCL.
 _Avoid_: Home Institution shorthand, branch

@@ -9,6 +9,7 @@ const { people } = fixtures
 const profiles = new Map(people.map((person) => [person.slug, person]))
 
 test('Each published portrait has distinct image content', async () => {
+  // Compare bytes across different filenames, retaining both slugs on failure.
   const portraits = new Map()
   for (const { slug, image } of people) {
     const file = await readFile(new URL(`../../mocks${image}`, import.meta.url))

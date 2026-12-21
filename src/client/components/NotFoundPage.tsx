@@ -1,3 +1,4 @@
+/** Gives visitors a way home from a missing page. */
 export function NotFoundPage() {
   return (
     <section className="section-band not-found-page">

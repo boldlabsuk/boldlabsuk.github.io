@@ -8,6 +8,7 @@ export type PeopleDirectoryFilterOptions = {
   affiliations: readonly string[]
 }
 
+/** Restores a name and any still-available filter selections from a URL. */
 export function parsePeopleDirectoryFilters(
   url: Pick<URL, 'searchParams'>,
   options: PeopleDirectoryFilterOptions,
@@ -29,6 +30,7 @@ export function parsePeopleDirectoryFilters(
   }
 }
 
+/** Returns a new shareable URL preserving unrelated parameters and the hash. */
 export function buildPeopleDirectoryUrl(
   currentUrl: URL,
   filters: PeopleDirectoryFilters,
@@ -42,10 +44,12 @@ export function buildPeopleDirectoryUrl(
     ['affiliation', filters.affiliation],
   ] as const
 
+  // Replace duplicate or stale values with one entry per active filter.
   for (const [key] of filterEntries) {
     nextUrl.searchParams.delete(key)
   }
 
+  // "All" can be a name even though it clears each select filter.
   for (const [key, rawValue] of filterEntries) {
     const value = rawValue.trim()
 
@@ -57,6 +61,7 @@ export function buildPeopleDirectoryUrl(
   return nextUrl
 }
 
+/** Falls back to All for missing or unrecognised selections. */
 function readFilterValue(
   searchParams: URLSearchParams,
   key: string,

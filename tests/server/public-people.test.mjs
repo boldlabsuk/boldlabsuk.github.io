@@ -25,6 +25,8 @@ test('The public mock contains the 130 directory profiles and their published po
   const people = publicPeopleSchema.parse(snapshot)
   assert.equal(people.length, expectedPublicPeopleCount)
   assert.deepEqual(people, snapshot)
+
+  // Check one portrait per profile and catch unreferenced files on disk.
   assert.equal(
     new Set(people.map((person) => person.image)).size,
     people.length,

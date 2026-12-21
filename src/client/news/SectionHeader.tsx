@@ -1,3 +1,4 @@
+/** Introduces an archive section with a heading and optional action link. */
 export function SectionHeader({
   eyebrow,
   title,

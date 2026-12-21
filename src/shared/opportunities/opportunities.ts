@@ -26,7 +26,10 @@ export const phdAdvertMeta = {
 export const phdDeadline = '2027-01-27T12:00:00Z'
 export const uelaDeadline = '2027-01-08T12:00:00Z'
 
-// Take one reading per page load, even on a long-running Next.js server.
+/**
+ * Checks both application windows at the same instant in epoch milliseconds.
+ * Each window closes at its deadline.
+ */
 export function getApplicationStatus(now = Date.now()) {
   return {
     phdApplicationsOpen: now < Date.parse(phdDeadline),
@@ -78,6 +81,7 @@ export const opportunityRoutes: OpportunityRoute[] = [
   ...ongoingOpportunityRoutes,
 ]
 
+/** Offers informal PhD enquiries only once formal applications have closed. */
 export function getVisibleOpportunityRoutes(status: ApplicationStatus) {
   return status.phdApplicationsOpen
     ? ongoingOpportunityRoutes

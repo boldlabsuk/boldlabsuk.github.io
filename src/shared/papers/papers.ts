@@ -11,6 +11,7 @@ export type PaperFilters = {
   author: string
 }
 
+// Newer papers come first. Within a year, dated papers precede undated ones.
 export const sortedPapers = [...papers].sort((a, b) => {
   if (a.year !== b.year) {
     return b.year - a.year
@@ -19,10 +20,12 @@ export const sortedPapers = [...papers].sort((a, b) => {
   return (b.date ?? '').localeCompare(a.date ?? '')
 })
 
+/** Returns up to the requested number of featured papers, newest first. */
 export function getFeaturedPapers(limit = 3) {
   return sortedPapers.filter((paper) => paper.featured).slice(0, limit)
 }
 
+/** Lists distinct archive values and every supported paper type. */
 export function getPaperFilterOptions() {
   return {
     years: unique(sortedPapers.map((paper) => String(paper.year))),
@@ -35,6 +38,7 @@ export function getPaperFilterOptions() {
   }
 }
 
+/** Returns papers matching the text and all selected filters, newest first. */
 export function filterPapers({
   query,
   year,
@@ -43,8 +47,10 @@ export function filterPapers({
   venue,
   author,
 }: PaperFilters) {
+  // Every candidate shares the same case-insensitive query.
+  const normalizedQuery = query.trim().toLowerCase()
+
   return sortedPapers.filter((paper) => {
-    const normalizedQuery = query.trim().toLowerCase()
     const searchableText = [
       paper.title,
       paper.authors.join(' '),
@@ -57,6 +63,8 @@ export function filterPapers({
       .toLowerCase()
     const matchesQuery =
       normalizedQuery.length === 0 || searchableText.includes(normalizedQuery)
+
+    // Select filters match their published values exactly.
     const matchesYear = year === allFilterValue || String(paper.year) === year
     const matchesArea =
       area === allFilterValue ||
@@ -78,14 +86,19 @@ export function filterPapers({
   })
 }
 
+/** Groups papers by year, keeping the original order within each year. */
 export function groupPapersByYear(items: Paper[]) {
   return items.reduce<Record<string, Paper[]>>((groups, paper) => {
     const year = String(paper.year)
-    groups[year] = [...(groups[year] ?? []), paper]
+
+    // Each year owns a fresh array. Append without copying earlier entries.
+    groups[year] ??= []
+    groups[year].push(paper)
     return groups
   }, {})
 }
 
+/** Returns the paper URL, falling back to its PDF URL or undefined. */
 export function getPrimaryPaperLink(paper: Paper) {
   return paper.links.paper ?? paper.links.pdf
 }

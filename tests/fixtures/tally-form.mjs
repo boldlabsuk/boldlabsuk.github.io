@@ -1,3 +1,11 @@
+/**
+ * Pairs a Tally title block with the input it labels.
+ * @param {string} label Question text shown above the input.
+ * @param {string} type Tally input block type.
+ * @param {boolean} isRequired Whether the visitor must supply an answer.
+ * @param {object=} settings Additional input settings, such as file limits.
+ * @return {{type: string, payload: object}[]} Adjacent blocks in display order.
+ */
 export function inputBlocks(label, type, isRequired, settings = {}) {
   return [
     { type: 'TITLE', payload: { safeHTMLSchema: [[label]] } },
@@ -5,6 +13,10 @@ export function inputBlocks(label, type, isRequired, settings = {}) {
   ]
 }
 
+/**
+ * Returns fresh page properties for the shared Expression of Interest form.
+ * Each test can mutate the form without changing another test's inputs.
+ */
 export function configuredTallyPayload() {
   return {
     formId: 'A7aa0W',
@@ -18,6 +30,8 @@ export function configuredTallyPayload() {
           button: { label: 'Express interest' },
         },
       },
+
+      // The website passes the visitor's Opportunity Route to the shared form.
       { type: 'HIDDEN_FIELDS', payload: { hiddenFields: [{ name: 'route' }] } },
       ...inputBlocks('Full name', 'INPUT_TEXT', true),
       ...inputBlocks('Email', 'INPUT_EMAIL', true),
@@ -29,6 +43,8 @@ export function configuredTallyPayload() {
         maxFileSize: 10,
         maxFileSizeUnit: 'MB',
       }),
+
+      // Only text on the thank-you page can acknowledge a submission.
       { type: 'PAGE_BREAK', payload: { isThankYouPage: true } },
       {
         type: 'TEXT',

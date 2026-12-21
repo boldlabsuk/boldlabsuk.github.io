@@ -7,6 +7,7 @@ const config: NextConfig = {
   // for other pages. Serve both forms to avoid reversing a cached redirect.
   skipTrailingSlashRedirect: true,
   experimental: { agentUpgrade: false, serverComponentsHmrCache: false },
+  /** Keeps the public review hostname out of search results. */
   async headers() {
     return [
       {

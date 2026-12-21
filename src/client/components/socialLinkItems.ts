@@ -2,7 +2,7 @@ import type { PublicPerson } from '../../shared/people/contract'
 
 type PersonSocialLinkKey = keyof NonNullable<PublicPerson['links']>
 
-export const personSocialLinkOrder: readonly PersonSocialLinkKey[] = [
+const personSocialLinkOrder: readonly PersonSocialLinkKey[] = [
   'website',
   'googleScholar',
   'twitter',
@@ -29,6 +29,7 @@ export type PersonSocialLinkItem = {
   accessibleName: string
 }
 
+/** Returns nonblank links in display order with a name for each destination. */
 export function getPersonSocialLinkItems({
   links,
   personName,
@@ -40,6 +41,7 @@ export function getPersonSocialLinkItems({
     return []
   }
 
+  // Keep the same order regardless of how the API serialises the links.
   return personSocialLinkOrder.flatMap((key) => {
     const href = links[key]
 
@@ -56,18 +58,4 @@ export function getPersonSocialLinkItems({
       },
     ]
   })
-}
-
-export function getPersonPrimaryLinkName({
-  personName,
-  primaryPersonLink,
-}: {
-  personName: string
-  primaryPersonLink: string | null
-}) {
-  if (!primaryPersonLink) {
-    return null
-  }
-
-  return `Visit ${personName} primary profile`
 }

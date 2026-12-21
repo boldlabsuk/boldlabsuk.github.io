@@ -8,6 +8,7 @@ import { SectionHeader } from '@/client/news/SectionHeader'
 import { type NewsPost, newsTypeLabels } from '@/shared/news/content'
 import { formatDate, getNewsPost, getRelatedPosts } from '@/shared/news/news'
 
+/** Displays a post by slug or the missing page for an unknown slug. */
 export function NewsPostPage({ slug }: { slug: string }) {
   const post = getNewsPost(slug)
 
@@ -28,6 +29,7 @@ export function NewsPostPage({ slug }: { slug: string }) {
   )
 }
 
+/** Presents the article alongside links to any original external sources. */
 function NewsArticle({ post }: { post: NewsPost }) {
   return (
     <article className="section-band article-detail">
@@ -58,6 +60,7 @@ function NewsArticle({ post }: { post: NewsPost }) {
   )
 }
 
+/** Shows publication details and includes a byline when authors are listed. */
 function NewsArticleHeader({ post }: { post: NewsPost }) {
   const authors = post.authors ?? []
 
@@ -73,6 +76,7 @@ function NewsArticleHeader({ post }: { post: NewsPost }) {
   )
 }
 
+/** Splits the article at blank lines or uses the excerpt for a short update. */
 function NewsArticleBody({ post }: { post: NewsPost }) {
   const paragraphs = post.content ? post.content.split('\n\n') : [post.excerpt]
 
@@ -85,6 +89,7 @@ function NewsArticleBody({ post }: { post: NewsPost }) {
   )
 }
 
+/** Shows a related section only when another post shares a tag. */
 function RelatedNews({ post }: { post: NewsPost }) {
   const relatedPosts = getRelatedPosts(post)
 

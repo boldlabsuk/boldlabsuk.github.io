@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+/** Preserves tag order and omits the container when there are no tags. */
 export function TagList({ tags }: { tags: string[] }) {
   if (tags.length === 0) {
     return null
@@ -14,6 +15,7 @@ export function TagList({ tags }: { tags: string[] }) {
   )
 }
 
+/** Displays a single category or topic within a card or article. */
 export function TagPill({ children }: { children: ReactNode }) {
   return <span className="tag-pill">{children}</span>
 }

@@ -1,3 +1,4 @@
+/** Reports the selected value even when getLabel changes its display text. */
 export function SelectFilter({
   id,
   label,

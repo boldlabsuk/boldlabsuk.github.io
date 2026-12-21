@@ -1,5 +1,6 @@
 'use client'
 
+/** Offers a fresh request if the directory or a profile fails to load. */
 export default function PeopleError() {
   return (
     <section className="section-band not-found-page">

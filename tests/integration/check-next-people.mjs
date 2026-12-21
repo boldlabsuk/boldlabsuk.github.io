@@ -5,30 +5,22 @@ import { get } from 'node:http'
 import { JSDOM } from 'jsdom'
 import snapshot from '../../mocks/people.json' with { type: 'json' }
 import { startPeopleStub } from '../../mocks/people-api.mjs'
-import { withNextServer } from './with-next-server.mjs'
+import { readPage, sourceFields, withNextServer } from './with-next-server.mjs'
 
-// Check the complete response, including the React Server Component payload.
-const sourceFields =
-  /our_people\.json|listOnBoldWebsite|profilePicture|researchInterestKeywords|phdStartYearStatus|cdtStudent|cdtStartYear|phdSortSurname/
-const profilePath = '/people/joao-henriques'
-const portrait = '/profile-assets/joao-henriques.webp'
+const publicOrigin = 'https://bold-lab.ai'
 
-async function checkPages(origin) {
+/** Checks crawler headers and cached trailing-slash URLs on both hosts. */
+async function checkHosts(origin, profilePath) {
+  // Reversing a cached redirect to a trailing slash can trap visitors in a loop.
+  const paths = ['/', '/people/', '/opportunities/', '/opportunities/phd/']
+  if (profilePath) paths.push(profilePath, `${profilePath}/`)
+
   // Set the host header while connecting only to the loopback server.
   for (const [host, expected] of [
     ['staging.bold-lab.ai', 'noindex'],
     ['bold-lab.ai', undefined],
   ]) {
-    // Some browsers cached the old host's permanent redirects to these URLs.
-    // A redirect back to the slashless path would trap those visitors in a loop.
-    for (const path of [
-      '/',
-      profilePath,
-      '/people/',
-      `${profilePath}/`,
-      '/opportunities/',
-      '/opportunities/phd/',
-    ]) {
+    for (const path of paths) {
       const request = get(origin + path, {
         headers: { host },
         signal: AbortSignal.timeout(15000),
@@ -39,30 +31,44 @@ async function checkPages(origin) {
       assert.equal(response.headers['x-robots-tag'], expected, host + path)
     }
   }
+}
 
-  async function checkImage(path, base = origin) {
-    const response = await fetch(base + path, {
-      method: 'HEAD',
-      redirect: 'error',
-      signal: AbortSignal.timeout(15000),
-    })
-    assert.equal(response.status, 200, path)
-    assert.match(response.headers.get('content-type'), /^image\//, path)
+/** Checks that a local image can be loaded directly from its intended host. */
+async function checkImage(origin, path) {
+  const response = await fetch(origin + path, {
+    method: 'HEAD',
+    redirect: 'error',
+    signal: AbortSignal.timeout(15000),
+  })
+  assert.equal(response.status, 200, path)
+  assert.match(response.headers.get('content-type'), /^image\//, path)
+}
+
+/**
+ * Parses server-rendered HTML without executing scripts or loading resources.
+ * @param {string} origin Loopback website origin.
+ * @param {string} path Public route to inspect.
+ * @return {Promise<Document>} Document checked for links to inactive routes.
+ */
+async function page(origin, path) {
+  const document = new JSDOM(await readPage(origin, path)).window.document
+  // Inspect both shared navigation and links within the page itself.
+  for (const link of document.querySelectorAll('a[href]')) {
+    const url = new URL(link.getAttribute('href'), publicOrigin + path)
+    if (url.origin === publicOrigin) {
+      assert.doesNotMatch(
+        url.pathname,
+        /^\/(news|papers|publications)(\/|$)/,
+        path,
+      )
+    }
   }
+  return document
+}
 
-  async function page(path, status = 200) {
-    const response = await fetch(origin + path, {
-      redirect: 'error',
-      signal: AbortSignal.timeout(15000),
-    })
-    assert.equal(response.status, status, path)
-    const html = await response.text()
-    assert.ok(!sourceFields.test(html), `Source data in ${path}`)
-    // Parse HTML without running scripts or loading external resources.
-    return new JSDOM(html).window.document
-  }
-
-  const home = await page('/')
+/** Checks homepage copy, actions and high-priority image delivery. */
+async function checkHome(origin) {
+  const home = await page(origin, '/')
   assert.equal(
     home.querySelector('h1')?.textContent,
     'Building the next AI paradigm.',
@@ -85,17 +91,21 @@ async function checkPages(origin) {
       ),
       path,
     )
-    await checkImage(path)
+    await checkImage(origin, path)
   }
+}
 
-  const opportunities = await page('/opportunities')
+/** Checks the Expression of Interest and PhD advert before hydration. */
+async function checkOpportunities(origin) {
+  const opportunities = await page(origin, '/opportunities')
   assert.equal(opportunities.title, 'Opportunities | BOLD Lab')
   assert.match(
     opportunities.querySelector('meta[name="description"]')?.content,
     /express your interest/i,
   )
   assert.ok(opportunities.querySelector('#express-interest'))
-  const advert = await page('/opportunities/phd')
+
+  const advert = await page(origin, '/opportunities/phd')
   assert.equal(advert.title, 'BOLD PhD studentships | BOLD Lab')
   assert.equal(
     advert.querySelector('meta[property="og:title"]')?.content,
@@ -114,74 +124,133 @@ async function checkPages(origin) {
   assert.ok(
     advert.querySelector('a[aria-current="page"][href="/opportunities"]'),
   )
+  // Only the homepage needs to preload the hero illustration.
   for (const document of [opportunities, advert]) {
     assert.equal(
       document.querySelector('link[rel="preload"][href="/butterfly_swam.png"]'),
       null,
     )
   }
+}
 
-  const directory = await page('/people')
+/** Requires exactly one named profile link for each approved listing. */
+async function checkDirectory(origin) {
+  const directory = await page(origin, '/people')
   assert.equal(directory.title, 'Our People | BOLD Lab')
   assert.ok(directory.querySelector('form[action="/people"] input[name="q"]'))
-  assert.equal(
-    directory.querySelectorAll('.person-listing').length,
-    snapshot.length,
-  )
-  const filtered = await page('/people?q=Joao')
-  const matches = filtered.querySelectorAll('.person-listing')
-  assert.equal(matches.length, 1)
-  assert.equal(
-    matches[0].querySelector(`a[href="${profilePath}"]`)?.textContent,
-    'João Henriques',
-  )
+  const expected = new Map()
+  for (const { slug, name } of snapshot) expected.set(`/people/${slug}`, name)
 
-  const profile = await page(profilePath)
-  assert.equal(profile.querySelector('h1')?.textContent, 'João Henriques')
-  assert.equal(profile.title, 'João Henriques | BOLD Lab')
+  // Removing each matched entry also rejects duplicates and withheld profiles.
+  for (const listing of directory.querySelectorAll('.person-listing')) {
+    const link = listing.querySelector('a[href^="/people/"]')
+    assert.ok(link, 'Missing profile link')
+    const path = link.getAttribute('href')
+    assert.equal(link.textContent, expected.get(path), path)
+    expected.delete(path)
+  }
+  assert.equal(expected.size, 0, 'Incomplete People directory')
+}
+
+/** Requires the sitemap to contain only active pages and approved profiles. */
+async function checkSitemap(origin) {
+  const xml = await readPage(origin, '/sitemap.xml')
+  const sitemap = new JSDOM(xml, { contentType: 'application/xml' }).window
+    .document
+  const expected = new Set()
+  for (const path of ['/', '/people', '/opportunities', '/opportunities/phd']) {
+    expected.add(publicOrigin + path)
+  }
+  for (const { slug } of snapshot)
+    expected.add(`${publicOrigin}/people/${slug}`)
+  for (const location of sitemap.querySelectorAll('url > loc')) {
+    assert.ok(expected.delete(location.textContent), location.textContent)
+  }
+  assert.equal(expected.size, 0, 'Incomplete sitemap')
+}
+
+/** Verifies the profile's identity, canonical metadata and portrait origin. */
+async function checkProfile(origin, profilePath, person) {
+  const profile = await page(origin, profilePath)
+  assert.equal(profile.querySelector('h1')?.textContent, person.name)
+  assert.equal(profile.title, `${person.name} | BOLD Lab`)
   assert.equal(
     profile.querySelector('link[rel="canonical"]')?.href,
-    `https://bold-lab.ai${profilePath}`,
+    publicOrigin + profilePath,
   )
   assert.equal(
     profile.querySelector('meta[property="og:title"]')?.content,
     profile.title,
   )
-  assert.ok(
-    profile
-      .querySelector('meta[property="og:image"]')
-      ?.content.endsWith(portrait),
-  )
+  const portrait = new URL(person.image, stub.baseUrl)
   assert.equal(
-    profile.querySelector('.profile-panel img')?.src,
-    stub.baseUrl + portrait,
+    profile.querySelector('meta[property="og:image"]')?.content,
+    portrait.href,
   )
-  await checkImage(portrait, stub.baseUrl)
-  for (const path of [
-    '/news',
-    '/papers',
-    '/opportunities/phd-students',
-    '/opportunities/phd/unknown',
-    '/people/no-such-profile',
-    '/our_people.json',
-    '/mocks/people.json',
-    '/api/public/v1/people',
-    portrait,
-  ]) {
-    await page(path, 404)
+  assert.equal(profile.querySelector('.profile-panel img')?.src, portrait.href)
+  // Never contact an external asset host from this local integration check.
+  if (portrait.origin === stub.baseUrl) {
+    await checkImage(stub.baseUrl, portrait.pathname)
+    await readPage(origin, portrait.pathname, 404)
   }
 }
 
-// Directory data can travel as public props, but the mock must stay out of JS.
-const files = await readdir('.next/static', { recursive: true })
-const scripts = files.filter((file) => file.endsWith('.js'))
-assert.ok(scripts.length, 'Expected a Next.js production build')
-for (const file of scripts) {
-  const code = await readFile(`.next/static/${file}`, 'utf8')
-  assert.ok(!sourceFields.test(code), `Source data in ${file}`)
-  assert.ok(!code.includes(portrait), `People mock bundled into ${file}`)
+/** Checks the public snapshot and unavailable routes against the same build. */
+async function checkPages(origin) {
+  const person =
+    snapshot.find(({ image }) => image.startsWith('/')) ?? snapshot[0]
+  const profilePath = person && `/people/${person.slug}`
+  await checkHosts(origin, profilePath)
+  await checkHome(origin)
+  await checkOpportunities(origin)
+  await checkDirectory(origin)
+  await checkSitemap(origin)
+  if (person) await checkProfile(origin, profilePath, person)
+
+  // Retired routes and source files must be inaccessible to visitors.
+  for (const path of [
+    '/news',
+    '/news/example',
+    '/papers',
+    '/publications',
+    '/opportunities/phd-students',
+    '/opportunities/phd/unknown',
+    '/our_people.json',
+    '/mocks/people.json',
+    '/api/public/v1/people',
+  ]) {
+    await readPage(origin, path, 404)
+  }
 }
 
+/** Rejects inactive archives and source data in the production JS and CSS. */
+async function checkBrowserBundles() {
+  // Look for routes, archive markup and sample content identifiers.
+  const archives =
+    /\/(news|papers|publications)\b|featured-news-layout|paper-card-grid|bold-lab-launch|autocurricula-tool-using-agents/
+  const files = await readdir('.next/static', { recursive: true })
+  assert.ok(
+    files.some((file) => file.endsWith('.js')),
+    'Expected browser JS',
+  )
+  assert.ok(
+    files.some((file) => file.endsWith('.css')),
+    'Expected browser CSS',
+  )
+  for (const file of files) {
+    if (!file.endsWith('.js') && !file.endsWith('.css')) continue
+    const code = await readFile(`.next/static/${file}`, 'utf8')
+    assert.ok(!archives.test(code), `Inactive News or Papers in ${file}`)
+    assert.ok(!sourceFields.test(code), `Source data in ${file}`)
+    // Only public page responses can carry the mock portraits.
+    assert.ok(
+      !code.includes('/profile-assets/'),
+      `People mock bundled into ${file}`,
+    )
+  }
+}
+
+await checkBrowserBundles()
 const stub = await startPeopleStub()
 try {
   process.env.BOLD_CONTENT_ENV = 'local'

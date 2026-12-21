@@ -40,6 +40,7 @@ const paperSelectFilters = [
   { field: 'author', id: 'paper-author', label: 'Author', options: 'authors' },
 ] as const
 
+/** Displays selected papers above a separately filtered publication archive. */
 export function PapersPage() {
   return (
     <>
@@ -54,6 +55,7 @@ export function PapersPage() {
   )
 }
 
+/** Presents the most recent featured publications as cards. */
 function FeaturedPapers() {
   return (
     <section className="section-band page-content">
@@ -71,9 +73,12 @@ function FeaturedPapers() {
   )
 }
 
+/** Updates the result count and publication list as filters change. */
 function PapersArchive() {
   const [filters, setFilters] = useState(initialPaperFilters)
   const filteredPapers = filterPapers(filters)
+
+  /** Preserves all other selections when a single control changes. */
   const updateFilters = (changes: Partial<PaperFilters>) => {
     setFilters((previous) => ({ ...previous, ...changes }))
   }
@@ -98,6 +103,7 @@ function PapersArchive() {
   )
 }
 
+/** Offers search, individual filter choices and a full reset. */
 function PaperFiltersPanel({
   filters,
   onChange,
@@ -107,6 +113,7 @@ function PaperFiltersPanel({
   onChange: (changes: Partial<PaperFilters>) => void
   onReset: () => void
 }) {
+  // Keep every choice available even when the current results are empty.
   const options = getPaperFilterOptions()
 
   return (
@@ -140,12 +147,14 @@ function PaperFiltersPanel({
   )
 }
 
+/** Expands paper type codes while preserving the shared All option. */
 function getPaperTypeLabel(option: string) {
   return option === allFilterValue
     ? allFilterValue
     : paperTypeLabels[option as PaperType]
 }
 
+/** Groups matches by year or shows the empty archive message. */
 function PaperResults({ papers }: { papers: Paper[] }) {
   if (papers.length === 0) {
     return <EmptyState message="No papers match the selected filters." />

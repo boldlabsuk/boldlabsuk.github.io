@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  canonicalPeopleResearchAreas,
-  normalizePeopleText,
-} from '../../src/shared/people/sections.ts'
-import {
   filterPeopleDirectory,
   getPeopleFilterOptions,
   peopleSectionOrder,
 } from '../../src/shared/people/directory.ts'
+import {
+  canonicalPeopleResearchAreas,
+  normalizePeopleText,
+} from '../../src/shared/people/sections.ts'
 import { emptyFilters, people } from '../fixtures/website-roster.mjs'
 
 test('Filter options preserve the published PI order before other supervisors', () => {
@@ -80,6 +80,7 @@ test('Selecting a PI keeps that supervisor visible alongside matching supervisee
     ],
   )
 
+  // Each mismatch removes the supervisee while the selected PI stays visible.
   for (const mismatch of [
     { query: 'unmatched' },
     { section: 'Postdoc' },

@@ -2,6 +2,7 @@ import { SocialLinks } from '@/client/components/SocialLinks'
 import type { PersonListing as PersonListingViewModel } from '@/shared/people/directory'
 import { Avatar } from './Avatar'
 
+/** Shows a compact listing and links the name if given a profile URL. */
 export function PersonListing({
   imagePriority = 'auto',
   listing,

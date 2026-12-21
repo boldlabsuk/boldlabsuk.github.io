@@ -4,6 +4,7 @@ import { publicSiteUrl } from '@/shared/site'
 
 export const dynamic = 'force-dynamic'
 
+/** Allows crawling and advertises the sitemap only for production content. */
 export default function robots(): MetadataRoute.Robots {
   if (contentEnvironment(process.env) !== 'production') {
     return { rules: { userAgent: '*', disallow: '/' } }

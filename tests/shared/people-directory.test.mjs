@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   filterPeopleDirectory,
-  getPrimaryPersonLink,
   peopleSectionLabels,
   peopleSectionOrder,
 } from '../../src/shared/people/directory.ts'
@@ -59,6 +58,8 @@ test('Filtering preserves the supplied order within sections without changing th
   const profiles = people
     .filter((p) => p.section === 'PhD Student')
     .toReversed()
+
+  // Keep a separate copy so an in-place sort would change only one side.
   const original = structuredClone(profiles)
   const { sections } = filterPeopleDirectory(profiles, {
     ...emptyFilters,
@@ -90,32 +91,10 @@ test('Listings carry only compact presentation fields, including optional PI rol
         image: profile.image,
         links: profile.links,
         peopleSection: profile.section,
-        primaryPersonLink: getPrimaryPersonLink(profile),
         ...(profile.piRole && { piRole: profile.piRole }),
         ...(profile.phdStartYear && { phdStartYear: profile.phdStartYear }),
       },
       listing.slug,
     )
   }
-})
-
-test('Primary Person Link skips blank values in professional link priority order', () => {
-  const priority = [
-    'website',
-    'googleScholar',
-    'github',
-    'linkedin',
-    'twitter',
-    'bluesky',
-    'instagram',
-  ]
-  const links = Object.fromEntries(
-    priority.toReversed().map((key) => [key, `https://example.org/${key}`]),
-  )
-  for (const key of priority) {
-    assert.equal(getPrimaryPersonLink({ links }), links[key], key)
-    links[key] = '   '
-  }
-  assert.equal(getPrimaryPersonLink({ links }), null)
-  assert.equal(getPrimaryPersonLink({}), null)
 })

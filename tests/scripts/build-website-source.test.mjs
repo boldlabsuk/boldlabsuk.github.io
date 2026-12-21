@@ -31,21 +31,45 @@ const website = [
   'public/butterfly_swam.png',
 ]
 
+/**
+ * Stages a synthetic website in a disposable repository for one CLI test.
+ * Returns the repository and output paths plus helpers to write files,
+ * stage changes and invoke the export command.
+ * @param {import('node:test').TestContext} t Registers repository cleanup.
+ * @throws {Error} If the repository cannot be created or populated.
+ */
 async function fixture(t) {
   const cwd = await mkdtemp(join(tmpdir(), 'bold-site-source-'))
   t.after(() => rm(cwd, { recursive: true, force: true }))
   const output = join(cwd, 'build')
+
+  // Ignore inherited worktree and index overrides so Git stays in the fixture.
   const env = Object.fromEntries(
     Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')),
   )
+
+  /**
+   * Runs Git in the disposable repository.
+   * @param {...string} args Subcommand and its arguments.
+   * @throws {Error} If Git cannot run or exits unsuccessfully.
+   */
   function git(...args) {
     execFileSync('git', args, { cwd, env })
   }
+
+  /**
+   * Writes a working tree file without staging it.
+   * @param {string} name Path relative to the repository root.
+   * @param {string} contents Synthetic file contents.
+   * @throws {Error} If creating parent directories or writing the file fails.
+   */
   async function put(name, contents) {
     const file = join(cwd, name)
     await mkdir(dirname(file), { recursive: true })
     await writeFile(file, contents)
   }
+
+  // Track unrelated files too so a blanket export would fail the test.
   git('init', '--quiet')
   await cp(command, join(cwd, command))
   for (const file of website) await put(file, 'approved')
@@ -53,6 +77,8 @@ async function fixture(t) {
   await put('mocks/people.json', 'test-only data')
   await put('legacy/profile-assets/unused.png', 'unused')
   git('add', '--force', '.')
+
+  /** Returns the CLI result so tests can inspect rejected uploads as well. */
   const run = () =>
     spawnSync(process.execPath, [command, output], {
       cwd,
@@ -67,8 +93,11 @@ test('The website upload contains only reviewed Next.js sources, configuration a
   await put('.env.local', 'private configuration')
   await put('src/client/scratch.ts', 'untracked')
   await put('src/app/page.tsx', 'unstaged')
+
   const result = run()
   assert.equal(result.status, 0, result.stderr)
+
+  // Check both the exported paths and the version of the locally edited page.
   const files = await readdir(output, { recursive: true, withFileTypes: true })
   const names = files
     .filter((file) => file.isFile())
@@ -135,6 +164,7 @@ test('The website upload fails if a required configuration file is absent from t
 /** Keeps unpublished sections available to editors in the checkout only. */
 test('Website uploads omit inactive News and Papers code, data and styles', async (t) => {
   const { run, put, git, output } = await fixture(t)
+
   // Model each kind of inactive input that would otherwise be eligible.
   for (const section of ['news', 'papers']) {
     await put(`src/client/${section}/Page.tsx`, 'inactive')
@@ -142,6 +172,7 @@ test('Website uploads omit inactive News and Papers code, data and styles', asyn
     await put(`src/shared/${section}/content.ts`, 'inactive')
   }
   git('add', 'src')
+
   const result = run()
   assert.equal(result.status, 0, result.stderr)
   const paths = await readdir(output, { recursive: true })

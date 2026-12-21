@@ -1,6 +1,6 @@
 import snapshot from '../../mocks/people.json' with { type: 'json' }
-import { publicPeopleSchema } from '../../src/shared/people/contract.ts'
 import { allFilterValue } from '../../src/shared/filters.ts'
+import { publicPeopleSchema } from '../../src/shared/people/contract.ts'
 
 export const emptyFilters = {
   query: '',

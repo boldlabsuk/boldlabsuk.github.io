@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [dev, staging, main, migration/nextjs-people]
+    branches: [dev, staging, main]
 
 permissions:
   contents: read
@@ -40,8 +40,7 @@ jobs:
     if: >-
       github.repository == 'boldlabsuk/boldlabsuk.github.io' &&
       github.event_name == 'push' &&
-      (github.ref == 'refs/heads/migration/nextjs-people' ||
-       github.ref == 'refs/heads/dev' ||
+      (github.ref == 'refs/heads/dev' ||
        github.ref == 'refs/heads/staging')
     permissions:
       contents: read
@@ -60,22 +59,22 @@ jobs:
           node-version: 24
 
       - name: Prepare isolated website sources
-        run: node scripts/build-website-source.mjs "$RUNNER_TEMP/website"
-
-      - name: Report pending Vercel setup
-        if: vars.VERCEL_ORG_ID == '' || vars.VERCEL_PROJECT_ID == ''
+        env:
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          BOLD_OS_STAGING_API_BASE_URL: ${{ vars.BOLD_OS_STAGING_API_BASE_URL }}
         run: |
-          echo "Website packaged. Preview deployment awaits Vercel setup." >> "$GITHUB_STEP_SUMMARY"
-          if [[ "$GITHUB_REF" == refs/heads/staging ]]; then exit 1; fi
+          test -n "$VERCEL_ORG_ID"
+          test -n "$VERCEL_PROJECT_ID"
+          test -n "$BOLD_OS_STAGING_API_BASE_URL"
+          node scripts/build-website-source.mjs "$RUNNER_TEMP/website"
 
       - name: Install verification tools and Vercel CLI
-        if: vars.VERCEL_ORG_ID != '' && vars.VERCEL_PROJECT_ID != ''
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npm install --prefix "$RUNNER_TEMP/cli" --ignore-scripts --no-audit --no-fund vercel@69.5.0
 
       - name: Obtain short-lived website deployment credentials
-        if: vars.VERCEL_ORG_ID != '' && vars.VERCEL_PROJECT_ID != ''
         uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
         with:
           team: ${{ vars.VERCEL_ORG_ID }}
@@ -83,7 +82,6 @@ jobs:
 
       - name: Publish and check the protected preview
         id: deploy
-        if: vars.VERCEL_ORG_ID != '' && vars.VERCEL_PROJECT_ID != ''
         env:
           VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
           VERCEL_TELEMETRY_DISABLED: 1
@@ -117,6 +115,7 @@ jobs:
       - name: Publish and verify public staging
         if: github.ref == 'refs/heads/staging'
         env:
+          BOLD_OS_STAGING_API_BASE_URL: ${{ vars.BOLD_OS_STAGING_API_BASE_URL }}
           DEPLOYMENT_ID: ${{ steps.deploy.outputs.id }}
           GH_TOKEN: ${{ github.token }}
           VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}

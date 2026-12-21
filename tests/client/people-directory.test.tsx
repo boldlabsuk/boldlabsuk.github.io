@@ -142,6 +142,9 @@ test('People Page initial render hides active filters and reset controls', () =>
 })
 
 test('The directory groups listings into populated sections and prioritises the first portrait', () => {
+  // Priority follows the first six visible listings across section boundaries.
+  assert.equal(peoplePage.match(/<img [^>]*fetchPriority="high"/g)?.length, 6)
+  assert.match(peoplePage, /alt="Avery Noel"[^>]*loading="lazy"/)
   const phdSectionIndex = peoplePage.indexOf('<h2>PhD Students</h2>')
   const researchEngineersSectionIndex = peoplePage.indexOf(
     '<h2>Research Engineers</h2>',
@@ -362,4 +365,18 @@ test('Back and Forward restore People Directory filters from session history', a
     document.querySelector<HTMLSelectElement>('#people-area')?.value,
     'AI Agents',
   )
+})
+
+/** A history entry owns its committed filters, never half-typed input. */
+test('Back discards a draft name without searching for it', async (context) => {
+  await visitDirectory(context)
+  await chooseFilter('#people-affiliation', 'UCL')
+  const input = await changeInput('#people-search', 'not yet submitted')
+  assert.equal(document.querySelectorAll('.person-listing').length, 7)
+
+  // Restore the initial URL while keeping the original search box mounted.
+  await traverseHistory('back')
+  assert.equal(input.value, '')
+  assert.equal(document.querySelector('.people-name-search-submit'), null)
+  assert.equal(document.querySelectorAll('.person-listing').length, 7)
 })

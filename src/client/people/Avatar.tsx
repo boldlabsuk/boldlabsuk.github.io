@@ -8,6 +8,7 @@ const avatarDimensions: Record<'standard' | 'large', number> = {
   large: 320,
 }
 
+/** Shows a portrait at listing or profile size, falling back to initials. */
 export function Avatar({
   person,
   size = 'standard',
@@ -20,6 +21,7 @@ export function Avatar({
   const { image } = person
   const dimension = avatarDimensions[size]
 
+  // Load profile portraits and the first screen of listings immediately.
   if (image) {
     return (
       // biome-ignore lint/performance/noImgElement: Use the approved portrait URL directly without a second image cache.
@@ -49,6 +51,7 @@ export function Avatar({
   )
 }
 
+/** Returns up to two uppercase initials from a space-separated name. */
 function getInitials(name: string) {
   return name
     .split(' ')

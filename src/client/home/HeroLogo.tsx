@@ -13,6 +13,7 @@ export const HeroLogoVisibility = createContext<
   ((visible: boolean) => void) | undefined
 >(undefined)
 
+/** Displays the homepage logo and reports its visibility to the site shell. */
 export function HeroLogo() {
   const heroLogoRef = useHeroLogoVisibility(useContext(HeroLogoVisibility))
   return (
@@ -31,6 +32,7 @@ export function HeroLogo() {
   )
 }
 
+/** Returns an image ref that tracks the logo as the viewport changes. */
 function useHeroLogoVisibility(
   onLogoVisibilityChange?: (isVisible: boolean) => void,
 ) {
@@ -45,11 +47,13 @@ function useHeroLogoVisibility(
 
     let animationFrameId: number | null = null
 
+    /** Clears the pending frame and reports the logo's current visibility. */
     const updateLogoVisibilityFromRect = () => {
       animationFrameId = null
       onLogoVisibilityChange(isHeroLogoVisible(heroLogo))
     }
 
+    /** Limits load, resize and scroll events to one measurement per frame. */
     const scheduleLogoVisibilityUpdate = () => {
       if (animationFrameId !== null) {
         return
@@ -60,6 +64,7 @@ function useHeroLogoVisibility(
       )
     }
 
+    // The browser may have loaded the logo before the listeners were attached.
     scheduleLogoVisibilityUpdate()
 
     heroLogo.addEventListener('load', scheduleLogoVisibilityUpdate)
@@ -82,6 +87,7 @@ function useHeroLogoVisibility(
   return heroLogoRef
 }
 
+/** Checks whether the lettering remains in view below the header threshold. */
 function isHeroLogoVisible(heroLogo: HTMLImageElement) {
   const rect = heroLogo.getBoundingClientRect()
   const siteHeader = document.querySelector(siteHeaderSelector)
