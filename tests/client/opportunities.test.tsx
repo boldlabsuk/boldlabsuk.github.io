@@ -11,6 +11,56 @@ function visitIndex(context: TestContext, arrival: string) {
   return renderDocument(context, <OpportunitiesPage />)
 }
 
+test('Applicants can compare PhD deadlines and jump to each route before reading the detail', (context) => {
+  const document = visitIndex(context, '2026-12-21T17:00:00Z')
+  const routes = document.querySelector(
+    'nav[aria-label="PhD application routes"]',
+  )
+  assert.ok(routes)
+  const links = routes.querySelectorAll('a')
+  assert.equal(links.length, 3)
+
+  // Each shortcut should land on the matching opportunity for keyboard users.
+  const offers = [
+    [/UCL.*Iconic.*8 January 2027/, /UCL studentships/],
+    [/EPSRC.*UKRI.*27 January 2027/, /Training Grant/],
+    [
+      /Doctoral Training.*6 and 27 January 2027/,
+      /Centres for Doctoral Training/,
+    ],
+  ]
+  for (const [index, link] of links.entries()) {
+    const [summary, title] = offers[index]
+    assert.match(link.textContent, summary)
+    assert.ok(link.hash)
+    const target = document.getElementById(link.hash.slice(1))
+    assert.ok(target)
+    assert.match(target.querySelector('h2')?.textContent ?? '', title)
+    assert.equal(target.getAttribute('tabindex'), '-1')
+  }
+})
+
+test('The deadline overview shows the UK cut-off and drops closed routes', (context) => {
+  const document = visitIndex(context, '2027-01-06T12:00:00Z')
+  const shortcuts = 'nav[aria-label="PhD application routes"] a'
+  const links = document.querySelectorAll(shortcuts)
+  assert.equal(links.length, 3)
+  assert.match(links[2].textContent, /27 January 2027 · noon UK time/)
+  assert.doesNotMatch(links[2].textContent, /6 and/)
+
+  // The grant and AIMS are still available when UCL closes.
+  context.mock.timers.setTime(Date.parse('2027-01-08T12:00:00Z'))
+  const remaining = renderDocument(context, <OpportunitiesPage />)
+  const open = remaining.querySelectorAll(shortcuts)
+  assert.equal(open.length, 2)
+  for (const link of open)
+    assert.match(link.textContent, /27 January 2027 · noon UK time/)
+
+  context.mock.timers.setTime(Date.parse('2027-01-27T12:00:00Z'))
+  const closed = renderDocument(context, <OpportunitiesPage />)
+  assert.equal(closed.querySelector(shortcuts), null)
+})
+
 test('UCL applicants can compare both Iconic projects and submit references on time', (context) => {
   const document = visitIndex(context, '2027-01-08T11:59:59.999Z')
   const heading = document.querySelector('h2')

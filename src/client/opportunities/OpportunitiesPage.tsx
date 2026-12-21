@@ -99,14 +99,17 @@ function OpportunitiesHero({ status }: { status: ApplicationStatus }) {
             {phdEntry} entry.
           </p>
         </div>
+        <PhdRouteLinks status={status} />
         <ol className="phd-routes">
           {status.uelaApplicationsOpen && (
-            <li>
+            <li id="ucl-studentships" tabIndex={-1}>
               <UclStudentships />
             </li>
           )}
-          <li>{trainingGrant}</li>
-          <li>
+          <li id="training-grant" tabIndex={-1}>
+            {trainingGrant}
+          </li>
+          <li id="doctoral-training" tabIndex={-1}>
             <DoctoralTraining status={status} />
           </li>
         </ol>
@@ -120,6 +123,35 @@ function OpportunitiesHero({ status }: { status: ApplicationStatus }) {
         </section>
       </div>
     </section>
+  )
+}
+
+/** Let applicants compare deadlines before reading the full project descriptions. */
+function PhdRouteLinks({ status }: { status: ApplicationStatus }) {
+  // The grant and AIMS share the last deadline.
+  const lastDeadline = '27 January 2027 · noon UK time'
+
+  // Use native links so a reader can bookmark a route or return with Back.
+  return (
+    <nav className="phd-route-links" aria-label="PhD application routes">
+      {status.uelaApplicationsOpen && (
+        <a href="#ucl-studentships">
+          <strong>UCL × Iconic Interactive</strong>
+          <span>8 January 2027 · noon UK time</span>
+        </a>
+      )}
+      <a href="#training-grant">
+        <strong>EPSRC/UKRI Training Grant</strong>
+        <span>{lastDeadline}</span>
+      </a>
+      <a href="#doctoral-training">
+        <strong>Centres for Doctoral Training</strong>
+        <span>
+          {status.foundationsApplicationsOpen && '6 and '}
+          {lastDeadline}
+        </span>
+      </a>
+    </nav>
   )
 }
 
