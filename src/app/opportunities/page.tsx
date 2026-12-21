@@ -1,6 +1,9 @@
 import { connection } from 'next/server'
 import { OpportunitiesPage } from '@/client/opportunities/OpportunitiesPage'
-import { opportunitiesMeta } from '@/shared/opportunities/opportunities'
+import {
+  getApplicationStatus,
+  opportunitiesMeta,
+} from '@/shared/opportunities/opportunities'
 
 export const metadata = {
   alternates: { canonical: '/opportunities' },
@@ -12,5 +15,5 @@ export const metadata = {
 export default async function Opportunities() {
   // Check the deadlines on each visit so a closing date needs no rebuild.
   await connection()
-  return <OpportunitiesPage />
+  return <OpportunitiesPage status={getApplicationStatus()} />
 }

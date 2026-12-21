@@ -1,6 +1,9 @@
 import { connection } from 'next/server'
 import PhdPage from '@/client/opportunities/PhdPage'
-import { phdAdvertMeta } from '@/shared/opportunities/opportunities'
+import {
+  getApplicationStatus,
+  phdAdvertMeta,
+} from '@/shared/opportunities/opportunities'
 
 export const metadata = {
   alternates: { canonical: '/opportunities/phd' },
@@ -12,5 +15,5 @@ export const metadata = {
 export default async function PhdAdvert() {
   // A build can outlive either application window.
   await connection()
-  return <PhdPage />
+  return <PhdPage status={getApplicationStatus()} />
 }

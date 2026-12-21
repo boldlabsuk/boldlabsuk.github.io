@@ -1,12 +1,14 @@
-import { getApplicationStatus } from '@/shared/opportunities/opportunities'
+'use client'
+
+import {
+  type ApplicationStatus,
+  getApplicationStatus,
+} from '@/shared/opportunities/opportunities'
 import { PhdContents } from './PhdContents'
 import { phdSections } from './PhdSections'
 import { PhdSummary } from './PhdSummary'
 
 import './phd.css'
-
-// Share just the link targets and labels with the interactive contents.
-const contents = phdSections.map(({ id, title }) => ({ id, title }))
 
 const allOpportunities = (
   <a className="text-link" href="/opportunities">
@@ -15,10 +17,11 @@ const allOpportunities = (
 )
 
 /** Keep the full PhD advert available to visitors following a shared link. */
-export default function PhdPage() {
-  // A single deadline check keeps the summary, funding and application in sync.
-  const status = getApplicationStatus()
-
+export default function PhdPage({
+  status = getApplicationStatus(),
+}: {
+  status?: ApplicationStatus
+} = {}) {
   // A link at each end works even when the browser has no earlier BOLD page.
   return (
     <article className="phd-advert">
@@ -36,7 +39,7 @@ export default function PhdPage() {
       </header>
       <div className="home-section phd-programme">
         <div className="detail-layout">
-          <PhdContents sections={contents} />
+          <PhdContents sections={phdSections} />
           <div className="detail-main">
             {phdSections.map(({ id, title, body }) => (
               <section key={id} aria-labelledby={id}>

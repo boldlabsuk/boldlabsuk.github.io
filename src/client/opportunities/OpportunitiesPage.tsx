@@ -1,3 +1,5 @@
+'use client'
+
 import { ExternalLink } from '@/client/components/ExternalLink'
 import type { ExpressionOfInterestFormConfig } from '@/shared/opportunities/expression-of-interest'
 import {
@@ -11,12 +13,13 @@ import { PhdSummary, uclStudentships } from './PhdSummary'
 
 /** Present the formal call first and keep informal enquiries on this page. */
 export function OpportunitiesPage({
+  status = getApplicationStatus(),
   formConfig,
 }: {
+  status?: ApplicationStatus
   formConfig?: ExpressionOfInterestFormConfig | null
 } = {}) {
   // Switch the heading and the informal PhD route at the same deadline.
-  const status = getApplicationStatus()
   const { phdApplicationsOpen } = status
   const InterestHeading = phdApplicationsOpen ? 'h2' : 'h1'
 
