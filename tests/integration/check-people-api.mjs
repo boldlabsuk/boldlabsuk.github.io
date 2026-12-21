@@ -2,12 +2,12 @@ import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { createServer } from 'node:http'
 import { JSDOM } from 'jsdom'
-import { withNextServer } from './with-next-server.mjs'
+import { readPage, withNextServer } from './with-next-server.mjs'
 
 // Mutate the upstream response without restarting or rebuilding Next.js.
 const person = {
   slug: 'example-researcher',
-  name: 'Example Researcher',
+  name: 'Élodie Researcher',
   role: 'Postdoc',
   section: 'Postdoc',
   bio: 'Initial public biography.',
@@ -25,24 +25,25 @@ const api = createServer((request, response) => {
   response.end(JSON.stringify(people))
 })
 
-async function checkChanges(origin) {
-  async function page(route, expectedStatus = 200) {
-    const response = await fetch(origin + route, {
-      redirect: 'error',
-      signal: AbortSignal.timeout(15000),
-    })
-    const body = await response.text()
-    // Metadata and the page should share one validated response per request.
-    assert.deepEqual(requests.splice(0), ['GET /api/public/v1/people'], route)
-    assert.equal(response.status, expectedStatus, route)
-    assert.ok(!body.includes(sentinel), `Leaked upstream data in ${route}`)
-    assert.ok(!body.includes('joao-henriques'), `Mock fallback in ${route}`)
-    return body
-  }
+/**
+ * Checks that metadata and page rendering share the same API request.
+ * @param {string} origin Loopback website origin.
+ * @param {string} route Directory, profile or sitemap path.
+ * @param {number} status Expected status, including withdrawal and failure.
+ * @return {Promise<string>} Response text free of private and fallback data.
+ */
+async function page(origin, route, status = 200) {
+  const body = await readPage(origin, route, status)
+  assert.deepEqual(requests.splice(0), ['GET /api/public/v1/people'], route)
+  assert.ok(!body.includes(sentinel), `Leaked upstream data in ${route}`)
+  // Synthetic portraits are hosted externally, unlike the local snapshot.
+  assert.ok(!body.includes('/profile-assets/'), `Mock fallback in ${route}`)
+  return body
+}
 
-  await page(path, 404)
-  people = [person]
-  const html = await page('/people')
+/** Checks that the published profile is discoverable before hydration. */
+async function checkPublication(origin) {
+  const html = await page(origin, '/people')
   assert.ok(!html.includes(person.bio), 'Unexpected biography in the directory')
   const directory = new JSDOM(html).window.document
   assert.equal(directory.querySelectorAll('.person-listing').length, 1)
@@ -50,18 +51,46 @@ async function checkChanges(origin) {
     directory.querySelector(`a[href="${path}"]`)?.textContent,
     person.name,
   )
-  assert.ok((await page('/sitemap.xml')).includes(path))
-  const profile = new JSDOM(await page(path)).window.document
+
+  const sitemap = await page(origin, '/sitemap.xml')
+  assert.ok(sitemap.includes(path))
+  assert.equal(sitemap.match(/\/people\//g)?.length, 1)
+
+  // An unknown slug must remain absent even with a nonempty directory.
+  await page(origin, '/people/no-such-profile', 404)
+  const profile = new JSDOM(await page(origin, path)).window.document
   assert.equal(profile.title, `${person.name} | BOLD Lab`)
   assert.equal(
     profile.querySelector('meta[property="og:image"]')?.content,
     person.image,
   )
   assert.equal(profile.querySelector('.detail-lede')?.textContent, person.bio)
+}
+
+/** Verifies accent-insensitive search with a second, nonmatching listing. */
+async function checkSearch(origin) {
+  const html = await page(origin, '/people?q=Elodie')
+  const filtered = new JSDOM(html).window.document
+  const matches = filtered.querySelectorAll('.person-listing')
+  assert.equal(matches.length, 1)
+  assert.equal(
+    matches[0].querySelector(`a[href="${path}"]`)?.textContent,
+    person.name,
+  )
+}
+
+/** Exercises publication, edits, withdrawal and failure on one running site. */
+async function checkChanges(origin) {
+  await page(origin, path, 404)
+  people = [person]
+  await checkPublication(origin)
+
+  people = [{ ...person, name: 'Alex Example', slug: 'alex-example' }, person]
+  await checkSearch(origin)
 
   const edited = { ...person, bio: 'Revised public biography.' }
   people = [edited]
-  const revision = new JSDOM(await page(path)).window.document
+  const revision = new JSDOM(await page(origin, path)).window.document
   assert.equal(
     revision.querySelector('meta[name="description"]')?.content,
     edited.bio,
@@ -69,16 +98,16 @@ async function checkChanges(origin) {
   assert.equal(revision.querySelector('.detail-lede')?.textContent, edited.bio)
 
   people = []
-  await page(path, 404)
-  assert.ok(!(await page('/people')).includes(person.name))
-  assert.ok(!(await page('/sitemap.xml')).includes(path))
+  await page(origin, path, 404)
+  assert.ok(!(await page(origin, '/people')).includes(person.name))
+  assert.ok(!(await page(origin, '/sitemap.xml')).includes('/people/'))
 
   // Reject a malformed success and an error with an otherwise valid body.
   people = [{ ...person, internalId: sentinel }]
-  await page('/people', 500)
+  await page(origin, '/people', 500)
   status = 503
   people = [{ ...person, bio: sentinel }]
-  await page(path, 500)
+  await page(origin, path, 500)
 }
 
 try {

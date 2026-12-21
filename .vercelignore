@@ -3,7 +3,6 @@ incoming/
 context/
 legacy/
 temp-*/
-.sandcastle*/
 .github/
 our_people.json
 *.xlsx

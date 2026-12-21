@@ -41,6 +41,7 @@ const contentBlockTypes = new Set([
   'PAGE_BREAK',
 ])
 
+/** Builds the public embed URL for one Opportunity Route. */
 export function buildTallyEmbedUrl(routeValue) {
   const url = new URL(`https://tally.so/embed/${TALLY_FORM_ID}`)
   url.searchParams.set(TALLY_ROUTE_PARAMETER, routeValue)
@@ -48,6 +49,12 @@ export function buildTallyEmbedUrl(routeValue) {
   return url.toString()
 }
 
+/**
+ * Reads the form configuration from Tally's server-rendered page.
+ * @param {string} html The HTML returned by the embed URL.
+ * @return {object} The page properties containing the form definition.
+ * @throws {Error} If the page lacks a readable Next.js payload or page props.
+ */
 export function extractTallyPayload(html) {
   const match = html.match(
     /<script[^>]+id=["']__NEXT_DATA__["'][^>]*>(?<json>[\s\S]*?)<\/script>/,
@@ -67,8 +74,11 @@ export function extractTallyPayload(html) {
   return pageProps
 }
 
+/** Collects the form settings, fields and wording used by the intake checks. */
 export function summarizeTallyPayload(payload) {
   const blocks = Array.isArray(payload.blocks) ? payload.blocks : []
+
+  // Route selection lives in hidden fields, separate from visitor inputs.
   const hiddenFields = blocks.flatMap((block) =>
     block.type === 'HIDDEN_FIELDS' && Array.isArray(block.payload?.hiddenFields)
       ? block.payload.hiddenFields
@@ -76,6 +86,7 @@ export function summarizeTallyPayload(payload) {
           .filter((name) => typeof name === 'string')
       : [],
   )
+
   return {
     formId: payload.formId,
     name: payload.name,
@@ -92,11 +103,14 @@ export function summarizeTallyPayload(payload) {
   }
 }
 
+/** Pairs each input with the preceding title on the same form page. */
 function summarizeInputFields(blocks) {
   const fields = []
   let label = ''
   let isThankYouPage = false
+
   for (const block of blocks) {
+    // Confirmation copy can contain titles that do not label any inputs.
     if (block.type === 'PAGE_BREAK') {
       label = ''
       isThankYouPage = block.payload?.isThankYouPage === true
@@ -104,6 +118,7 @@ function summarizeInputFields(blocks) {
     if (isThankYouPage) {
       continue
     }
+
     if (block.type === 'TITLE') {
       label = flattenText(block.payload)
     } else if (!contentBlockTypes.has(block.type)) {
@@ -114,6 +129,7 @@ function summarizeInputFields(blocks) {
   return fields
 }
 
+/** Lists missing, duplicate, misconfigured and unexpected form inputs. */
 function checkInputFields(fields) {
   const failures = []
   for (const check of fieldChecks) {
@@ -126,6 +142,8 @@ function checkInputFields(fields) {
       )
     }
   }
+
+  // Extra questions change the agreed intake even if all required fields pass.
   for (const field of fields) {
     if (!fieldChecks.some((check) => check.label.test(field.label))) {
       failures.push(`unexpected input: ${field.label || field.type}`)
@@ -134,9 +152,15 @@ function checkInputFields(fields) {
   return failures
 }
 
+/**
+ * Checks the public form against the Expression of Interest contract.
+ * Returns readiness, all discrepancies and the inspected settings together.
+ */
 export function verifyTallyExpressionOfInterestPayload(payload) {
   const summary = summarizeTallyPayload(payload)
   const failures = checkInputFields(summary.fields)
+
+  // Every route must reach the same form and pass its code to the register.
   if (summary.formId !== TALLY_FORM_ID) {
     failures.push(`expected form ID ${TALLY_FORM_ID}, found ${summary.formId}`)
   }
@@ -148,6 +172,8 @@ export function verifyTallyExpressionOfInterestPayload(payload) {
   if (!summary.hiddenFields.includes(TALLY_ROUTE_PARAMETER)) {
     failures.push(`missing hidden route field: ${TALLY_ROUTE_PARAMETER}`)
   }
+
+  // The optional CV still has file type and size restrictions.
   const upload = summary.fields.find((field) => field.type === 'FILE_UPLOAD')
   const constraints = summarizeFileUpload(upload?.payload)
   if (!constraints.pdfOnly) {
@@ -156,6 +182,8 @@ export function verifyTallyExpressionOfInterestPayload(payload) {
   if (!constraints.hasTenMbLimit) {
     failures.push('missing 10 MB upload limit setting')
   }
+
+  // Keep the invitation informal and avoid promising a response.
   if (!hasRequiredConfirmationCopy(summary.confirmationText)) {
     failures.push('missing non-promissory confirmation copy')
   }
@@ -175,9 +203,16 @@ export function verifyTallyExpressionOfInterestPayload(payload) {
   return { ready: failures.length === 0, failures, summary }
 }
 
+/**
+ * Reads each route's public form without submitting an Expression of Interest.
+ * @param {typeof fetch} fetchImpl Retrieves the embed page for each route.
+ * @return {Promise<object>} Per-route findings and readiness across all routes.
+ * @throws {Error} If an embed page cannot be retrieved or parsed.
+ */
 export async function verifyLiveTallyExpressionOfInterest(fetchImpl = fetch) {
   const routeResults = []
 
+  // Verify every accepted code, including routes hidden during recruitment.
   for (const routeValue of ACCEPTED_TALLY_ROUTES) {
     const url = buildTallyEmbedUrl(routeValue)
     const response = await fetchImpl(url)
@@ -201,6 +236,7 @@ export async function verifyLiveTallyExpressionOfInterest(fetchImpl = fetch) {
   }
 }
 
+/** Joins nested strings in document order for the wording checks. */
 function flattenText(value) {
   if (typeof value === 'string') {
     return value
@@ -217,6 +253,7 @@ function flattenText(value) {
   return ''
 }
 
+/** Checks for an explicit PDF allowlist and an enabled 10 MB size limit. */
 function summarizeFileUpload(payload) {
   const allowedExtensions = Object.values(payload?.allowedFiles ?? {})
     .flat()
@@ -238,6 +275,7 @@ function summarizeFileUpload(payload) {
   }
 }
 
+/** Extracts titles and text from thank-you pages with whitespace collapsed. */
 function getConfirmationText(blocks) {
   let isThankYouPage = false
   const text = []
@@ -251,6 +289,7 @@ function getConfirmationText(blocks) {
   return text.join(' ').replace(/\s+/g, ' ').trim()
 }
 
+/** Compares the complete confirmation with the approved wording. */
 function hasRequiredConfirmationCopy(text) {
   return (
     text ===
@@ -259,6 +298,7 @@ function hasRequiredConfirmationCopy(text) {
   )
 }
 
+/** Reports results by route and sets a failure code if any check fails. */
 async function main() {
   const result = await verifyLiveTallyExpressionOfInterest()
 

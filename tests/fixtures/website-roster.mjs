@@ -1,14 +1,7 @@
 import snapshot from '../../mocks/people.json' with { type: 'json' }
-import { publicPeopleSchema } from '../../src/shared/contracts/people.ts'
-import { allFilterValue } from '../../src/shared/domain/filters.ts'
+import { publicPeopleSchema } from '../../src/shared/people/contract.ts'
 
-export const emptyFilters = {
-  query: '',
-  section: allFilterValue,
-  area: allFilterValue,
-  affiliation: allFilterValue,
-  supervisor: allFilterValue,
-}
+export { emptyFilters } from './people-directory.mjs'
 
 export const people = publicPeopleSchema.parse(snapshot)
 

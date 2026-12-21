@@ -1,10 +1,11 @@
 import 'server-only'
 import { headers } from 'next/headers'
-import { peoplePath, publicPeopleSchema } from '@/shared/contracts/people'
-import type { DirectoryPerson } from '@/shared/domain/people'
+import { peoplePath, publicPeopleSchema } from '@/shared/people/contract'
+import type { DirectoryPerson } from '@/shared/people/directory'
 import { publicApiBaseUrl } from './config'
 
 export class PeopleUnavailableError extends Error {
+  /** Gives the route a recognisable failure without exposing upstream data. */
   constructor() {
     super('People are temporarily unavailable')
   }
@@ -14,16 +15,27 @@ export class PeopleUnavailableError extends Error {
 // promise per request, including failures, without caching across visitors.
 const requests = new WeakMap<Headers, ReturnType<typeof loadPeople>>()
 
+/**
+ * Shares one validated roster across all readers in the current request.
+ * Readers receive the same failure if the API or its response is unavailable.
+ */
 export async function getPublicPeople() {
   const request = await headers()
   const existing = requests.get(request)
   if (existing) return existing
+
+  // Store the pending request before metadata and page rendering can race.
   const people = loadPeople()
   requests.set(request, people)
   return people
 }
 
+/**
+ * Fetches the current public roster and resolves portrait URLs.
+ * @throws PeopleUnavailableError for network, response or validation failures.
+ */
 async function loadPeople() {
+  // Keep configuration errors distinct from a temporary upstream failure.
   const endpoint = publicApiBaseUrl(process.env) + peoplePath
   try {
     const response = await fetch(endpoint, {
@@ -41,7 +53,10 @@ async function loadPeople() {
       void response.body?.cancel()
       throw new Error()
     }
+
+    // Validate the whole collection before any profile can reach a page.
     const people = publicPeopleSchema.parse(await response.json())
+
     // Portrait paths belong to the content host. An approved absolute HTTPS
     // URL may point at a separate public asset store.
     return people.map((person) => ({
@@ -54,7 +69,7 @@ async function loadPeople() {
   }
 }
 
-// Only the fields used by the interactive directory cross into client props.
+/** Sends only the fields needed for listings and filters to the browser. */
 export async function getDirectoryPeople(): Promise<DirectoryPerson[]> {
   const people = await getPublicPeople()
   return people.map((person) => ({
@@ -72,6 +87,7 @@ export async function getDirectoryPeople(): Promise<DirectoryPerson[]> {
   }))
 }
 
+/** Returns the exact slug match or undefined if the profile is unpublished. */
 export async function getPublicPerson(slug: string) {
   const people = await getPublicPeople()
   return people.find((person) => person.slug === slug)

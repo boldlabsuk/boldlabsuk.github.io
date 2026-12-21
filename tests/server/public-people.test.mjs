@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { readdir } from 'node:fs/promises'
 import test from 'node:test'
 import snapshot from '../../mocks/people.json' with { type: 'json' }
-import { publicPeopleSchema } from '../../src/shared/contracts/people.ts'
-import { filterPeopleDirectory } from '../../src/shared/domain/people.ts'
+import { publicPeopleSchema } from '../../src/shared/people/contract.ts'
+import { filterPeopleDirectory } from '../../src/shared/people/directory.ts'
 import { emptyFilters } from '../fixtures/website-roster.mjs'
 import {
   expectedPublicPeopleCount,
@@ -25,6 +25,8 @@ test('The public mock contains the 130 directory profiles and their published po
   const people = publicPeopleSchema.parse(snapshot)
   assert.equal(people.length, expectedPublicPeopleCount)
   assert.deepEqual(people, snapshot)
+
+  // Check one portrait per profile and catch unreferenced files on disk.
   assert.equal(
     new Set(people.map((person) => person.image)).size,
     people.length,

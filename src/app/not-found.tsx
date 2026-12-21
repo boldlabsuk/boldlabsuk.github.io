@@ -1,5 +1,5 @@
-import { NotFoundPage } from '@/client/features/not-found/NotFoundPage'
-import { siteMeta } from '@/shared/content/site'
+import { NotFoundPage } from '@/client/components/NotFoundPage'
+import { siteMeta } from '@/shared/site'
 
 export const metadata = {
   title: `Page Not Found | ${siteMeta.name}`,

@@ -1,40 +1,33 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  canonicalPeopleResearchAreas,
-  normalizePeopleText,
-} from '../../src/shared/content/people.ts'
-import {
   filterPeopleDirectory,
   getPeopleFilterOptions,
   peopleSectionOrder,
-} from '../../src/shared/domain/people.ts'
-import { emptyFilters, people } from '../fixtures/website-roster.mjs'
+} from '../../src/shared/people/directory.ts'
+import { normalizePeopleText } from '../../src/shared/people/sections.ts'
+import { emptyFilters, people } from '../fixtures/people-directory.mjs'
 
 test('Filter options preserve the published PI order before other supervisors', () => {
   assert.deepEqual(getPeopleFilterOptions(people), {
     sections: peopleSectionOrder,
-    areas: canonicalPeopleResearchAreas,
+    areas: ['AI Agents', 'Human-AI Interaction', 'Robotics'],
     affiliations: ['Imperial', 'UCL', 'Oxford'],
-    supervisors: [
-      'Jakob Foerster',
-      'Tim Rocktäschel',
-      'Ani Calinescu',
-      'Antoine Cully',
-      'Laura Toni',
-      'Shimon Whiteson',
-    ],
+    supervisors: ['Kim Märk', 'Alex Ren', 'Sam Cook'],
   })
 })
 
 test('Only represented areas appear, with new labels listed once after canonical areas', () => {
   const profiles = [
-    { ...people[0], researchAreas: ['Robotics', 'New Area', 'AI Agents'] },
-    { ...people[1], researchAreas: ['Another Area', 'New Area'] },
+    { ...people[0], researchAreas: ['AI Evaluations', 'New Area'] },
+    {
+      ...people[1],
+      researchAreas: ['Another Area', 'New Area', 'AI Safety & Governance'],
+    },
   ]
   assert.deepEqual(getPeopleFilterOptions(profiles).areas, [
-    'AI Agents',
-    'Robotics',
+    'AI Safety & Governance',
+    'AI Evaluations',
     'Another Area',
     'New Area',
   ])
@@ -43,13 +36,13 @@ test('Only represented areas appear, with new labels listed once after canonical
 test('Name search handles case, accents and decomposed Unicode without changing display names', () => {
   assert.equal(normalizePeopleText('JOÃO'), 'joao')
   assert.equal(normalizePeopleText('JOA\u0303O'), 'joao')
-  const filters = { ...emptyFilters, query: '   ROCKTASCHEL  ' }
+  const filters = { ...emptyFilters, query: '   MARK  ' }
   const { sections } = filterPeopleDirectory(people, filters)
   assert.deepEqual(
     sections.flatMap(({ people }) => people.map((p) => p.name)),
-    ['Tim Rocktäschel'],
+    ['Kim Märk'],
   )
-  assert.equal(filters.query, '   ROCKTASCHEL  ')
+  assert.equal(filters.query, '   MARK  ')
 })
 
 test('Only public names are searchable', () => {
@@ -61,11 +54,11 @@ test('Only public names are searchable', () => {
 
 test('Selecting a PI keeps that supervisor visible alongside matching supervisees', () => {
   const filters = {
-    query: 'Davide',
+    query: 'Avery',
     section: 'Associate Members',
     affiliation: 'UCL',
     area: 'AI Agents',
-    supervisor: ' Tim Rocktäschel ',
+    supervisor: ' Kim Märk ',
   }
   const { sections, visiblePeopleCount } = filterPeopleDirectory(
     people,
@@ -75,11 +68,12 @@ test('Selecting a PI keeps that supervisor visible alongside matching supervisee
   assert.deepEqual(
     sections.map(({ title, people }) => [title, people.map((p) => p.slug)]),
     [
-      ['Principal Investigator', ['tim-rocktaschel']],
-      ['Associate Members', ['davide-paglieri']],
+      ['Principal Investigator', ['kim-mark']],
+      ['Associate Members', ['avery-noel']],
     ],
   )
 
+  // Each mismatch removes the supervisee while the selected PI stays visible.
   for (const mismatch of [
     { query: 'unmatched' },
     { section: 'Postdoc' },
@@ -88,25 +82,18 @@ test('Selecting a PI keeps that supervisor visible alongside matching supervisee
   ]) {
     const result = filterPeopleDirectory(people, { ...filters, ...mismatch })
     assert.equal(result.visiblePeopleCount, 1)
-    assert.equal(result.sections[0].people[0].slug, 'tim-rocktaschel')
+    assert.equal(result.sections[0].people[0].slug, 'kim-mark')
   }
 })
 
 test('An adjunct supervisor filter includes co-supervised students without adding the supervisor', () => {
   const result = filterPeopleDirectory(people, {
     ...emptyFilters,
-    supervisor: 'Shimon Whiteson',
+    supervisor: 'Sam Cook',
   })
   const slugs = result.sections.flatMap(({ people }) =>
     people.map((p) => p.slug),
   )
-  assert.equal(result.visiblePeopleCount, 12)
-  assert.ok(slugs.includes('ravi-hammond'))
-  assert.ok(!slugs.includes('shimon-whiteson'))
-  assert.deepEqual(
-    slugs,
-    people
-      .filter((p) => p.supervisors?.includes('Shimon Whiteson'))
-      .map((p) => p.slug),
-  )
+  assert.equal(result.visiblePeopleCount, 2)
+  assert.deepEqual(slugs, ['zoe-xu', 'bea-chen'])
 })

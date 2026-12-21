@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { filterPeopleDirectory } from '../../src/shared/domain/people.ts'
+import { filterPeopleDirectory } from '../../src/shared/people/directory.ts'
 import { emptyFilters, people } from '../fixtures/website-roster.mjs'
 import * as fixtures from '../fixtures/website-roster-directory.mjs'
 
@@ -17,6 +17,8 @@ test('The directory retains every published route in its original section and or
     ),
     fixtures.expectedSlugsBySection,
   )
+
+  // Check that the published route order still puts newer PhD cohorts first.
   const cohortYears = directory.sections
     .find(({ title }) => title === 'PhD Student')
     .people.map(({ phdStartYear }) => phdStartYear)
@@ -27,11 +29,11 @@ test('The directory retains every published route in its original section and or
   )
 })
 
-test('Public listings preserve their primary professional link', () => {
+test('Public listings preserve their public website link', () => {
   const { sections } = filterPeopleDirectory(people, emptyFilters)
   const links = new Map(
     sections.flatMap((section) =>
-      section.people.map((p) => [p.slug, p.primaryPersonLink]),
+      section.people.map((p) => [p.slug, p.links?.website]),
     ),
   )
   const expected = {

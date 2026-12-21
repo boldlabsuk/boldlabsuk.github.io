@@ -1,19 +1,16 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import snapshot from '../../mocks/people.json' with { type: 'json' }
+import { newsPosts } from '../../src/shared/news/content.ts'
 import {
   expressionOfInterestFormConfig,
   getExpressionOfInterestEmbedUrl,
-  homepageContent,
-  navigation,
-  newsPosts,
-  opportunities,
-  opportunityRoutes,
-  papers,
-  siteMeta,
-} from '../../src/shared/content/index.ts'
-import { publicPeopleSchema } from '../../src/shared/contracts/people.ts'
-import { getPaperFilterOptions } from '../../src/shared/domain/papers.ts'
+} from '../../src/shared/opportunities/expression-of-interest.ts'
+import { opportunityRoutes } from '../../src/shared/opportunities/opportunities.ts'
+import { papers } from '../../src/shared/papers/content.ts'
+import { getPaperFilterOptions } from '../../src/shared/papers/papers.ts'
+import { publicPeopleSchema } from '../../src/shared/people/contract.ts'
+import { homepageContent, navigation, siteMeta } from '../../src/shared/site.ts'
 
 const placeholderPersonNames = [
   'Amara Singh',
@@ -134,7 +131,6 @@ test('structured content supports people, news, papers, and opportunities', () =
   assert.ok(people.length >= 10)
   assert.ok(newsPosts.length >= 6)
   assert.ok(papers.length >= 7)
-  assert.ok(opportunities.length >= 1)
 
   assert.ok(
     people.every((person) => person.slug && person.researchAreas.length),

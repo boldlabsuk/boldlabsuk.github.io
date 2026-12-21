@@ -2,13 +2,14 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { canonicalPeopleResearchAreas } from '../../src/shared/content/people.ts'
+import { canonicalPeopleResearchAreas } from '../../src/shared/people/sections.ts'
 import * as fixtures from '../fixtures/website-roster.mjs'
 
 const { people } = fixtures
 const profiles = new Map(people.map((person) => [person.slug, person]))
 
 test('Each published portrait has distinct image content', async () => {
+  // Compare bytes across different filenames, retaining both slugs on failure.
   const portraits = new Map()
   for (const { slug, image } of people) {
     const file = await readFile(new URL(`../../mocks${image}`, import.meta.url))
