@@ -1,21 +1,37 @@
 # Next.js website and the BOLD.OS public content API
 
-Accepted on 18 December 2026. The decision covers the target architecture and
-the first local migration. Hosting and the BOLD.OS integration have yet to
-change.
+Accepted on 18 December 2026. This decision describes the target architecture.
+
+## Implementation status on 21 December 2026
+
+The Next.js migration to Vercel is complete. Protected development previews
+and [public staging](https://staging.bold-lab.ai) share one website project
+and a staging mock API. [Production](https://bold-lab.ai) has its own website
+project and independent mock API. The [deployment runbook](../deployment.md)
+describes the approval gate, isolated uploads, verification and rollback.
+
+Each hosted People API now reads an independent private Cloud Firestore
+database. This amendment supersedes the temporary static hosting and Firebase
+deferral in the [original cleanup objective](../cleanup-objective.md).
+The Vercel content function reads one ordered publication per request and
+serves approved portraits separately. The website still consumes only the
+versioned HTTP contract. Local development uses the loopback stub by default.
+
+BOLD.OS integration, editorial policy and the internal data model remain
+deferred. The temporary databases contain only the public representation.
 
 ## Context
 
-The Vite site derives the Website Roster from a repository file, generates
-profile routes at build time and applies listing rules in application code.
-Editing a profile can require a software release. BOLD.OS already manages
-overlapping information, so updates can diverge.
+The former Vite site derived the Website Roster from a repository file,
+generated profile routes at build time and applied listing rules in
+application code. Editing a profile could require a software release.
+BOLD.OS already managed overlapping information, so updates could diverge.
 
 A previous production bundle contained entries excluded from the directory.
 Hiding an entry in React cannot protect information already delivered to a
-visitor. The tracked source roster, signup files, repository history and
-previous deployments need separate review. Changing the application cannot
-withdraw existing copies.
+visitor. Source material, repository history and previous deployments
+require separate review. Changing the application cannot withdraw existing
+copies.
 
 ## Decision
 
@@ -68,11 +84,10 @@ and withdrawals can reach visitors without a website commit, build or deployment
 
 ### Local development and rollout
 
-Start on a dedicated branch from `dev`. During initial development, a local HTTP stub serves a static mock of the
-publicly displayed directory. Use the same versioned route, response contract
-and server reader in every environment. Include only visible profiles, their public fields and referenced
-portraits. Treat the mock format as provisional. This phase requires neither
-the hosted BOLD.OS application nor Firebase access.
+Use the same versioned route, response contract and server reader in every
+environment. The local HTTP stub serves only visible profiles, their public
+fields and referenced portraits. Treat the mock format as provisional.
+The original rollout plan anticipated the following sources after integration.
 
 | Environment | Website | Content |
 | --- | --- | --- |
@@ -89,10 +104,10 @@ Keep ordinary development isolated. No complete production database copy to
 staging is authorised.
 
 Keep the promotion path **`dev` → `staging` → `main`** and existing review
-controls. Cloudflare Pages and GitHub Pages continue to serve the current
-deployments until a separate [Vercel cutover](https://vercel.com/docs/frameworks/full-stack/nextjs).
+controls. The original plan kept Cloudflare Pages and GitHub Pages available
+through the [Vercel cutover](https://vercel.com/docs/frameworks/full-stack/nextjs).
 Configure [environment-specific sources](https://vercel.com/docs/environment-variables)
-before enabling hosted integration. Account for the data source when
+before enabling hosted integration. Verify the data source when
 [promoting a deployment](https://vercel.com/docs/deployments/promoting-a-deployment).
 
 ## Consequences and open decisions
@@ -101,12 +116,9 @@ The new site needs a server runtime. In return it can render crawlable profiles,
 prepare link previews and refresh content independently of software releases.
 The stub supports testing changes and withdrawals across the website boundary.
 The [working v1 contract](../people-api.md) and failure handling are provisional.
-The [preview rollout](../vercel-previews.md) uses a separately deployed
-temporary mock for review. The mock publishes the same approved directory
-and referenced portraits as the local stub. Website uploads exclude the mock,
-raw inputs and internal tooling. Vercel protects the review website while its
-server and visitors can retrieve public mock content. Hosting this fixture
-does not establish a BOLD.OS integration or change either custom domain.
+Website uploads exclude the mock, raw inputs and internal tooling.
+The public API and portraits remain accessible even when the website
+deployment requires sign-in.
 
 - **Contract and storage**. Agree the API host, response schema, slug and
   asset lifecycle, backend storage layout and how approved content is produced.
@@ -116,9 +128,9 @@ does not establish a BOLD.OS integration or change either custom domain.
   project availability, [IAM responsibilities](https://firebase.google.com/docs/projects/iam/overview)
   and who deploys the function. Staging needs its own Firebase-backed public API.
   Provisioning, sanitised seeding and review access remain open.
-- **Hosting**. Choose Vercel project settings, region, review gates, domain
-  cutover and rollback. The existing [Firebase configuration](https://github.com/bold-lab-ai/bold-os/blob/main/firebase.json)
-  places Firestore in `europe-west2`. No Vercel region has been selected.
+- **Hosting**. Review runtime placement when integrating BOLD.OS. Its
+  [Firebase configuration](https://github.com/bold-lab-ai/bold-os/blob/main/firebase.json)
+  places Firestore in `europe-west2`.
 
 ## Website implementation
 

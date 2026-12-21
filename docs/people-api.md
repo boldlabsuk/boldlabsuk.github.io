@@ -1,8 +1,9 @@
 # People API v1
 
-This is the working contract between the [local stub](../mocks/people-api.mjs)
-and the [website server](../src/server/people.ts). BOLD.OS will own the hosted
-endpoint. The final contract still needs agreement with that team.
+The [local stub](../mocks/people-api.mjs), [hosted mocks](deployment.md)
+and [website server](../src/server/people.ts) use this working contract.
+BOLD.OS will own the eventual public endpoint. The final contract still
+needs agreement with that team.
 
 ## Request
 
@@ -11,8 +12,9 @@ GET /api/public/v1/people
 Accept: application/json
 ```
 
-Append the path to the environment's public API base URL. No browser cookies,
-user credentials or Firebase keys are sent. The server follows no redirects.
+Append the path to the environment's public API base URL, preserving any
+function prefix. No browser cookies, user credentials or Firebase keys are
+sent. The server follows no redirects.
 
 ## Response
 
@@ -35,14 +37,14 @@ An empty array is a valid published directory. This example uses synthetic data.
 ]
 ```
 
-The executable [Zod contract](../src/shared/contracts/people.ts) validates
+The executable [Zod contract](../src/shared/people/contract.ts) validates
 each response at both ends of the local integration.
 
 | Field | Requirement |
 | --- | --- |
 | `slug` | Unique lowercase ASCII letters and digits separated by single hyphens |
 | `name`, `role` | Nonempty public display text |
-| `section` | One [People Section](../src/shared/content/people.ts) |
+| `section` | One [People Section](../src/shared/people/sections.ts) |
 | `bio` | Public text, possibly empty |
 | `image` | Approved absolute HTTPS URL or `/profile-assets/<filename>` on the API origin |
 | `researchAreas` | Array of public labels, possibly empty |
@@ -58,10 +60,21 @@ photo URLs or drafts. Unknown keys and duplicate slugs invalidate the response.
 A parser cannot establish consent.
 
 Relative portrait URLs resolve against the API origin, independently of
-any function path prefix. They accept a single filename with a WebP, JPEG
-or PNG extension. Hosted content can point to an approved public asset host.
-The browser requests portraits directly. BOLD.OS must also withdraw the asset
-and account for asset caches when a photograph is unpublished.
+any function path prefix. Use a single filename of ASCII letters, digits
+and hyphens ending in `.webp`, `.jpg`, `.jpeg` or `.png`. The mock publisher
+requires these local assets. The website also accepts absolute HTTPS URLs
+on approved public asset hosts. Browsers request portraits directly. When
+withdrawing a photograph, the supplier must remove the asset and account
+for cached copies.
+
+## Temporary hosting
+
+The two hosted services each validate one approved Firestore document
+against the same schema before returning its array. Failure returns 503.
+Only the content server holds a database reader identity. The public
+website, URL paths, response shape and local HTTP fixture are independent
+of the database. See [deployment](deployment.md#temporary-people-publication)
+for the publishing procedure.
 
 ## Freshness and failure
 

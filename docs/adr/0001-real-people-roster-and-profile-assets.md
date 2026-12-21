@@ -1,3 +1,15 @@
 # Real People Roster and Profile Assets
 
-The Our People page will replace placeholder people with the Website Roster derived from `our_people.json`: main-sheet people with profile pictures, excluding Slack-only additions and rows explicitly marked not to list on the BOLD website. The public People Section taxonomy is Principal Investigator, Adjunct Faculty, Postdoc, Research Engineers, PhD Student, Masters Student, and Associate Members. Alumni records from explicit alumni sources are retained in content for attribution and direct person data, but they are omitted from the public Our People directory. Public profile images should be generated as web-safe public assets from the existing `context` files, including converting unsupported formats such as HEIC or PDF, while leaving the original context files unchanged; spreadsheet Gmail addresses are internal admin data and are not published as public email links.
+[ADR 0003](0003-nextjs-and-bold-os-public-content.md) supersedes this
+decision for sourcing, eligibility and portrait publication. See the
+[People contract](../people-api.md) for the current Website Roster.
+
+The original directory replaced placeholders with people from the main
+roster who had profile pictures and had not opted out. Slack-only additions
+were excluded. Alumni from explicit sources were retained for attribution
+and direct profiles but omitted from the directory.
+
+The original People Sections were Principal Investigator, Adjunct Faculty,
+Postdoc, Research Engineers, PhD Student, Masters Student and Associate
+Members. Public portraits were to be generated as web-safe copies while
+preserving the originals. Administrative email addresses stayed private.
