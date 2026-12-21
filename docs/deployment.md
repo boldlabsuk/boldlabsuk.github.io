@@ -16,6 +16,11 @@ of the [website builder](../scripts/build-website-source.mjs) and
 | `bold-website-production` | Production, protected generated URLs and public domains after promotion | Production variable `BOLD_OS_PRODUCTION_API_BASE_URL` |
 | `bold-content-mock-production` | Public production API at `https://bold-content-mock-production.vercel.app` | Independent production snapshot and portraits |
 
+The exported website and both content APIs run in London (`lhr1`) so a
+People page can read the directory without a transatlantic round trip.
+Check the function region on each new deployment, especially if the
+upstream service moves. Static assets still use Vercel's global CDN.
+
 ## Prepare for a release
 
 Use a clean, reviewed checkout, Git, Node.js 24, npm, jq and the Vercel CLI

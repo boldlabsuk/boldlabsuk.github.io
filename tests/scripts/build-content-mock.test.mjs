@@ -24,6 +24,23 @@ async function workspace(t) {
   return root
 }
 
+/** Keeps the round trip for each page request within the London region. */
+test('Both deployment commands place their servers near Firestore', async (t) => {
+  const root = await workspace(t)
+
+  // Read the settings Vercel will receive from each isolated upload.
+  for (const name of ['website-source', 'content-mock']) {
+    const output = join(root, name)
+    const result = spawnSync(process.execPath, [
+      `scripts/build-${name}.mjs`,
+      output,
+    ])
+    assert.equal(result.status, 0, result.stderr.toString())
+    const config = await readFile(join(output, 'vercel.json'), 'utf8')
+    assert.deepEqual(JSON.parse(config).regions, ['lhr1'], name)
+  }
+})
+
 test('The deployed People route has no public snapshot file', async (t) => {
   const output = join(await workspace(t), 'deployment')
   const result = spawnSync(process.execPath, [script, output], {
