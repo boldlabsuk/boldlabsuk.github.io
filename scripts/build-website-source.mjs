@@ -12,13 +12,9 @@ const configFiles = [
 ]
 const publicAssets = new Set([
   'public/bold_full_vector_logo.svg',
-  'public/bold_full_vector_logo_no_background.svg',
   'public/bold_full_vector_logo_white_no_background.svg',
   'public/butterfly_swam.png',
-  'public/favicon.svg',
-  'public/logo_only_b_no_background.svg',
   'public/logo_only_b_no_background_white_outline.svg',
-  'public/logo_only_b_white_no_background.svg',
   'public/research-pillar.svg',
 ])
 const sourceFile =
@@ -46,6 +42,8 @@ export async function buildWebsiteSource(outputDirectory) {
     ) {
       throw new Error('Unapproved file in the website upload')
     }
+    // Keep dormant feature code out of the remote build context.
+    if (/^src\/(?:client|shared)\/(?:news|papers)\//.test(file)) continue
     files.push(file)
   }
   for (const name of configFiles) {

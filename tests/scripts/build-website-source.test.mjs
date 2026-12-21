@@ -24,7 +24,7 @@ const website = [
   'src/app/layout.tsx',
   'src/app/page.tsx',
   'src/app/people/[slug]/page.tsx',
-  'src/client/styles/site.css',
+  'src/client/styles/components.css',
   'src/server/people.ts',
   'src/shared/contracts/people.ts',
   'public/bold_full_vector_logo.svg',
@@ -130,4 +130,23 @@ test('The website upload fails if a required configuration file is absent from t
   const result = run()
   assert.notEqual(result.status, 0)
   assert.match(result.stderr, /package-lock\.json/)
+})
+
+/** Keeps unpublished sections available to editors in the checkout only. */
+test('Website uploads omit inactive News and Papers code, data and styles', async (t) => {
+  const { run, put, git, output } = await fixture(t)
+  // Model each kind of inactive input that would otherwise be eligible.
+  for (const section of ['news', 'papers']) {
+    await put(`src/client/${section}/Page.tsx`, 'inactive')
+    await put(`src/client/${section}/styles.css`, 'inactive')
+    await put(`src/shared/${section}/content.ts`, 'inactive')
+  }
+  git('add', 'src')
+  const result = run()
+  assert.equal(result.status, 0, result.stderr)
+  const paths = await readdir(output, { recursive: true })
+  assert.equal(
+    paths.some((path) => /\/(news|papers)\//.test(path)),
+    false,
+  )
 })

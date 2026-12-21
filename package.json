@@ -18,8 +18,7 @@
     "lint": "biome lint .",
     "fix": "biome check --write .",
     "format": "biome format --write .",
-    "format:check": "biome format .",
-    "profile-cropper": "node scripts/profile-cropper.mjs"
+    "format:check": "biome format ."
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^7.2.0",
