@@ -1,0 +1,100 @@
+/* Keep the update readable at full width without stretching the body copy. */
+.opportunities-index-intro > div.phd-introduction {
+  max-width: 820px;
+}
+
+.phd-introduction p + p {
+  margin-top: 12px;
+  font-size: 17px;
+}
+
+.phd-routes {
+  width: 100%;
+  margin: 12px 0 0;
+  padding-left: 2rem;
+}
+
+.phd-routes > li {
+  padding-block: clamp(24px, 3vw, 36px);
+  padding-left: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.phd-routes > li::marker {
+  color: var(--blue);
+  font-weight: 760;
+  font-size: clamp(21px, 2vw, 26px);
+}
+
+.phd-route,
+.phd-supervisors {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
+  column-gap: clamp(28px, 5vw, 72px);
+  align-items: start;
+}
+
+.phd-route .phd-deadline {
+  margin-top: 18px;
+}
+
+.phd-route > div:last-child {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+.phd-route a:not(.button) {
+  color: var(--blue);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.phd-route a:not(.button):hover {
+  color: var(--ink);
+}
+
+.ucl-project h3,
+.phd-supervisors h3 {
+  font-size: 18px;
+  line-height: 1.35;
+  margin: 4px 0 6px;
+}
+
+.phd-supervisors {
+  border-top: 1px solid var(--line);
+  padding-top: 34px;
+  width: 100%;
+  row-gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.phd-supervisors > h2,
+.phd-supervisors > p {
+  grid-column: 1 / -1;
+}
+
+.phd-supervisors ul {
+  padding-left: 1.25em;
+  margin: 0;
+}
+
+.phd-supervisors li + li {
+  margin-top: 4px;
+}
+
+@media (max-width: 820px) {
+  .phd-routes {
+    padding-left: 1.6rem;
+  }
+
+  .phd-route,
+  .phd-supervisors {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 16px;
+  }
+
+  .phd-route .phd-deadline {
+    margin-top: 12px;
+  }
+}

@@ -5,62 +5,136 @@ import test from 'node:test'
 import { OpportunitiesPage } from '../../src/client/opportunities/OpportunitiesPage'
 import { changeSelect, openBrowser, renderDocument } from '../helpers/browser'
 
-/** Check the main application and return the Oxford funding routes that precede UCL. */
-function checkApplicationRoutes(document: Document) {
+/** Read the public index as a new visitor arriving at a specific UK deadline. */
+function visitIndex(context: TestContext, arrival: string) {
+  context.mock.timers.enable({ apis: ['Date'], now: Date.parse(arrival) })
+  return renderDocument(context, <OpportunitiesPage />)
+}
+
+test('UCL applicants can compare both Iconic projects and submit references on time', (context) => {
+  const document = visitIndex(context, '2027-01-08T11:59:59.999Z')
+  const heading = document.querySelector('h2')
+  assert.equal(
+    heading?.textContent,
+    'Two fully funded UCL studentships with Iconic Interactive',
+  )
+  const ucl = heading?.closest('li')
+  assert.ok(ucl)
+  assert.equal(ucl.querySelector('time')?.dateTime, '2027-01-08T12:00:00Z')
+  assert.match(ucl.textContent, /8 January 2027, 12 noon UK time/)
+  assert.match(ucl.textContent, /four-year studentships/)
+  assert.match(ucl.textContent, /£5,000 per year/)
+  assert.match(ucl.textContent, /£7,000 Research Training Support Grant/)
+  assert.match(ucl.textContent, /Home and international candidates/)
+  assert.match(ucl.textContent, /up to three UELA projects/)
+  assert.match(ucl.textContent, /two references.*by the deadline/i)
+
+  // Each applicant needs the right project code and named supervisors.
+  const projects = ucl.querySelectorAll('h3')
+  assert.equal(projects.length, 2)
+  assert.match(projects[0].textContent, /Open-Ended World Modelling/)
+  assert.match(
+    projects[0].parentElement?.textContent ?? '',
+    /2531cc1056.*Laura Toni.*Jack Parker-Holder/,
+  )
+  assert.match(projects[1].textContent, /Open-Ended Methods for Creativity/)
+  assert.match(
+    projects[1].parentElement?.textContent ?? '',
+    /2531cc1044.*Tim Rocktäschel.*Roberta Raileanu/,
+  )
+
+  const links = ucl.querySelectorAll('a')
+  assert.deepEqual(
+    Array.from(links, (link) => link.href),
+    [
+      'https://www.ucl.ac.uk/engineering/4-year-fully-funded-studentship-open-ended-world-modelling-emergent-multi-agent-behaviour',
+      'https://www.ucl.ac.uk/study/doctoral-school/funding/epsrc-doctoral-funding/epsrc-prospective-doctoral-students/ucl-epsrc-doctoral-landscape-award-uela-studentships',
+    ],
+  )
+  assert.ok(
+    Array.from(links).every(
+      (link) =>
+        link.textContent === 'Find out more' && link.target === '_blank',
+    ),
+  )
+  assert.notEqual(links[0].ariaLabel, links[1].ariaLabel)
+})
+
+test('December applicants can identify the grant they do not need to apply for again', (context) => {
+  const document = visitIndex(context, '2026-12-21T16:45:00Z')
   assert.equal(
     document.querySelector('h1')?.textContent,
     'Apply for a BOLD PhD',
   )
-  const link = document.querySelector<HTMLAnchorElement>(
-    'a[href="/opportunities/phd"]',
+  assert.match(document.body.textContent, /Missed our 2 December deadline\?/)
+  assert.match(document.body.textContent, /reviewing applications/)
+  assert.match(document.body.textContent, /October 2027 entry/)
+
+  // This guidance applies to the training grant and its own application.
+  const grant = document
+    .querySelector('a[href="/opportunities/phd"]')
+    ?.closest('li')
+  assert.ok(grant)
+  assert.equal(
+    grant.querySelector('h2')?.textContent,
+    'EPSRC/UKRI Training Grant',
   )
+  assert.equal(grant.querySelector('time')?.dateTime, '2027-01-27T12:00:00Z')
+  assert.match(grant.textContent, /Wednesday 27 January 2027, 12 noon UK time/)
+  assert.match(grant.textContent, /10 fully funded studentships/)
+  assert.match(grant.textContent, /3–4 years/)
+  assert.match(grant.textContent, /Full-time/)
+  assert.match(grant.textContent, /don’t need to apply again for this grant/)
+  assert.equal(
+    grant.querySelector(
+      'a[href="https://x.com/j_foerst/status/2120924950009659408"]',
+    )?.textContent,
+    '2 December deadline',
+  )
+})
+
+test('Oxford training routes link to each programme and close independently at noon', (context) => {
+  const before = visitIndex(context, '2027-01-06T11:59:59.999Z')
+  const aims = 'a[href="https://aims.robots.ox.ac.uk/study"]'
+  const foundations =
+    'a[href="https://www.ox.ac.uk/admissions/graduate/courses/fundamentals-of-ai"]'
+  const first = before.querySelector(aims)
+  const second = before.querySelector(foundations)
+  assert.equal(first?.textContent, 'AIMS CDT, Oxford')
+  assert.equal(
+    second?.textContent,
+    'Foundations of Artificial Intelligence for Scientific Discovery',
+  )
+  assert.equal(
+    first.closest('p')?.querySelector('time')?.dateTime,
+    '2027-01-27T12:00:00Z',
+  )
+  assert.equal(
+    second.closest('p')?.querySelector('time')?.dateTime,
+    '2027-01-06T12:00:00Z',
+  )
+
+  // A fresh visit at noon must still offer the later deadlines.
+  context.mock.timers.tick(1)
+  const after = renderDocument(context, <OpportunitiesPage />)
+  assert.equal(after.querySelector(foundations), null)
+  assert.ok(after.querySelector(aims))
+  assert.match(after.body.textContent, /2531cc1056/)
+  context.mock.timers.setTime(Date.parse('2027-01-08T12:00:00Z'))
+  const january = renderDocument(context, <OpportunitiesPage />)
+  assert.equal(january.querySelector('a[href*="ucl.ac.uk"]'), null)
+  assert.ok(january.querySelector(aims))
+  assert.ok(january.querySelector('a[href="/opportunities/phd"]'))
+})
+
+test('Opportunities Index leads with the funded PhD and keeps the informal invitation separate', (context) => {
+  const document = visitIndex(context, '2027-01-27T11:59:59.999Z')
+  const link = document.querySelector('a[href="/opportunities/phd"]')
   assert.ok(link)
   assert.equal(link.textContent, 'View programme and how to apply →')
   assert.equal(link.getAttribute('target'), null)
-
-  // Introduce the other routes after the main application link.
-  const pathsHeading = link.nextElementSibling
-  assert.ok(pathsHeading)
-  assert.equal(pathsHeading.tagName, 'H2')
-  assert.equal(pathsHeading.textContent, 'Additional Paths to a PhD with BOLD')
-  const routes = pathsHeading.nextElementSibling
-  assert.ok(routes)
-  assert.equal(
-    routes.textContent,
-    'Oxford’s Foundations of AI for Scientific Discovery CDT and AIMS CDT are also viable routes for a funded PhD with BOLD. To maximise opportunities, we recommend submitting those applications in parallel. The deadlines are 6 January and 27th of January 2027 at noon UK respectively.',
-  )
-  assert.deepEqual(
-    Array.from(routes.querySelectorAll('a'), (course) => [
-      course.textContent,
-      course.href,
-    ]),
-    [
-      [
-        'Foundations of AI for Scientific Discovery CDT',
-        'https://www.ox.ac.uk/admissions/graduate/courses/cdt-foundations-of-artificial-intelligence-sci-disc',
-      ],
-      [
-        'AIMS CDT',
-        'https://www.ox.ac.uk/admissions/graduate/courses/cdt-autonomous-intelligent-machines-and-systems',
-      ],
-    ],
-  )
-
-  return { link, routes }
-}
-
-/** Check the funded call and the informal form that follows it at either deadline. */
-function visitIndex(context: TestContext, arrival: string) {
-  context.mock.timers.enable({ apis: ['Date'], now: Date.parse(arrival) })
-  const document = renderDocument(context, <OpportunitiesPage />)
-  const { link, routes } = checkApplicationRoutes(document)
-  assert.equal(document.querySelector('time')?.dateTime, '2027-01-27T12:00:00Z')
-  const summary = document.body.textContent ?? ''
-  assert.match(summary, /10 fully funded studentships/)
-  assert.match(summary, /October 2027 entry/)
-  assert.match(summary, /3–4 years/)
-  assert.match(summary, /Full-time/)
-  assert.match(summary, /Wednesday 27 January 2027, 12 noon UK time/)
+  const summary = document.body.textContent
+  assert.doesNotMatch(summary, /UELA/)
   assert.doesNotMatch(summary, /BOLD Fellows|Fellowship|Oxford job advert/i)
   assert.equal(document.querySelector('a[href*="187853"]'), null)
 
@@ -92,27 +166,6 @@ function visitIndex(context: TestContext, arrival: string) {
   assert.equal(form.querySelector('select')?.required, true)
   assert.equal(form.querySelector('select')?.value, '')
   assert.equal(document.querySelector('iframe'), null)
-
-  return { document, routes }
-}
-
-test('UCL studentships have a separate application and earlier deadline', (context) => {
-  const { routes } = visitIndex(context, '2027-01-08T11:59:59.999Z')
-  const ucl = routes.nextElementSibling
-  assert.ok(ucl)
-  assert.match(ucl.textContent, /two BOLD PhD studentships/)
-  assert.match(ucl.textContent, /Apply separately to UCL/)
-  assert.equal(
-    ucl.querySelector('a')?.href,
-    'https://www.ucl.ac.uk/study/doctoral-school/funding/epsrc-doctoral-funding/epsrc-prospective-doctoral-students/ucl-epsrc-doctoral-landscape-award-uela-studentships',
-  )
-  assert.equal(ucl.querySelector('time')?.dateTime, '2027-01-08T12:00:00Z')
-  assert.match(ucl.textContent, /12 noon UK time on 8 January 2027/)
-})
-
-test('Opportunities Index leads with the funded PhD and keeps the informal invitation separate', (context) => {
-  const { document } = visitIndex(context, '2027-01-27T11:59:59.999Z')
-  assert.doesNotMatch(document.body.textContent, /UELA/)
 })
 
 /** Choose an interest and verify what the embedded form receives. */
