@@ -1,5 +1,12 @@
 import { execFileSync } from 'node:child_process'
-import { lstat, mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
+import {
+  copyFile,
+  lstat,
+  mkdir,
+  readdir,
+  readFile,
+  writeFile,
+} from 'node:fs/promises'
 import { basename, join, resolve } from 'node:path'
 import {
   peoplePath,
@@ -26,7 +33,10 @@ const config = {
       ],
     },
   ],
-  rewrites: [{ source: peoplePath, destination: '/people.json' }],
+  regions: ['lhr1'],
+  functions: {
+    'api/public/v1/people.mjs': { includeFiles: 'src/shared/people/*.ts' },
+  },
 }
 
 /** Resolves a mock input and rejects symlinks before opening its contents. */
@@ -105,7 +115,43 @@ function requireCommittedInputs(portraits) {
   }
 }
 
-/** Builds an isolated static API in a new or empty output directory. */
+/** Packages only the read-only function, its validation contract and runtime. */
+async function writeContentServer(output) {
+  // These dependencies belong to the isolated content server alone.
+  const manifest = {
+    private: true,
+    type: 'module',
+    engines: { node: '24.x' },
+    dependencies: {
+      '@google-cloud/firestore': '9.4.1',
+      '@vercel/oidc': '6.0.6',
+      'google-auth-library': '11.4.1',
+      zod: '4.4.3',
+    },
+  }
+  await writeFile(join(output, 'package.json'), JSON.stringify(manifest))
+  const handler = join(output, 'api/public/v1')
+  const shared = join(output, 'src/shared/people')
+  await mkdir(handler, { recursive: true })
+  await mkdir(shared, { recursive: true })
+  await mkdir(join(output, 'mocks'))
+  await copyFile(
+    await regularFile('hosted-people.mjs'),
+    join(output, 'mocks/hosted-people.mjs'),
+  )
+  for (const name of ['contract.ts', 'sections.ts']) {
+    await copyFile(
+      new URL(`../src/shared/people/${name}`, mock),
+      join(shared, name),
+    )
+  }
+  await writeFile(
+    join(handler, 'people.mjs'),
+    "export { default } from '../../../mocks/hosted-people.mjs'\n",
+  )
+}
+
+/** Builds an isolated Firestore API in a new or empty output directory. */
 export async function buildContentMock(outputDirectory) {
   // Validate every input before writing anything to the deployment.
   const people = await readRoster()
@@ -126,7 +172,7 @@ export async function buildContentMock(outputDirectory) {
   for (const [name, portrait] of portraits) {
     await writeFile(join(assets, name), portrait)
   }
-  await writeFile(join(site, 'people.json'), JSON.stringify(people))
+  await writeContentServer(outputDirectory)
   await writeFile(join(outputDirectory, 'vercel.json'), JSON.stringify(config))
 }
 
