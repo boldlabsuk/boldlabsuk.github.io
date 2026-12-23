@@ -81,6 +81,14 @@ async function checkSearch(origin) {
 
 /** Exercises publication, edits, withdrawal and failure on one running site. */
 async function checkChanges(origin) {
+  // Editorial thumbnails remain usable even when the directory is empty.
+  const homepage = new JSDOM(await readPage(origin, '/')).window.document
+  assert.deepEqual(requests, [], 'Home must not request the People roster')
+  assert.equal(
+    homepage.querySelectorAll('#team img[src^="/faculty/"]').length,
+    7,
+  )
+
   await page(origin, path, 404)
   people = [person]
   await checkPublication(origin)

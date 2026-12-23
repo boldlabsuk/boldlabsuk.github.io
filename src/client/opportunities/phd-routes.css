@@ -70,7 +70,7 @@
 }
 
 .phd-training p + p {
-  border-top: 1px solid #c7d0d6;
+  border-top: 1px solid var(--line);
   padding-top: 20px;
 }
 
@@ -115,6 +115,7 @@
   gap: 16px;
 }
 
+.phd-introduction a[target="_blank"],
 .phd-route time span,
 .phd-overview .supervisor-link {
   text-wrap: nowrap;

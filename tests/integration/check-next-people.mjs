@@ -69,6 +69,10 @@ async function page(origin, path) {
 /** Checks homepage copy, actions and high-priority image delivery. */
 async function checkHome(origin) {
   const home = await page(origin, '/')
+  // The header returns to the top. The footer repeats the logo without a second link.
+  assert.ok(home.querySelector('header a.brand[href="#top"]'))
+  assert.ok(home.querySelector('footer span.footer-brand img'))
+  assert.equal(home.querySelectorAll('.chapters a').length, 5)
   assert.equal(
     home.querySelector('h1')?.textContent,
     'Building the next AI paradigm.',
@@ -98,6 +102,10 @@ async function checkHome(origin) {
 /** Checks the Expression of Interest and PhD advert before hydration. */
 async function checkOpportunities(origin) {
   const opportunities = await page(origin, '/opportunities')
+  // Interior pages offer a way back to Home in both navigation landmarks.
+  assert.ok(opportunities.querySelector('header a.brand[href="/"]'))
+  assert.ok(opportunities.querySelector('footer a.footer-brand[href="/"] img'))
+  assert.equal(opportunities.querySelector('.chapters'), null)
   assert.equal(opportunities.title, 'Opportunities | BOLD Lab')
   assert.match(
     opportunities.querySelector('meta[name="description"]')?.content,

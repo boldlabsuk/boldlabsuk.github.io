@@ -1,10 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {
-  getNextPeopleActiveFilterPillOrder,
-  orderPeopleActiveFilterPills,
-  type PeopleActiveFilterPillKey,
-} from '../../src/client/people/activeFilterPillOrder.ts'
+import { orderPeopleActiveFilterPills } from '../../src/client/people/activeFilterPillOrder.ts'
 import { allFilterValue } from '../../src/shared/filters.ts'
 import { getPeopleActiveFilterPills } from '../../src/shared/people/directory.ts'
 
@@ -107,20 +103,19 @@ test('People active filter pills include metadata for every active filter', () =
 /** Apply a visitor's edits one at a time so the activation order survives changes. */
 function editFilters(...changes: Partial<typeof emptyFilters>[]) {
   let filters = emptyFilters
-  let order: PeopleActiveFilterPillKey[] = []
+  let pills = getPeopleActiveFilterPills(filters)
+
+  // Each visitor action starts with the choices still visible from the last one.
   for (const change of changes) {
     filters = { ...filters, ...change }
-    order = getNextPeopleActiveFilterPillOrder(order, filters)
+    pills = orderPeopleActiveFilterPills(pills, filters)
   }
-  const pills = orderPeopleActiveFilterPills(
-    getPeopleActiveFilterPills(filters),
-    order,
-  )
-  return { order, pills }
+
+  return pills
 }
 
 test('People active filter pills render in activation order', () => {
-  const { pills } = editFilters(
+  const pills = editFilters(
     { affiliation: 'BOLD Lab' },
     { query: 'Casey' },
     { section: 'PhD Student' },
@@ -132,7 +127,7 @@ test('People active filter pills render in activation order', () => {
 })
 
 test('People active filter pills keep position when active values change', () => {
-  const { pills } = editFilters(
+  const pills = editFilters(
     { affiliation: 'BOLD Lab' },
     { query: 'Casey' },
     { query: 'Alex' },
@@ -147,16 +142,19 @@ test('People active filter pills keep position when active values change', () =>
 })
 
 test('People active filter pills remove cleared filters from activation order', () => {
-  const { order } = editFilters(
+  const pills = editFilters(
     { affiliation: 'BOLD Lab' },
     { query: 'Casey' },
     { query: '' },
   )
-  assert.deepEqual(order, ['affiliation'])
+  assert.deepEqual(
+    pills.map((pill) => pill.key),
+    ['affiliation'],
+  )
 })
 
 test('People active filter pills append removed filters when re-added', () => {
-  const { pills } = editFilters(
+  const pills = editFilters(
     { affiliation: 'BOLD Lab' },
     { query: 'Casey' },
     { section: 'PhD Student' },

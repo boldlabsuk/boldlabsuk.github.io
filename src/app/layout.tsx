@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
-import { SiteShell } from '@/client/components/SiteShell'
+import { SiteFooter } from '@/client/components/SiteFooter'
+import { PrimaryNavigation } from '@/client/components/SiteNavigation'
 import { publicSiteUrl, siteMeta } from '@/shared/site'
 import '@fortawesome/fontawesome-svg-core/styles.css'
 import '../client/styles/globals.css'
@@ -25,10 +26,15 @@ export const metadata: Metadata = {
 
 /** Wraps every route in the English document and shared site navigation. */
 export default function RootLayout({ children }: { children: ReactNode }) {
+  // Keep the static footer and its social icons out of the navigation bundle.
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body>
-        <SiteShell>{children}</SiteShell>
+        <div className="app-shell" id="top">
+          <PrimaryNavigation />
+          <main id="main-content">{children}</main>
+          <SiteFooter />
+        </div>
       </body>
     </html>
   )

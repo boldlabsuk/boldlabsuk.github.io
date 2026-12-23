@@ -1,6 +1,6 @@
 import { faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, type MouseEvent, useState } from 'react'
 import { SelectFilter } from '@/client/components/SelectFilter'
 import { allFilterValue } from '@/shared/filters'
 import {
@@ -11,8 +11,26 @@ import type { PeopleDirectoryControls } from './usePeopleDirectoryFilters'
 
 type ControlsProps = { controls: PeopleDirectoryControls }
 
+/** Identifies the control that owns a filter, including the name search. */
+function filterControlId(key: PeopleActiveFilterPill['key']) {
+  // Only the search field uses a different name from its filter key.
+  return key === 'query' ? 'people-search' : `people-${key}`
+}
+
+/** Returns keyboard users to the field before its action button disappears. */
+function restoreFilterFocus(
+  event: MouseEvent<HTMLButtonElement>,
+  key: PeopleActiveFilterPill['key'],
+) {
+  // Keyboard clicks have no pointer count. Leave taps alone to avoid reopening the keyboard.
+  if (event.detail === 0) {
+    document.getElementById(filterControlId(key))?.focus()
+  }
+}
+
 /** Combines the name search, roster choices and removable active filters. */
 export function PeopleFilters({ controls }: ControlsProps) {
+  // Keep the fields in the same reading order as their keyboard stops.
   return (
     <section
       className="filter-panel people-filter-panel"
@@ -31,6 +49,7 @@ const nameSearchButton = (
     className="people-name-search-submit"
     type="submit"
     aria-label="Search by name"
+    onClick={(event) => restoreFilterFocus(event, 'query')}
   >
     <FontAwesomeIcon
       icon={faMagnifyingGlass}
@@ -47,6 +66,7 @@ function PeopleNameSearch({ controls }: ControlsProps) {
 
   /** Updates the name filter without navigating away or clearing selections. */
   function submitNameSearch(event: FormEvent<HTMLFormElement>) {
+    // The directory owns the URL, so the form can stay on this page.
     event.preventDefault()
     if (trimmedQuery) controls.updateFilter('query', trimmedQuery)
     setDraftQuery('')
@@ -62,18 +82,12 @@ function PeopleNameSearch({ controls }: ControlsProps) {
         method="get"
         onSubmit={submitNameSearch}
       >
-        <label htmlFor="people-search">
+        <label htmlFor={filterControlId('query')}>
           <span>Search by name</span>
         </label>
-        <div
-          className={
-            trimmedQuery
-              ? 'people-name-search-control has-submit'
-              : 'people-name-search-control'
-          }
-        >
+        <div className="people-name-search-control">
           <input
-            id="people-search"
+            id={filterControlId('query')}
             name="q"
             type="search"
             value={draftQuery}
@@ -110,10 +124,11 @@ function PeopleSelectFilters({ controls }: ControlsProps) {
     },
   ] as const
 
+  // Each native select keeps its own keyboard and touch behaviour.
   return selectFilters.map((filter) => (
     <SelectFilter
       key={filter.key}
-      id={`people-${filter.key}`}
+      id={filterControlId(filter.key)}
       label={filter.label}
       value={controls.filters[filter.key] ?? allFilterValue}
       options={[allFilterValue, ...filter.options]}
@@ -123,56 +138,45 @@ function PeopleSelectFilters({ controls }: ControlsProps) {
   ))
 }
 
-/** Keeps the active filter row mounted until its closing transition ends. */
+/** Shows the committed choices in the same update as the matching people. */
 function PeopleActiveFilters({ controls }: ControlsProps) {
-  const { isMounted, isOpen, activeFilterPills } = controls
-
-  if (!isMounted) {
-    return null
-  }
+  // Removing the last choice also removes the row and its grid gap.
+  if (controls.activeFilterPills.length === 0) return null
 
   return (
-    <div
-      className={
-        isOpen
-          ? 'people-filter-actions is-open'
-          : 'people-filter-actions is-closed'
-      }
-      aria-hidden={!isOpen}
+    <fieldset
+      className="people-active-filter-pills"
+      aria-label="Active people filters"
     >
-      <div className="people-filter-actions-inner">
-        <fieldset
-          className="people-active-filter-pills"
-          aria-label="Active people filters"
-        >
-          {activeFilterPills.map((pill) => (
-            <PeopleFilterPill key={pill.key} pill={pill} controls={controls} />
-          ))}
-        </fieldset>
-      </div>
-    </div>
+      {controls.activeFilterPills.map((pill) => (
+        <PeopleFilterPill key={pill.key} pill={pill} controls={controls} />
+      ))}
+    </fieldset>
   )
 }
 
-/** Offers a labelled removal button for one filter while the row is open. */
+/** Offers a labelled removal button for one filter. */
 function PeopleFilterPill({
   pill,
   controls,
 }: ControlsProps & { pill: PeopleActiveFilterPill }) {
+  /** Hands focus back while the removal button is still mounted. */
+  function removeFilter(event: MouseEvent<HTMLButtonElement>) {
+    // Keep the action and the focus change together for every filter.
+    restoreFilterFocus(event, pill.key)
+    controls.clearPeopleFilter(pill.key)
+  }
+
+  // Make the whole pill a single target, including its close icon.
   return (
     <button
       className="people-active-filter-pill"
       type="button"
       aria-label={pill.removeLabel}
-      disabled={!controls.isOpen}
-      onClick={() => controls.clearPeopleFilter(pill.key)}
+      onClick={removeFilter}
     >
-      <span className="people-active-filter-pill-text">
-        {pill.displayLabel}
-      </span>
-      <span className="people-active-filter-pill-remove" aria-hidden="true">
-        <FontAwesomeIcon icon={faXmark} aria-hidden="true" focusable="false" />
-      </span>
+      <span>{pill.displayLabel}</span>
+      <FontAwesomeIcon icon={faXmark} aria-hidden="true" focusable="false" />
     </button>
   )
 }

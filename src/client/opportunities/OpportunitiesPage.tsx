@@ -73,6 +73,9 @@ const previousApplicationNote = (
 const uelaUrl =
   'https://www.ucl.ac.uk/study/doctoral-school/funding/epsrc-doctoral-funding/epsrc-prospective-doctoral-students/ucl-epsrc-doctoral-landscape-award-uela-studentships'
 
+const phdQuestionsUrl =
+  'https://www.reddit.com/r/BOLDLab/comments/1ymbpet/bold_phd_ask_us_anything/'
+
 // The detailed advert belongs to this grant alone. Keep navigation in this tab.
 const trainingGrant = (
   <section className="phd-route">
@@ -119,6 +122,10 @@ function OpportunitiesHero({ status }: { status: ApplicationStatus }) {
           )}
           the <a href="#training-grant">EPSRC/UKRI Training Grant</a> or a{' '}
           <a href="#doctoral-training">Centre for Doctoral Training</a>.
+        </p>
+        <p>
+          Questions about the BOLD PhD process?{' '}
+          <ExternalLink href={phdQuestionsUrl}>Ask us on Reddit</ExternalLink>.
         </p>
       </div>
       <ol className="phd-routes" aria-label="PhD application routes">

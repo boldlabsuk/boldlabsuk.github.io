@@ -3,6 +3,7 @@ import {
   faBluesky,
   faGithub,
   faGoogleScholar,
+  faReddit,
   faSquareLinkedin,
   faXTwitter,
 } from '@fortawesome/free-brands-svg-icons'
@@ -10,35 +11,34 @@ import { faInstagram } from '@fortawesome/free-brands-svg-icons/faInstagram'
 import { faHouseChimney } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { ExternalLink } from '@/client/components/ExternalLink'
-import type { PublicPerson } from '@/shared/people/contract'
-import { getPersonSocialLinkItems } from './socialLinkItems'
+import {
+  getPersonSocialLinkItems,
+  type SocialLinkOptions,
+} from './socialLinkItems'
 
 const socialLinkIcons: Record<string, IconDefinition> = {
   website: faHouseChimney,
   googleScholar: faGoogleScholar,
   twitter: faXTwitter,
   linkedin: faSquareLinkedin,
+  reddit: faReddit,
   github: faGithub,
   bluesky: faBluesky,
   instagram: faInstagram,
 }
 
-/** Shows professional links as labels or compact icons, omitting empty sets. */
-export function SocialLinks({
-  links,
-  personName,
-  compact = false,
-}: {
-  links?: PublicPerson['links']
-  personName: string
-  compact?: boolean
-}) {
-  const items = getPersonSocialLinkItems({ links, personName })
+/**
+ * Shows the available accounts in the order chosen for this part of the site.
+ *
+ * @param props Destinations, account owner and optional compact presentation.
+ * @returns Labelled links or icons, or nothing when no links are public.
+ */
+export function SocialLinks(props: SocialLinkOptions & { compact?: boolean }) {
+  // The footer and directory share the same accessible labels and icons.
+  const items = getPersonSocialLinkItems(props)
+  if (items.length === 0) return null
 
-  if (items.length === 0) {
-    return null
-  }
-
+  const { compact } = props
   return (
     <div
       className={compact ? 'social-links social-links-compact' : 'social-links'}

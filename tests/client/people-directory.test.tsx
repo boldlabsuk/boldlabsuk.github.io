@@ -81,15 +81,6 @@ async function visitDirectory(context: TestContext, url = newsletterUrl) {
   await openBrowser(context, url, directory(url))
 }
 
-/** Give the filter bar one frame to enter after the first selection. */
-async function chooseFilter(selector: string, value: string) {
-  const select = await changeSelect(selector, value)
-  await act(async () => {
-    await new Promise((resolve) => window.requestAnimationFrame(resolve))
-  })
-  return select
-}
-
 /** Wait for the browser's navigation event before checking restored controls. */
 async function traverseHistory(direction: 'back' | 'forward') {
   const navigated = new Promise<void>((resolve) => {
@@ -215,7 +206,7 @@ test('copied People Directory URL restores the visible filters and results', asy
 
 test('selecting a People Directory filter updates the shareable URL', async (context) => {
   await visitDirectory(context)
-  const sectionFilter = await chooseFilter(
+  const sectionFilter = await changeSelect(
     '#people-section',
     'Associate Members',
   )
@@ -226,6 +217,32 @@ test('selecting a People Directory filter updates the shareable URL', async (con
   )
 })
 
+test('the first selected filter can be removed immediately', async (context) => {
+  await visitDirectory(context)
+  const role = await changeSelect('#people-section', 'Associate Members')
+
+  // A visitor can undo a choice as soon as the matching people appear.
+  const remove = document.querySelector<HTMLButtonElement>(
+    'button[aria-label="Remove role filter: Associate Members"]',
+  )
+  assert.ok(remove)
+  assert.equal(remove.disabled, false)
+  assert.equal(document.querySelectorAll('#people-results article').length, 1)
+  await act(() => remove.click())
+
+  // The last pill disappears with its results, leaving no empty filter row.
+  assert.equal(role.value, 'All')
+  assert.equal(
+    document.querySelectorAll('#people-results article').length,
+    people.length,
+  )
+  assert.equal(
+    document.querySelector('[aria-label="Active people filters"]'),
+    null,
+  )
+  assert.equal(window.location.href, newsletterUrl)
+})
+
 test('submitting a People Directory name search updates the shareable URL', async (context) => {
   await visitDirectory(context)
   const searchInput = await changeInput('#people-search', 'Avery')
@@ -233,28 +250,22 @@ test('submitting a People Directory name search updates the shareable URL', asyn
   assert.ok(searchForm)
 
   // The address remains shareable while the visitor edits a draft.
-  assert.equal(
-    searchForm
-      .querySelector('button[type="submit"]')
-      ?.getAttribute('aria-label'),
-    'Search by name',
+  const submit = searchForm.querySelector<HTMLButtonElement>(
+    'button[type="submit"]',
   )
+  assert.ok(submit)
+  assert.equal(submit.getAttribute('aria-label'), 'Search by name')
 
   assert.equal(
     window.location.href,
     'https://bold-lab.ai/people/?utm_source=newsletter#people-results',
   )
 
-  await act(async () => {
-    searchForm.dispatchEvent(
-      new window.SubmitEvent('submit', {
-        bubbles: true,
-        cancelable: true,
-      }),
-    )
-    await new Promise((resolve) => window.requestAnimationFrame(resolve))
-  })
+  // The submit button disappears, so keyboard users continue in the search field.
+  submit.focus()
+  await act(() => submit.click())
 
+  assert.equal(document.activeElement?.id, searchInput.id)
   assert.equal(searchInput.value, '')
   assert.equal(
     window.location.href,
@@ -268,10 +279,10 @@ test('submitting a People Directory name search updates the shareable URL', asyn
 
 test('People Section, supervisor, research area, and affiliation share one URL', async (context) => {
   await visitDirectory(context)
-  await chooseFilter('#people-section', 'Associate Members')
-  await chooseFilter('#people-supervisor', 'Kim Märk')
-  await chooseFilter('#people-area', 'AI Agents')
-  await chooseFilter('#people-affiliation', 'UCL')
+  await changeSelect('#people-section', 'Associate Members')
+  await changeSelect('#people-supervisor', 'Kim Märk')
+  await changeSelect('#people-area', 'AI Agents')
+  await changeSelect('#people-affiliation', 'UCL')
 
   assert.equal(
     window.location.href,
@@ -280,6 +291,20 @@ test('People Section, supervisor, research area, and affiliation share one URL',
   assert.match(
     document.querySelector('#people-results')?.textContent ?? '',
     /Avery Noel/,
+  )
+})
+
+test('a new filter follows the choices already visible from a shared link', async (context) => {
+  await visitDirectory(context, 'https://bold-lab.ai/people/?affiliation=UCL')
+
+  // Keep the existing removal button in place when a role is added.
+  await changeSelect('#people-section', 'Associate Members')
+  const buttons = document.querySelectorAll(
+    '[aria-label="Active people filters"] button',
+  )
+  assert.deepEqual(
+    Array.from(buttons, (button) => button.textContent),
+    ['UCL', 'Associate Members'],
   )
 })
 
@@ -295,10 +320,13 @@ test('clearing one People Directory filter preserves the other URL filters', asy
 
   assert.ok(removeSectionFilter)
 
+  // A keyboard user needs a predictable place to continue after removal.
+  removeSectionFilter.focus()
   await act(async () => {
     removeSectionFilter.click()
   })
 
+  assert.equal(document.activeElement?.id, 'people-section')
   assert.equal(
     document.querySelector<HTMLSelectElement>('#people-section')?.value,
     'All',
@@ -315,8 +343,8 @@ test('clearing one People Directory filter preserves the other URL filters', asy
 
 test('Back and Forward restore People Directory filters from session history', async (context) => {
   await visitDirectory(context)
-  await chooseFilter('#people-section', 'Associate Members')
-  await chooseFilter('#people-area', 'AI Agents')
+  await changeSelect('#people-section', 'Associate Members')
+  await changeSelect('#people-area', 'AI Agents')
 
   await traverseHistory('back')
 
@@ -370,7 +398,7 @@ test('Back and Forward restore People Directory filters from session history', a
 /** A history entry owns its committed filters, never half-typed input. */
 test('Back discards a draft name without searching for it', async (context) => {
   await visitDirectory(context)
-  await chooseFilter('#people-affiliation', 'UCL')
+  await changeSelect('#people-affiliation', 'UCL')
   const input = await changeInput('#people-search', 'not yet submitted')
   assert.equal(document.querySelectorAll('.person-listing').length, 7)
 

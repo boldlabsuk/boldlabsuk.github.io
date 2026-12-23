@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <svg xmlns="http://www.w3.org/2000/svg">
-  <title>Decorative Ionic pillar</title>
+  <title>BOLD homepage illustrations</title>
   <symbol id="research-pillar" viewBox="0 0 506 1104" fill="none" stroke-linecap="round">
     <defs>
       <linearGradient id="b" x2="0" y2="1">
@@ -35,5 +35,35 @@
       <use href="#h"/>
       <use href="#h" transform="matrix(1 0 0 -1 0 1520)"/>
     </g>
+  </symbol>
+  <symbol id="chapter-eye" viewBox="0 0 24 24" fill="currentColor">
+    <path fill-rule="evenodd" d="M1.1 11.58C3.66 7.36 7.42 5.15 12 5.15s8.34 2.21 10.9 6.43a.8.8 0 0 1 0 .84C20.34 16.64 16.58 18.85 12 18.85S3.66 16.64 1.1 12.42a.8.8 0 0 1 0-.84ZM4.72 12c1.88 2.73 4.31 4.45 7.28 4.45s5.4-1.72 7.28-4.45C17.4 9.27 14.97 7.55 12 7.55S6.6 9.27 4.72 12Z"/>
+    <circle cx="12" cy="12" r="2.85"/>
+  </symbol>
+  <symbol id="chapter-parthenon" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M2.35 7.1 11.47 2.3a1.14 1.14 0 0 1 1.06 0l9.12 4.8c.62.33.39 1.4-.34 1.4H2.69c-.73 0-.96-1.07-.34-1.4Z"/>
+    <rect x="4.5" y="10" width="3" height="8" rx=".32"/>
+    <rect x="10.5" y="10" width="3" height="8" rx=".32"/>
+    <rect x="16.5" y="10" width="3" height="8" rx=".32"/>
+    <rect x="2" y="19.5" width="20" height="2" rx=".55"/>
+  </symbol>
+  <symbol id="chapter-people" viewBox="0 0 24 24" fill="currentColor">
+    <circle cx="12" cy="7.45" r="3.05"/>
+    <circle cx="5.1" cy="9.45" r="2.1"/>
+    <circle cx="18.9" cy="9.45" r="2.1"/>
+    <path d="M.5 18.1c0-2.97 2.04-5.2 4.6-5.2.53 0 1.04.08 1.51.24A8.62 8.62 0 0 0 4.55 18.6H1a.5.5 0 0 1-.5-.5ZM23.5 18.1c0-2.97-2.04-5.2-4.6-5.2-.53 0-1.04.08-1.51.24a8.62 8.62 0 0 1 2.06 5.46H23a.5.5 0 0 0 .5-.5Z"/>
+    <path d="M6 19c0-4.1 2.62-7 6-7s6 2.9 6 7a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 19Z"/>
+  </symbol>
+  <symbol id="chapter-network" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M12 5 4.4 18.15h15.2Z" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <circle cx="12" cy="5" r="3.4"/>
+    <circle cx="4.4" cy="18.15" r="3.4"/>
+    <circle cx="19.6" cy="18.15" r="3.4"/>
+  </symbol>
+  <symbol id="chapter-grid" viewBox="0 0 24 24" fill="currentColor">
+    <rect x="3" y="3" width="8" height="8" rx="1.7"/>
+    <rect x="13" y="3" width="8" height="8" rx="1.7"/>
+    <rect x="3" y="13" width="8" height="8" rx="1.7"/>
+    <rect x="13" y="13" width="8" height="8" rx="1.7"/>
   </symbol>
 </svg>

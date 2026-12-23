@@ -31,6 +31,25 @@ test('The introduction links to each open route, including after UCL closes', (c
   assert.equal(later.querySelector('a[href="#ucl-studentships"]'), null)
 })
 
+/** The lab's Q&A applies to every PhD route in the overview. */
+test('Applicants can ask about the BOLD PhD process before choosing a route', (context) => {
+  const document = visitIndex(context, '2026-12-23T09:40:00Z')
+  const thread =
+    'https://www.reddit.com/r/BOLDLab/comments/1ymbpet/bold_phd_ask_us_anything/'
+
+  // Keep the discussion with the overview, ahead of the individual deadlines.
+  const link = document.querySelector(`a[href="${thread}"]`)
+  assert.ok(link)
+  assert.match(link.parentElement?.textContent ?? '', /BOLD PhD process/)
+  assert.equal(link.textContent, 'Ask us on Reddit')
+  const routes = document.querySelector('[aria-label="PhD application routes"]')
+  assert.ok(routes && document.defaultView)
+  assert.ok(
+    link.compareDocumentPosition(routes) &
+      document.defaultView.Node.DOCUMENT_POSITION_FOLLOWING,
+  )
+})
+
 test('UCL applicants can compare both Iconic projects and submit references on time', (context) => {
   const document = visitIndex(context, '2027-01-08T11:59:59.999Z')
   const heading = document.querySelector('h2')

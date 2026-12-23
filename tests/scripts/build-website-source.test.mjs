@@ -29,6 +29,13 @@ const website = [
   'src/shared/people/contract.ts',
   'public/bold_full_vector_logo.svg',
   'public/butterfly_swam.png',
+  'public/faculty/jakob-foerster.webp',
+  'public/faculty/tim-rocktaschel.webp',
+  'public/faculty/antoine-cully.webp',
+  'public/faculty/ani-calinescu.webp',
+  'public/faculty/laura-toni.webp',
+  'public/faculty/roberta-raileanu.webp',
+  'public/faculty/shimon-whiteson.webp',
 ]
 
 /**

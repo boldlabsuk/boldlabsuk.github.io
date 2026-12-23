@@ -21,18 +21,17 @@ export const siteMeta = {
     'Supported by funding from the Engineering and Physical Sciences Research Council (EPSRC).',
   contactEmail: 'contact@example.ac.uk',
   copyrightYear: '2026',
-  socialLinks: [
-    {
-      label: 'LinkedIn',
-      href: 'https://www.linkedin.com/company/british-open-ended-learning-discovery-lab',
-    },
-    { label: 'X', href: 'https://x.com/bold_lab_ai' },
-  ],
+  socialLinks: {
+    linkedin:
+      'https://www.linkedin.com/company/british-open-ended-learning-discovery-lab',
+    twitter: 'https://x.com/bold_lab_ai',
+    reddit: 'https://www.reddit.com/r/BOLDLab/',
+  },
 }
 
 export const homepageContent = {
   hero: {
-    eyebrow: 'British Open-ended Learning and Discovery',
+    eyebrow: ['British ', 'Open-ended ', 'Learning and ', 'Discovery'],
     headline: siteMeta.missionPhrase,
     lede: siteMeta.mission,
     actions: [
@@ -58,7 +57,11 @@ export const homepageContent = {
     },
   ],
   vision: [
-    "The current paradigm is that scale is all you need. Instead, we believe two things: First, that paradigm-breaking discoveries are possible and, secondly, that academia, if given focus, scale, and compute, is still the best place for these breakthroughs. BOLD develops new paradigms for AI that enable robust real-world intelligence: AI systems that learn, reason, coordinate, and adapt in environments that are noisy, interactive, resource-constrained, and often non-differentiable. To pursue this at the necessary scale, BOLD does something UK academia has not done before: it merges the field's leading AI groups at Oxford, UCL, and Imperial into a single, co-located lab, uniting their talent and resources behind one shared vision. It is a new model for academia operating at industry speed, focus, and ambition, and fully committed to open source and open science in the public interest.",
+    'The current paradigm is that scale is all you need.',
+    'Instead, we believe two things: First, that paradigm-breaking discoveries are possible and, secondly, that academia, if given focus, scale, and compute, is still the best place for these breakthroughs.',
+    'BOLD develops new paradigms for AI that enable robust real-world intelligence: AI systems that learn, reason, coordinate, and adapt in environments that are noisy, interactive, resource-constrained, and often non-differentiable.',
+    "To pursue this at the necessary scale, BOLD does something UK academia has not done before: it merges the field's leading AI groups at Oxford, UCL, and Imperial into a single, co-located lab, uniting their talent and resources behind one shared vision.",
+    'It is a new model for academia operating at industry speed, focus, and ambition, and fully committed to open source and open science in the public interest.',
     'BOLD aims to pioneer AI breakthroughs that are radically more compute-efficient and safer. By bringing these groups together, BOLD can strengthen the UK and Europe’s ability to contribute to frontier AI research and pursue it in the public interest.',
   ],
   researchPillars: [
@@ -86,32 +89,69 @@ export const homepageContent = {
       'BOLD has been created by folding 5 internationally leading labs into one effort—FLAIR and WhiRL (Oxford), DARK and LASP (UCL), and AIRL (Imperial). These labs have jointly published hundreds of papers in top venues and won best-paper awards at ICML, AAAI, and GECCO, and represent one of the highest concentrations of talent in Europe and globally. The founding faculty bring deep experience from the frontier labs shaping AI today:',
     faculty: [
       {
-        identity: 'Jakob Foerster (Oxford)',
+        members: [
+          {
+            name: 'Jakob Foerster',
+            affiliation: 'Oxford',
+            slug: 'jakob-foerster',
+          },
+        ],
         description:
           'Director; pioneer of multi-agent learning and automated scientific discovery.',
       },
       {
-        identity: 'Tim Rocktäschel (UCL)',
+        members: [
+          {
+            name: 'Tim Rocktäschel',
+            affiliation: 'UCL',
+            slug: 'tim-rocktaschel',
+          },
+        ],
         description:
           'Co-founder of Recursive, co-author of RAG, Genie, and Promptbreeder; former Open-Endedness Team Lead at Google DeepMind; co-founded Bloomsbury AI (acquired by Meta).',
       },
       {
-        identity: 'Antoine Cully (Imperial)',
+        members: [
+          {
+            name: 'Antoine Cully',
+            affiliation: 'Imperial',
+            slug: 'antoine-cully',
+          },
+        ],
         description:
           'Leader in robotics & Quality-Diversity optimisation; five consecutive GECCO best-paper awards; foundational work published in Nature.',
       },
       {
-        identity: 'Anisoara Calinescu (Oxford)',
+        members: [
+          {
+            name: 'Anisoara Calinescu',
+            affiliation: 'Oxford',
+            slug: 'ani-calinescu',
+          },
+        ],
         description:
           "Co-Director for training environments, driving BOLD's agent-training infrastructure and simulation platforms.",
       },
       {
-        identity: 'Laura Toni (UCL) / Roberta Raileanu (DeepMind / UCL)',
+        members: [
+          { name: 'Laura Toni', affiliation: 'UCL', slug: 'laura-toni' },
+          {
+            name: 'Roberta Raileanu',
+            affiliation: 'DeepMind / UCL',
+            slug: 'roberta-raileanu',
+          },
+        ],
         description:
           'Leaders in agentic foundation models, open-ended learning, and signal processing.',
       },
       {
-        identity: 'Shimon Whiteson (Oxford)',
+        members: [
+          {
+            name: 'Shimon Whiteson',
+            affiliation: 'Oxford',
+            slug: 'shimon-whiteson',
+          },
+        ],
         description:
           'Deep RL and imitation learning; founder of Latent Logic (acquired by Waymo, 2019).',
       },
@@ -125,18 +165,25 @@ export const homepageContent = {
     phases: [
       {
         name: 'Phase 1: Broad Exploration',
-        description:
-          'Modest resource allocation (~5K GPU hours per project) to test ~100 high-risk, highly novel ideas pitched by any lab member.',
+        allocation: 'Modest resource allocation (',
+        budget: '~5K GPU hours',
+        detail:
+          ' per project) to test ~100 high-risk, highly novel ideas pitched by any lab member.',
       },
       {
         name: 'Phase 2: Gated Scaling',
-        description:
-          'The most promising 3–5 projects per year advance to receive moderate scaling resources (~200K GPU hours each).',
+        allocation:
+          'The most promising 3–5 projects per year advance to receive moderate scaling resources (',
+        budget: '~200K GPU hours',
+        detail: ' each).',
       },
       {
         name: 'Phase 3: Deep Mission Execution',
-        description:
-          'The single most impactful project receives massive resources (~700K GPU hours) to achieve breakthrough results, top-tier publications, or commercial spin-out readiness.',
+        allocation:
+          'The single most impactful project receives massive resources (',
+        budget: '~700K GPU hours',
+        detail:
+          ') to achieve breakthrough results, top-tier publications, or commercial spin-out readiness.',
       },
     ],
     ukCase: [
