@@ -157,7 +157,7 @@ export const homepageContent = {
       },
     ],
     trackRecord:
-      'The labs have a proven pipeline from research to real-world impact: alumni have gone on to OpenAI, Anthropic, DeepMind, and the UK AI Security Institute, and have co-founded companies including Weco.ai (whose AIDE agent has been used by OpenAI and Meta), Helical, and the foundation-model unicorn Reflection AI.',
+      'The labs have a proven pipeline from research to real-world impact: alumni have gone on to work at OpenAI, Anthropic, Google DeepMind, Reflection AI and the UK AI Security Institute. They have also co-founded companies including Helical and Weco AI, whose AIDE agent has been used by OpenAI and Meta.',
   },
   operatingModel: {
     introduction:
@@ -204,7 +204,7 @@ export const homepageContent = {
     },
     {
       label: 'Model',
-      value: 'Non-profit, fully open-source and open-science',
+      value: 'University-led, committed to open source and open science',
     },
     {
       label: 'Founding labs',
