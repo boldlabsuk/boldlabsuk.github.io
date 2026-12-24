@@ -1,8 +1,15 @@
-import type { PublicPerson } from '../../shared/people/contract'
+import type { PersonLinkSet } from '../../shared/people/contract'
 
-type PersonSocialLinkKey = keyof NonNullable<PublicPerson['links']>
+// The lab publishes a community link separately from the People directory.
+type SocialLinkSet = PersonLinkSet & { reddit?: string }
 
-const personSocialLinkOrder: readonly PersonSocialLinkKey[] = [
+export type SocialLinkOptions = {
+  links?: SocialLinkSet
+  personName: string
+  order?: readonly (keyof SocialLinkSet)[]
+}
+
+const personSocialLinkOrder: readonly (keyof PersonLinkSet)[] = [
   'website',
   'googleScholar',
   'twitter',
@@ -12,10 +19,11 @@ const personSocialLinkOrder: readonly PersonSocialLinkKey[] = [
   'instagram',
 ]
 
-const labels: Record<PersonSocialLinkKey, string> = {
+const labels: Record<keyof SocialLinkSet, string> = {
   website: 'Website',
   googleScholar: 'Google Scholar',
   linkedin: 'LinkedIn',
+  reddit: 'Reddit',
   github: 'GitHub',
   twitter: 'X',
   bluesky: 'Bluesky',
@@ -33,16 +41,14 @@ export type PersonSocialLinkItem = {
 export function getPersonSocialLinkItems({
   links,
   personName,
-}: {
-  links?: PublicPerson['links']
-  personName: string
-}): PersonSocialLinkItem[] {
+  order = personSocialLinkOrder,
+}: SocialLinkOptions): PersonSocialLinkItem[] {
   if (!links) {
     return []
   }
 
   // Keep the same order regardless of how the API serialises the links.
-  return personSocialLinkOrder.flatMap((key) => {
+  return order.flatMap((key) => {
     const href = links[key]
 
     if (!href?.trim()) {

@@ -1,57 +1,12 @@
 /** @jsxRuntime automatic */
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { act, useState } from 'react'
+import { act } from 'react'
 import { SiteHeader } from '../../src/client/components/SiteHeader'
-import { HeroLogoVisibility } from '../../src/client/home/HeroLogo'
-import { HomePage } from '../../src/client/home/HomePage'
 import { NewsPage } from '../../src/client/news/NewsPage'
 import { NewsPostPage } from '../../src/client/news/NewsPostPage'
 import { PapersPage } from '../../src/client/papers/PapersPage'
 import { changeInput, changeSelect, openBrowser } from '../helpers/browser'
-
-/** Connect the header and the hero through the visibility context. */
-function HomeShell() {
-  const [isHeroVisible, setIsHeroVisible] = useState(true)
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
-
-  return (
-    <>
-      <SiteHeader
-        activeSection="/"
-        showBrandLogo={!isHeroVisible}
-        isMenuOpen={isMenuOpen}
-        onMenuToggle={() => setIsMenuOpen((previous) => !previous)}
-      />
-      <HeroLogoVisibility value={setIsHeroVisible}>
-        <HomePage />
-      </HeroLogoVisibility>
-    </>
-  )
-}
-
-/** Queue layout changes so the test can advance one browser frame at a time. */
-function controlFrames() {
-  const frames = new Map<number, FrameRequestCallback>()
-  let nextFrameId = 0
-  window.requestAnimationFrame = (callback) => {
-    frames.set(++nextFrameId, callback)
-    return nextFrameId
-  }
-  window.cancelAnimationFrame = (frameId) => frames.delete(frameId)
-
-  /** Leave frames scheduled by these callbacks for the next update. */
-  async function flushFrames() {
-    await act(async () => {
-      for (const [frameId, callback] of [...frames]) {
-        frames.delete(frameId)
-        callback(0)
-      }
-    })
-  }
-
-  return { frames, flushFrames }
-}
 
 const selectedPaperFilters = [
   ['#paper-year', '2026'],
@@ -61,58 +16,15 @@ const selectedPaperFilters = [
   ['#paper-author', 'BOLD Lab'],
 ]
 
-test('The Home header shows the brand when the hero scrolls out of view and releases its listeners on exit', async (context) => {
-  const { render } = await openBrowser(context, 'https://bold-lab.ai/')
-  const { frames, flushFrames } = controlFrames()
-
-  assert.equal('IntersectionObserver' in window, false)
-  await render(<HomeShell />)
-  const logo = document.querySelector<HTMLImageElement>('.home-hero-logo')
-  const header = document.querySelector<HTMLElement>('.site-header')
-  assert.ok(logo)
-  assert.ok(header)
-  // JSDOM has no layout engine. Place the logo on either side of the threshold.
-  let logoTop = 0
-  logo.getBoundingClientRect = () => new window.DOMRect(0, logoTop, 300, 788)
-  header.getBoundingClientRect = () => new window.DOMRect(0, 0, 1000, 100)
-  await flushFrames()
-  assert.ok(document.querySelector('.brand-hidden'))
-
-  logoTop = -499
-  window.dispatchEvent(new window.Event('scroll'))
-  window.dispatchEvent(new window.Event('scroll'))
-  assert.equal(frames.size, 1)
-  await flushFrames()
-  assert.ok(document.querySelector('a.brand'))
-
-  logoTop = -498
-  window.dispatchEvent(new window.Event('resize'))
-  await flushFrames()
-  assert.ok(document.querySelector('.brand-hidden'))
-
-  logoTop = window.innerHeight
-  logo.dispatchEvent(new window.Event('load'))
-  await flushFrames()
-  assert.ok(document.querySelector('a.brand'))
-
-  window.dispatchEvent(new window.Event('scroll'))
-  assert.equal(frames.size, 1)
-  // Detached elements and old window listeners should stop scheduling work.
-  await render(null)
-  assert.equal(frames.size, 0)
-  logo.dispatchEvent(new window.Event('load'))
-  window.dispatchEvent(new window.Event('scroll'))
-  window.dispatchEvent(new window.Event('resize'))
-  assert.equal(frames.size, 0)
-})
-
+/** Checks both states of the compact menu on Home. */
 test('The mobile menu toggles the navigation and links to Opportunities', async (context) => {
   const { render } = await openBrowser(context, 'https://bold-lab.ai/')
 
-  await render(<HomeShell />)
+  await render(<SiteHeader activeSection="/" />)
   const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle')
   assert.ok(toggle)
   assert.equal(toggle.getAttribute('aria-expanded'), 'false')
+  // Expand the menu to reach the same destinations offered on desktop.
   await act(async () => toggle.click())
   assert.equal(toggle.getAttribute('aria-expanded'), 'true')
   assert.ok(document.querySelector('#primary-navigation.nav-links-open'))
@@ -124,6 +36,54 @@ test('The mobile menu toggles the navigation and links to Opportunities', async 
   await act(async () => toggle.click())
   assert.equal(toggle.getAttribute('aria-expanded'), 'false')
   assert.equal(document.querySelector('.nav-links-open'), null)
+})
+
+/** Covers the wordmark and the text link when the route stays the same. */
+test('Returning to the top from either Home link closes the mobile menu', async (context) => {
+  await openBrowser(
+    context,
+    'https://bold-lab.ai/#team',
+    <SiteHeader activeSection="/" />,
+  )
+  const toggle = document.querySelector<HTMLButtonElement>('header button')
+  assert.ok(toggle)
+
+  // The same header remains mounted when following a fragment link.
+  const links = document.querySelectorAll<HTMLAnchorElement>(
+    'header a[href="#top"]',
+  )
+  assert.equal(links.length, 2)
+  for (const link of links) {
+    await act(async () => toggle.click())
+    assert.equal(toggle.getAttribute('aria-expanded'), 'true')
+    await act(async () => link.click())
+    assert.equal(toggle.getAttribute('aria-expanded'), 'false')
+  }
+})
+
+/** Checks where keyboard navigation resumes after dismissing the menu. */
+test('Escape closes the mobile menu and restores focus to its button', async (context) => {
+  await openBrowser(
+    context,
+    'https://bold-lab.ai/people',
+    <SiteHeader activeSection="/people" />,
+  )
+  const toggle = document.querySelector<HTMLButtonElement>('header button')
+  const home = document.querySelector<HTMLAnchorElement>('nav a[href="/"]')
+  assert.ok(toggle)
+  assert.ok(home)
+
+  await act(async () => toggle.click())
+  // Start inside the menu so that hiding the links could otherwise lose focus.
+  home.focus()
+  assert.equal(document.activeElement, home)
+  await act(async () => {
+    home.dispatchEvent(
+      new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    )
+  })
+  assert.equal(toggle.getAttribute('aria-expanded'), 'false')
+  assert.equal(document.activeElement, toggle)
 })
 
 test('News keeps the featured posts visible while filtering the archive', async (context) => {

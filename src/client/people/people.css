@@ -4,23 +4,49 @@
 
 .people-filter-panel {
   display: grid;
-  grid-template-columns:
-    minmax(220px, 1.15fr)
-    minmax(108px, 0.62fr)
-    minmax(144px, 0.78fr)
-    minmax(158px, 0.9fr)
-    minmax(136px, 0.8fr);
-  background: var(--surface);
+  /* Keep search steady when its button appears. Let each select fit its options. */
+  grid-template-columns: 13rem repeat(4, auto);
+  border-radius: 12px;
 }
 
 .people-filter-panel .search-input,
 .people-filter-panel .select-filter {
   min-width: 0;
-  flex: initial;
 }
 
+.people-name-search form,
 .people-name-search label {
-  display: block;
+  display: grid;
+  gap: 6px;
+}
+
+.people-filter-panel label > span {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 650;
+  text-transform: none;
+}
+
+.people-filter-panel select {
+  grid-area: 2 / 1;
+  min-width: 0;
+  padding-right: 38px;
+  appearance: none;
+  cursor: pointer;
+}
+
+/* The chevron shares the select's grid cell so its entire area stays clickable. */
+.people-filter-panel .select-filter::after {
+  content: "";
+  grid-area: 2 / 1;
+  place-self: center end;
+  width: 8px;
+  height: 8px;
+  margin: 0 16px 4px 0;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
 }
 
 .people-name-search-control {
@@ -28,7 +54,7 @@
   min-width: 0;
 }
 
-.people-name-search-control.has-submit input {
+.people-name-search-control input {
   padding-right: 50px;
 }
 
@@ -38,79 +64,64 @@
   appearance: none;
 }
 
+.people-filter-panel button {
+  cursor: pointer;
+  transition: none;
+}
+
 .people-name-search-submit {
   position: absolute;
-  top: 6px;
-  right: 6px;
-  bottom: 6px;
+  inset: 0 0 0 auto;
   display: grid;
-  width: 32px;
-  min-height: 0;
+  width: 44px;
   place-items: center;
-  border: 1px solid rgba(43, 100, 216, 0.18);
-  border-radius: 8px;
-  background: rgba(43, 100, 216, 0.08);
-  color: var(--blue);
-  cursor: pointer;
+  /* The transparent edge keeps the full field height available to taps. */
+  border: 4px solid transparent;
+  border-radius: 10px;
+  background: var(--navy) padding-box;
+  color: var(--surface);
 }
 
 .people-name-search-submit svg {
-  width: 17px;
-  height: 17px;
-  stroke-width: 2.4;
+  width: 16px;
+  height: 16px;
 }
 
-.people-name-search-submit:not(:disabled):hover,
-.people-name-search-submit:not(:disabled):focus-visible {
-  border-color: var(--blue);
-  background: rgba(43, 100, 216, 0.13);
+.people-filter-panel button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
 }
 
-.people-name-search-submit:not(:disabled):active {
-  transform: translateY(1px);
-}
-
-.people-filter-actions {
-  display: grid;
-  flex: 1 0 100%;
-  grid-column: 1 / -1;
-  grid-template-rows: 0fr;
-  min-width: 0;
-  overflow: hidden;
-  padding-top: 0;
-  opacity: 0;
-  transition:
-    grid-template-rows 180ms linear,
-    opacity 180ms linear,
-    padding-top 180ms linear;
-}
-
-@media (max-width: 980px) {
+@media (max-width: 73rem) {
   .people-filter-panel {
-    display: flex;
+    grid-template-columns: repeat(4, auto);
+  }
+
+  .people-name-search {
+    grid-column: 1 / -1;
   }
 }
 
-.people-filter-actions.is-open {
-  grid-template-rows: 1fr;
-  padding-top: 2px;
-  opacity: 1;
+@media (max-width: 62rem) {
+  .people-filter-panel {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
-.people-filter-actions-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
+@media (max-width: 40rem) {
+  .people-filter-panel {
+    grid-template-columns: 1fr;
+    padding: 14px 10px;
+  }
+
+  .people-filter-panel select {
+    padding: 0 36px 0 10px;
+  }
 }
 
 .people-active-filter-pills {
   display: flex;
-  flex: 1 1 420px;
+  grid-column: 1 / -1;
   flex-wrap: wrap;
   gap: 8px;
   min-width: 0;
@@ -123,59 +134,69 @@
   display: inline-flex;
   align-items: center;
   max-width: 100%;
-  min-height: 34px;
+  min-height: 36px;
   min-width: 0;
-  gap: 8px;
-  padding: 4px 5px 4px 11px;
-  border: 1px solid rgba(43, 100, 216, 0.24);
+  gap: 10px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgba(43, 100, 216, 0.08);
-  color: var(--ink);
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 400;
+  background: var(--wash);
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 550;
   text-align: left;
 }
 
-.people-active-filter-pill:not(:disabled):hover,
-.people-active-filter-pill:not(:disabled):focus-visible {
-  border-color: var(--blue);
-  background: rgba(43, 100, 216, 0.13);
+@media (pointer: coarse) {
+  .people-active-filter-pill {
+    min-height: 44px;
+  }
 }
 
-.people-active-filter-pill:disabled {
-  cursor: default;
-}
-
-.people-active-filter-pill-text {
-  min-width: 0;
-  line-height: 1.2;
+.people-active-filter-pill span {
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
-.people-active-filter-pill-remove {
-  display: grid;
-  flex: 0 0 22px;
-  width: 22px;
-  height: 22px;
-  place-items: center;
-  border-radius: 999px;
-  background: rgba(43, 100, 216, 0.12);
-  color: var(--blue);
-}
-
-.people-active-filter-pill:not(:disabled):hover
-  .people-active-filter-pill-remove,
-.people-active-filter-pill:not(:disabled):focus-visible
-  .people-active-filter-pill-remove {
-  background: var(--blue);
-  color: var(--surface);
-}
-
-.people-active-filter-pill-remove svg {
+.people-active-filter-pill svg {
+  flex: none;
   width: 14px;
   height: 14px;
-  stroke-width: 2.4;
+}
+
+/* Touchscreens can retain hover after a tap, even after the filter changes. */
+@media (hover: hover) {
+  .people-filter-panel :is(input, select):hover {
+    border-color: var(--blue);
+    background: var(--paper);
+  }
+
+  .people-name-search-submit:hover {
+    background-color: var(--blue);
+  }
+
+  .people-active-filter-pill:hover {
+    border-color: var(--blue);
+    background: var(--steel);
+  }
+}
+
+.people-filter-panel :is(input, select):focus {
+  background: var(--surface);
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px var(--steel);
+  outline: 1px solid var(--blue);
+  outline-offset: 0;
+}
+
+.people-filter-panel select:is(:active, :open) {
+  background: var(--wash);
+  border-color: var(--navy);
+}
+
+.people-filter-panel button:active {
+  background-color: var(--ink);
+  color: var(--surface);
 }
 
 .people-directory {
@@ -235,7 +256,7 @@
 .person-listing:hover,
 .person-listing:focus-within {
   z-index: 1;
-  border-color: rgba(43, 100, 216, 0.28);
+  border-color: var(--control);
   box-shadow: var(--shadow);
   transform: scale(1.035);
 }
@@ -288,9 +309,6 @@
 .avatar-placeholder {
   display: grid;
   place-items: center;
-  background:
-    linear-gradient(135deg, rgba(47, 143, 131, 0.16), rgba(43, 100, 216, 0.12)),
-    var(--wash);
   color: var(--ink);
   font-size: clamp(32px, 8vw, 56px);
   font-weight: 850;

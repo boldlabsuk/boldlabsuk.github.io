@@ -2,11 +2,15 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
+import { JSDOM } from 'jsdom'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { HomePage } from '../../src/client/home/HomePage'
+import { openBrowser } from '../helpers/browser'
+import { installViewport } from '../helpers/viewport'
 
 // Read the same server-rendered page for the visible copy and section markup.
 const homePage = renderToStaticMarkup(<HomePage />)
+const page = JSDOM.fragment(homePage)
 const renderedText = homePage
   .replace(/<[^>]+>/g, ' ')
   .replaceAll('&amp;', '&')
@@ -88,7 +92,18 @@ test('Home Page renders the approved brief without superseded wording', () => {
   assert.doesNotMatch(renderedText, /\[a\]|\[b\]|coretraining|Jakob Forester/)
 })
 
-test('The hero presents the lab highlights', () => {
+/** Check the reading order and the space shared by the three highlights. */
+test('The hero presents the lab highlights below both the text and butterfly', () => {
+  // The complete introduction comes before the highlights at every width.
+  const metrics = page.querySelector('dl[aria-label="Lab highlights"]')
+  assert.equal(
+    metrics?.previousElementSibling?.querySelector('img')?.getAttribute('src'),
+    '/butterfly_swam.png',
+  )
+  assert.equal(
+    page.querySelector('.home-hero-subtitle')?.textContent,
+    'British Open-ended Learning and Discovery',
+  )
   assert.match(homePage, /class="hero-metrics"/)
   assert.match(homePage, /aria-label="Lab highlights"/)
   for (const expectedMetricCopy of [
@@ -178,7 +193,7 @@ test('Home Page gives the static hero logo and image high loading priority', () 
   )
 })
 
-test('Research Pillar lead links change colour and show a pointer', async () => {
+test('Research Pillar leads darken and underline on hover and keyboard focus', async () => {
   const linkStyles = await readFile('src/client/styles/components.css', 'utf8')
   const restingRule = linkStyles.match(
     /\.supervisor-link\s*\{(?<declarations>[^}]*)\}/,
@@ -194,5 +209,165 @@ test('Research Pillar lead links change colour and show a pointer', async () => 
   )
 
   assert.ok(interactiveRule?.groups)
-  assert.match(interactiveRule.groups.declarations, /color:\s*#026aa7;/)
+  // The underline keeps the change visible even without colour perception.
+  assert.match(interactiveRule.groups.declarations, /color:\s*var\(--navy\);/)
+  assert.match(
+    interactiveRule.groups.declarations,
+    /text-decoration:\s*underline;/,
+  )
+})
+
+/** Follow every chapter link as a visitor opening the static homepage. */
+test('Each chapter link leads to its labelled section in reading order', () => {
+  const links = page.querySelectorAll('nav[aria-label="On this page"] a')
+  const ids = ['vision', 'pillars', 'team', 'operating', 'glance']
+
+  // Bookmarks to the existing headings remain valid alongside the new links.
+  assert.equal(links.length, ids.length)
+  for (const [index, id] of ids.entries()) {
+    const section = page.getElementById(id)
+    const heading = section?.querySelector('h2')
+    assert.equal(links[index].getAttribute('href'), `#${id}`)
+    assert.equal(heading?.id, `${id}-title`)
+    assert.equal(heading?.textContent, links[index].textContent)
+    assert.equal(section?.getAttribute('aria-labelledby'), heading?.id)
+  }
+})
+
+/** Reading changes the current chapter without moving focus or adding history. */
+test('The chapter underline follows large jumps, reversals and leaving the article', async (context) => {
+  const browser = await openBrowser(context, 'https://bold-lab.ai/#vision')
+  const { observed, position, report } = installViewport(context)
+  await browser.render(<HomePage />)
+  const first = document.querySelector<HTMLAnchorElement>('a[href="#vision"]')
+  assert.ok(first)
+  first.focus()
+
+  // Reversing on a shared edge leaves the original chapter in view.
+  report([position('#vision', 140, 400)])
+  report([position('#pillars', 346, 800)])
+  report([position('#pillars', 430, 850)])
+  assert.equal(first.getAttribute('aria-current'), 'location')
+
+  // The browser can report the entering chapter before the departing one.
+  report([position('#vision', 140, 600)])
+  assert.equal(first.getAttribute('aria-current'), 'location')
+  report([position('#team', 140, 600), position('#vision', -1700, -980)])
+  assert.equal(
+    document.querySelector('[aria-current]')?.getAttribute('href'),
+    '#team',
+  )
+  report([position('#team', 800, 1000), position('#vision', 140, 600)])
+  assert.equal(first.getAttribute('aria-current'), 'location')
+
+  // No chapter is selected when the hero fills the viewport.
+  report([position('#vision', 800, 1200)])
+  assert.equal(document.querySelector('[aria-current]'), null)
+  assert.equal(document.activeElement, first)
+  assert.equal(window.location.hash, '#vision')
+  await browser.unmount()
+  assert.equal(observed.size, 0)
+})
+
+/** Each labelled chapter has one decorative icon from the shared public drawing. */
+test('Chapter landmarks show the five approved icons without additional focus stops', async () => {
+  const sprite = JSDOM.fragment(
+    await readFile('public/research-pillar.svg', 'utf8'),
+  )
+  const icons = ['eye', 'parthenon', 'people', 'network', 'grid']
+
+  // Check the actual public drawing so a misspelled fragment cannot go unnoticed.
+  const chapters = page.querySelectorAll('section[id][aria-labelledby]')
+  assert.equal(chapters.length, icons.length)
+  for (const [index, section] of chapters.entries()) {
+    const marker = section.querySelector('svg')
+    assert.equal(marker?.getAttribute('aria-hidden'), 'true')
+    assert.equal(marker?.getAttribute('focusable'), 'false')
+    const symbol = `chapter-${icons[index]}`
+    assert.equal(
+      marker?.querySelector('use')?.getAttribute('href'),
+      `/research-pillar.svg#${symbol}`,
+    )
+    assert.equal(
+      sprite.getElementById(symbol)?.getAttribute('viewBox'),
+      '0 0 24 24',
+    )
+  }
+})
+
+/** The short opening claim should stand alone above the research argument. */
+test('The Vision has six paragraphs with the approved opening and closing claims', () => {
+  const paragraphs = page.querySelectorAll('#vision p')
+
+  // These breaks let readers scan the section without shortening the copy.
+  assert.equal(paragraphs.length, 6)
+  assert.equal(
+    paragraphs[0].textContent,
+    'The current paradigm is that scale is all you need.',
+  )
+  assert.match(
+    paragraphs[5].textContent,
+    /^BOLD aims to pioneer AI breakthroughs/,
+  )
+})
+
+/** Check each faculty name, destination and portrait in editorial order. */
+test('Seven linked faculty share six entries with distinct lazy portraits', () => {
+  const team = page.getElementById('team')
+  const profiles = [
+    ['Jakob Foerster', 'jakob-foerster'],
+    ['Tim Rocktäschel', 'tim-rocktaschel'],
+    ['Antoine Cully', 'antoine-cully'],
+    ['Anisoara Calinescu', 'ani-calinescu'],
+    ['Laura Toni', 'laura-toni'],
+    ['Roberta Raileanu', 'roberta-raileanu'],
+    ['Shimon Whiteson', 'shimon-whiteson'],
+  ]
+  assert.ok(team)
+  const links = team.querySelectorAll('h3 a')
+  const portraits = team.querySelectorAll('img')
+  assert.equal(links.length, 7)
+  assert.equal(portraits.length, 7)
+
+  // Portraits are decorative because the adjacent links already name each person.
+  for (const [index, [name, slug]] of profiles.entries()) {
+    assert.equal(links[index].textContent, name)
+    assert.equal(links[index].getAttribute('href'), `/people/${slug}`)
+    const image = portraits[index]
+    assert.equal(image.getAttribute('src'), `/faculty/${slug}.webp`)
+    assert.equal(image.getAttribute('alt'), '')
+    assert.equal(image.getAttribute('loading'), 'lazy')
+    assert.equal(image.getAttribute('decoding'), 'async')
+    assert.equal(image.width, 64)
+    assert.equal(image.height, 64)
+  }
+
+  // Laura and Roberta have a single shared description.
+  const entries = team.querySelectorAll('li')
+  assert.equal(entries.length, 6)
+  assert.equal(entries[4].querySelectorAll('h3 a').length, 2)
+  assert.equal(entries[4].querySelectorAll('p').length, 1)
+  assert.equal(entries[4].querySelectorAll('img').length, 2)
+})
+
+/** Keep phase budgets scannable and the mission at the end of the article. */
+test('The three research phases emphasise their budgets before the closing summary', () => {
+  const phases = page.querySelectorAll('#operating li')
+
+  // Both visual numbers and project budgets should follow the approved order.
+  assert.equal(phases.length, 3)
+  for (const [index, hours] of ['~5K', '~200K', '~700K'].entries()) {
+    assert.equal(
+      phases[index].querySelector('[aria-hidden]')?.textContent,
+      `0${index + 1}`,
+    )
+    assert.equal(
+      phases[index].querySelector('strong')?.textContent,
+      `${hours} GPU hours`,
+    )
+  }
+  assert.equal(
+    page.querySelector('#glance + section')?.getAttribute('aria-label'),
+    'BOLD mission statement',
+  )
 })

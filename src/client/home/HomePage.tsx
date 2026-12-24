@@ -1,7 +1,8 @@
-import type { CSSProperties } from 'react'
+import { type CSSProperties, Fragment } from 'react'
+import { SiteLogo } from '@/client/components/SiteLogo'
 import { SupervisorLink } from '@/client/components/SupervisorLink'
 import { homepageContent } from '@/shared/site'
-import { HeroLogo } from './HeroLogo'
+import { ChapterNavigation } from './ChapterNavigation'
 
 type ResearchPillarTone = {
   className: string
@@ -23,25 +24,109 @@ const researchPillarTones: readonly ResearchPillarTone[] = [
   },
 ]
 
+// A chapter supplies both the menu destination and the corresponding article.
+const chapters = [
+  { id: 'vision', icon: 'eye', title: 'The Vision', Content: VisionSection },
+  {
+    id: 'pillars',
+    icon: 'parthenon',
+    title: 'Three Initial Research Pillars',
+    Content: ResearchPillarsSection,
+  },
+  {
+    id: 'team',
+    icon: 'people',
+    title: 'The Team & Track Record',
+    introduction: homepageContent.team.introduction,
+    Content: TeamSection,
+  },
+  {
+    id: 'operating',
+    icon: 'network',
+    title: 'How BOLD Works, and Why the UK',
+    introduction: homepageContent.operatingModel.introduction,
+    Content: OperatingModelSection,
+  },
+  {
+    id: 'glance',
+    icon: 'grid',
+    title: 'At a Glance',
+    Content: AtAGlanceSection,
+  },
+]
+
 /** Presents the lab's scientific vision, team and operating model in order. */
 export function HomePage() {
+  // Follow the reading order from the introduction to the closing mission.
   return (
-    <>
+    <div className="homepage">
       <HomeHero />
-      <VisionSection />
-      <ResearchPillarsSection />
-      <TeamSection />
-      <OperatingModelSection />
-      <AtAGlanceSection />
+      <ChapterNavigation>
+        {chapters.map(({ id, title }) => (
+          <a id={`contents-${id}`} href={`#${id}`} key={id}>
+            {title}
+          </a>
+        ))}
+      </ChapterNavigation>
+      {chapters.map((chapter) => (
+        <HomeChapter key={chapter.id} {...chapter} />
+      ))}
       <section className="home-closing" aria-label="BOLD mission statement">
         <p>{homepageContent.closingStatement}</p>
       </section>
-    </>
+    </div>
+  )
+}
+
+/**
+ * Keeps each heading, introduction and article together at one destination.
+ *
+ * @param chapter The approved title, content and optional introductory text.
+ * @returns A labelled section with a stable bookmark for its heading.
+ */
+function HomeChapter({
+  id,
+  icon,
+  title,
+  introduction,
+  Content,
+}: (typeof chapters)[number]) {
+  // Existing links to headings and new links to sections lead to the same text.
+  const titleId = `${id}-title`
+  const heading = <h2 id={titleId}>{title}</h2>
+
+  return (
+    <section
+      id={id}
+      className={`home-chapter ${id}-section`}
+      aria-labelledby={titleId}
+    >
+      <div className="chapter-body">
+        <svg
+          className="chapter-marker"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <use href={`/research-pillar.svg#chapter-${icon}`} />
+        </svg>
+        {introduction ? (
+          <div className="section-introduction">
+            {heading}
+            <p>{introduction}</p>
+          </div>
+        ) : (
+          heading
+        )}
+        <Content />
+      </div>
+    </section>
   )
 }
 
 /** Pairs the opening message with the decorative butterfly image. */
 function HomeHero() {
+  // Both columns share a single row of lab highlights below them.
   return (
     <section className="home-hero" aria-labelledby="home-hero-title">
       <HomeHeroBrand />
@@ -61,17 +146,34 @@ function HomeHero() {
           />
         </div>
       </div>
+      <dl className="hero-metrics" aria-label="Lab highlights">
+        {homepageContent.proofMetrics.map((metric) => (
+          <div key={metric.label}>
+            <dt>{metric.value}</dt>
+            <dd>
+              <strong>{metric.label}</strong>
+              <span>{metric.detail}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
     </section>
   )
 }
 
 /** Spells out the lab name below the BOLD logo. */
 function HomeHeroBrand() {
+  // The first letter of each phrase spells the acronym in navy.
   return (
     <div className="home-hero-brand">
-      <HeroLogo />
+      <SiteLogo className="home-hero-logo" />
       <p className="home-hero-subtitle">
-        <HomeHeroSubtitle text={homepageContent.hero.eyebrow} />
+        {homepageContent.hero.eyebrow.map((phrase) => (
+          <span key={phrase}>
+            <span className="home-hero-subtitle-initial">{phrase[0]}</span>
+            {phrase.slice(1)}
+          </span>
+        ))}
       </p>
     </div>
   )
@@ -79,6 +181,7 @@ function HomeHeroBrand() {
 
 /** Introduces the mission, giving the first action visual priority. */
 function HomeHeroCopy() {
+  // The first action is the main invitation for new visitors.
   return (
     <div className="home-hero-copy">
       <h1 id="home-hero-title">{homepageContent.hero.headline}</h1>
@@ -94,198 +197,138 @@ function HomeHeroCopy() {
           </a>
         ))}
       </nav>
-      <dl className="hero-metrics" aria-label="Lab highlights">
-        {homepageContent.proofMetrics.map((metric) => (
-          <div key={metric.label}>
-            <dt>{metric.value}</dt>
-            <dd>
-              <strong>{metric.label}</strong>
-              <span>{metric.detail}</span>
-            </dd>
-          </div>
-        ))}
-      </dl>
     </div>
   )
 }
 
 /** Presents the case for the research programme before its three pillars. */
 function VisionSection() {
+  // Preserve the editorial paragraph breaks as written.
   return (
-    <section
-      className="home-section vision-section"
-      aria-labelledby="vision-title"
-    >
-      <div className="home-section-inner stacked-section-layout">
-        <h2 className="home-section-title" id="vision-title">
-          The Vision
-        </h2>
-        <div className="section-prose vision-copy">
-          {homepageContent.vision.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </div>
-      </div>
-    </section>
+    <div className="section-prose vision-copy">
+      {homepageContent.vision.map((paragraph) => (
+        <p key={paragraph}>{paragraph}</p>
+      ))}
+    </div>
   )
 }
 
 /** Links each pillar lead to the directory filtered by that supervisor. */
 function ResearchPillarsSection() {
+  // Each drawing and its supervisor stay with the same research direction.
   return (
-    <section
-      className="home-section pillars-section"
-      aria-labelledby="pillars-title"
-    >
-      <div className="home-section-inner stacked-section-layout">
-        <h2 className="home-section-title" id="pillars-title">
-          Three Initial Research Pillars
-        </h2>
-        {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when list-style is none. */}
-        <ol className="editorial-list pillar-list" role="list">
-          {homepageContent.researchPillars.map((pillar, index) => (
-            <li className="editorial-list-item pillar-item" key={pillar.name}>
-              <article>
-                <svg
-                  className={`pillar-item-icon ${researchPillarTones[index].className}`}
-                  style={researchPillarTones[index].style}
-                  width="506"
-                  height="1104"
-                  viewBox="0 0 506 1104"
-                  aria-hidden="true"
-                  focusable="false"
-                >
-                  <use href="/research-pillar.svg#research-pillar" />
-                </svg>
-                <div className="pillar-item-heading">
-                  <h3>{pillar.name}</h3>
-                  <p className="item-kicker">
-                    <SupervisorLink name={pillar.lead}>
-                      Lead: {pillar.lead}
-                    </SupervisorLink>
-                  </p>
-                </div>
-                <p className="pillar-item-description">{pillar.description}</p>
-              </article>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
+    // biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when list-style is none.
+    <ol className="editorial-list pillar-list" role="list">
+      {homepageContent.researchPillars.map((pillar, index) => (
+        <li className="editorial-list-item pillar-item" key={pillar.name}>
+          <article>
+            <svg
+              className={`pillar-item-icon ${researchPillarTones[index].className}`}
+              style={researchPillarTones[index].style}
+              width="506"
+              height="1104"
+              viewBox="0 0 506 1104"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="/research-pillar.svg#research-pillar" />
+            </svg>
+            <div className="pillar-item-heading">
+              <h3>{pillar.name}</h3>
+              <p className="item-kicker">
+                <SupervisorLink name={pillar.lead}>
+                  Lead: {pillar.lead}
+                </SupervisorLink>
+              </p>
+            </div>
+            <p className="pillar-item-description">{pillar.description}</p>
+          </article>
+        </li>
+      ))}
+    </ol>
   )
 }
 
 /** Presents the founding faculty in editorial order with their track record. */
 function TeamSection() {
+  // Keep the shared introduction above all six faculty entries.
   return (
-    <section className="home-section team-section" aria-labelledby="team-title">
-      <div className="home-section-inner">
-        <div className="split-section-layout section-introduction">
-          <h2 className="home-section-title" id="team-title">
-            The Team &amp; Track Record
-          </h2>
-          <p>{homepageContent.team.introduction}</p>
-        </div>
-        <ol className="editorial-list faculty-list">
-          {homepageContent.team.faculty.map((member, index) => (
-            <li
-              className="editorial-list-item faculty-item"
-              key={member.identity}
-            >
-              <span className="item-index" aria-hidden="true">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <h3>{member.identity}</h3>
-              <p>{member.description}</p>
-            </li>
-          ))}
-        </ol>
-        <p className="team-track-record">{homepageContent.team.trackRecord}</p>
-      </div>
-    </section>
+    <>
+      <ol className="editorial-list faculty-list">
+        {homepageContent.team.faculty.map(({ members, description }) => (
+          <li className="faculty-item" key={members[0].slug}>
+            <div className="portraits">
+              {members.map(({ slug }) => (
+                // biome-ignore lint/performance/noImgElement: The approved thumbnails are already optimised for high-density displays.
+                <img
+                  key={slug}
+                  src={`/faculty/${slug}.webp`}
+                  width="64"
+                  height="64"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              ))}
+            </div>
+            <h3>
+              {members.map(({ slug, name, affiliation }, index) => (
+                <Fragment key={slug}>
+                  {index > 0 && ' / '}
+                  <SupervisorLink name={name} profile={slug} />{' '}
+                  <span>({affiliation})</span>
+                </Fragment>
+              ))}
+            </h3>
+            <p>{description}</p>
+          </li>
+        ))}
+      </ol>
+      <p className="team-track-record">{homepageContent.team.trackRecord}</p>
+    </>
   )
 }
 
 /** Describes the research phases followed by the case for a UK base. */
 function OperatingModelSection() {
+  // Number only the phases, then explain the choice of the UK.
   return (
-    <section
-      className="home-section operating-section"
-      aria-labelledby="operating-title"
-    >
-      <div className="home-section-inner">
-        <div className="split-section-layout section-introduction">
-          <h2 className="home-section-title" id="operating-title">
-            How BOLD Works, and Why the UK
-          </h2>
-          <p>{homepageContent.operatingModel.introduction}</p>
-        </div>
-        <ol className="editorial-list phase-list">
-          {homepageContent.operatingModel.phases.map((phase, index) => (
-            <li className="editorial-list-item phase-item" key={phase.name}>
-              <span className="item-index" aria-hidden="true">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <h3>{phase.name}</h3>
-              <p>{phase.description}</p>
-            </li>
-          ))}
-        </ol>
-        <div className="section-prose uk-case-copy">
-          {homepageContent.operatingModel.ukCase.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </div>
+    <>
+      <ol className="editorial-list phase-list">
+        {homepageContent.operatingModel.phases.map((phase, index) => (
+          <li className="editorial-list-item phase-item" key={phase.name}>
+            <span className="item-index" aria-hidden="true">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <h3>{phase.name}</h3>
+            <p>
+              {phase.allocation}
+              <strong>{phase.budget}</strong>
+              {phase.detail}
+            </p>
+          </li>
+        ))}
+      </ol>
+      <div className="section-prose uk-case-copy">
+        {homepageContent.operatingModel.ukCase.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
       </div>
-    </section>
+    </>
   )
 }
 
 /** Pairs each lab fact with its label in the closing summary. */
 function AtAGlanceSection() {
+  // Keep each label next to its answer on smaller screens.
   return (
-    <section
-      className="home-section glance-section"
-      aria-labelledby="glance-title"
-    >
-      <div className="home-section-inner">
-        <h2 className="home-section-title" id="glance-title">
-          At a Glance
-        </h2>
-        <dl className="glance-list">
-          {homepageContent.atAGlance.map((item) => (
-            <div key={item.label}>
-              <dt>{item.label}</dt>
-              <dd>{item.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </section>
-  )
-}
-
-/** Highlights the capital initials that spell BOLD in the full lab name. */
-function HomeHeroSubtitle({ text }: { text: string }) {
-  // Source offsets distinguish repeated words without changing their text.
-  const words = Array.from(text.matchAll(/\S+/g), (match) => ({
-    text: match[0],
-    offset: match.index,
-  }))
-
-  return (
-    <>
-      {words.map((word, position) => (
-        <span key={`${word.offset}-${word.text}`}>
-          {word.text[0] === word.text[0]?.toUpperCase() ? (
-            <span className="home-hero-subtitle-initial">{word.text[0]}</span>
-          ) : (
-            word.text[0]
-          )}
-          {word.text.slice(1)}
-          {position < words.length - 1 ? ' ' : null}
-        </span>
+    <dl className="glance-list">
+      {homepageContent.atAGlance.map((item) => (
+        <div key={item.label}>
+          <dt>{item.label}</dt>
+          <dd>{item.value}</dd>
+        </div>
       ))}
-    </>
+    </dl>
   )
 }

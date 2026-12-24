@@ -8,6 +8,7 @@ import { SiteHeader } from '../../src/client/components/SiteHeader'
 
 /** Verify the full brand image dimensions and loading priority on every page. */
 function checkHeaderLogo(markup: string) {
+  // Reserve the correct image proportions before the first browser paint.
   assert.match(markup, /src="\/bold_full_vector_logo\.svg"/)
   assert.match(markup, /width="1995"/)
   assert.match(markup, /height="788"/)
@@ -17,43 +18,32 @@ function checkHeaderLogo(markup: string) {
   assert.doesNotMatch(markup, /favicon\.svg/)
 }
 
-test('Site Header hides the home brand slot while the hero is visible', () => {
-  const hiddenBrandHeader = renderToStaticMarkup(
-    <SiteHeader
-      activeSection="/"
-      showBrandLogo={false}
-      isMenuOpen={false}
-      onMenuToggle={() => {}}
-    />,
-  )
-  checkHeaderLogo(hiddenBrandHeader)
-  assert.match(hiddenBrandHeader, /class="brand brand-hidden"/)
-  assert.match(hiddenBrandHeader, /aria-hidden="true"/)
-  assert.match(hiddenBrandHeader, /tabindex="-1"/)
-  assert.doesNotMatch(hiddenBrandHeader, /brand-logo-icon/)
-  const homeHeader = JSDOM.fragment(hiddenBrandHeader)
-  assert.equal(
-    homeHeader.querySelector('#primary-navigation a[aria-current="page"]')
-      ?.textContent,
-    'Home',
-  )
+/** Checks that returning to the opening works before JavaScript loads. */
+test('The brand and Home link return to the top from the first render on Home', () => {
+  const markup = renderToStaticMarkup(<SiteHeader activeSection="/" />)
+  checkHeaderLogo(markup)
+
+  // Both ways home should keep the reader on the current document.
+  const header = JSDOM.fragment(markup)
+  const brand = header.querySelector('a[aria-label="BOLD Lab home"]')
+  const home = header.querySelector('nav a[aria-current="page"]')
+  assert.ok(brand?.querySelector('img'))
+  assert.equal(brand?.getAttribute('href'), '#top')
+  assert.equal(home?.textContent, 'Home')
+  assert.equal(home?.getAttribute('href'), '#top')
 })
 
+/** Verifies the return path from an interior page. */
 test('Site Header links the brand and first navigation item to Home on other pages', () => {
   const visibleBrandHeader = renderToStaticMarkup(
-    <SiteHeader
-      activeSection="/people"
-      showBrandLogo
-      isMenuOpen={false}
-      onMenuToggle={() => {}}
-    />,
+    <SiteHeader activeSection="/people" />,
   )
   checkHeaderLogo(visibleBrandHeader)
   assert.match(visibleBrandHeader, /class="brand"/)
   assert.match(visibleBrandHeader, /aria-label="BOLD Lab home"/)
   assert.match(visibleBrandHeader, /aria-current="page"/)
-  assert.doesNotMatch(visibleBrandHeader, /brand-hidden/)
 
+  // The current page changes the destination of both links together.
   const header = JSDOM.fragment(visibleBrandHeader)
   const homeLink = header.querySelector('#primary-navigation a')
   assert.equal(homeLink?.textContent, 'Home')
@@ -65,16 +55,14 @@ test('Site Header links the brand and first navigation item to Home on other pag
   assert.equal(homeLink?.nextElementSibling?.textContent, 'Our People')
 })
 
-test('Site Footer shows an unlinked logo, lab social links and funding credit on Home', () => {
-  const landingFooter = renderToStaticMarkup(
-    <SiteFooter isBrandLinkEnabled={false} />,
-  )
-  assert.match(landingFooter, /<span class="footer-brand">/)
+/** Checks the static content shared by every footer. */
+test('Site Footer shows the wordmark, lab social links and funding credit', () => {
+  const landingFooter = renderToStaticMarkup(<SiteFooter />)
   assert.match(
     landingFooter,
     /src="\/bold_full_vector_logo_white_no_background\.svg"/,
   )
-  assert.doesNotMatch(landingFooter, /<a class="footer-brand" href="\/">/)
+  // Only the approved public channels should be visible.
   assert.doesNotMatch(landingFooter, /contact@example\.ac\.uk/)
   assert.doesNotMatch(landingFooter, /mailto:contact@example\.ac\.uk/)
   assert.match(
@@ -92,11 +80,21 @@ test('Site Footer shows an unlinked logo, lab social links and funding credit on
   )
 })
 
-test('Site Footer links the logo to Home on other pages', () => {
-  const linkedFooter = renderToStaticMarkup(<SiteFooter isBrandLinkEnabled />)
-  assert.match(linkedFooter, /<a class="footer-brand" href="\/">/)
-  assert.match(
-    linkedFooter,
-    /src="\/bold_full_vector_logo_white_no_background\.svg"/,
+/** Keeps the lab's ongoing community beside its other social accounts. */
+test('The footer links to r/BOLDLab after X and LinkedIn', () => {
+  const footer = JSDOM.fragment(renderToStaticMarkup(<SiteFooter />))
+  const links = footer.querySelectorAll(
+    'nav[aria-label="Professional links"] a',
   )
+
+  // Visitors should reach the community even after a specific Q&A ends.
+  assert.deepEqual(
+    Array.from(links, (link) => link.getAttribute('aria-label')),
+    ['X for BOLD Lab', 'LinkedIn for BOLD Lab', 'Reddit for BOLD Lab'],
+  )
+  assert.equal(
+    links[2].getAttribute('href'),
+    'https://www.reddit.com/r/BOLDLab/',
+  )
+  assert.ok(links[2].querySelector('svg[data-icon="reddit"]'))
 })

@@ -4,41 +4,30 @@ import {
   type PeopleDirectoryFilters,
 } from '../../shared/people/directory.ts'
 
-export type PeopleActiveFilterPillKey = PeopleActiveFilterPill['key']
-
-/** Keeps active filters in place and appends newly selected filters. */
-export function getNextPeopleActiveFilterPillOrder(
-  currentOrder: readonly PeopleActiveFilterPillKey[],
-  nextFilters: PeopleDirectoryFilters,
-): PeopleActiveFilterPillKey[] {
-  const nextKeys = getPeopleActiveFilterPills(nextFilters).map(
-    (pill) => pill.key,
-  )
-
-  // Track keys so changing a selection keeps its position in the row.
-  const nextKeySet = new Set(nextKeys)
-  const preservedKeys = currentOrder.filter((key) => nextKeySet.has(key))
-  const preservedKeySet = new Set(preservedKeys)
-  const newKeys = nextKeys.filter((key) => !preservedKeySet.has(key))
-
-  return [...preservedKeys, ...newKeys]
-}
-
-/** Orders pills by selection time, placing any unrecorded ones last. */
+/** Keeps existing choices in place and appends new ones in directory order. */
 export function orderPeopleActiveFilterPills(
-  pills: readonly PeopleActiveFilterPill[],
-  order: readonly PeopleActiveFilterPillKey[],
+  previous: readonly PeopleActiveFilterPill[],
+  filters: PeopleDirectoryFilters,
 ): PeopleActiveFilterPill[] {
-  const pillsByKey = new Map(pills.map((pill) => [pill.key, pill]))
-  const orderedPills = order.flatMap((key) => {
-    const pill = pillsByKey.get(key)
+  const pills = getPeopleActiveFilterPills(filters)
+  if (previous.length === 0 || pills.length < 2) return pills
 
-    return pill ? [pill] : []
-  })
+  // Match by key so changing a value updates its label in the same position.
+  const remaining = new Map<
+    PeopleActiveFilterPill['key'],
+    PeopleActiveFilterPill
+  >()
+  for (const pill of pills) remaining.set(pill.key, pill)
 
-  // A shared URL can supply active filters before any selections are recorded.
-  const orderedKeySet = new Set(orderedPills.map((pill) => pill.key))
-  const unorderedPills = pills.filter((pill) => !orderedKeySet.has(pill.key))
-
-  return [...orderedPills, ...unorderedPills]
+  // Reuse the fresh list. The map retains the original order of new choices.
+  let index = 0
+  for (const { key } of previous) {
+    const pill = remaining.get(key)
+    if (pill) {
+      pills[index++] = pill
+      remaining.delete(key)
+    }
+  }
+  for (const pill of remaining.values()) pills[index++] = pill
+  return pills
 }

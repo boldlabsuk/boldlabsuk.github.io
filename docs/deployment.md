@@ -2,7 +2,8 @@
 
 Promote reviewed work in order from **`dev` → `staging` → `main`**. A production
 release requires both reviewer approval and explicit promotion of the verified
-candidate. Website pushes never republish the Website Roster or portraits.
+candidate. Website pushes never republish the Website Roster or its directory
+portraits.
 
 Use the BOLD Vercel team (`bold-26f6`). Keep all four projects disconnected
 from Git import. **Never deploy the checkout.** Use only the isolated outputs
@@ -20,6 +21,22 @@ The exported website and both content APIs run in London (`lhr1`) so a
 People page can read the directory without a transatlantic round trip.
 Check the function region on each new deployment, especially if the
 upstream service moves. Static assets still use Vercel's global CDN.
+
+## Homepage faculty thumbnails
+
+The seven 160 × 160 WebP images in `public/faculty/` are independently
+approved editorial assets. Updating or withdrawing a directory portrait does
+not change the static homepage. Check both publications when approval changes.
+
+- For a replacement, verify approval with the content owners. Use the approved
+  square WebP without embedded metadata and check its crop at 64 and 48 px.
+- For withdrawal, remove the thumbnail, its website builder entry and the
+  corresponding homepage reference. Review the name, profile link and shared
+  text separately. Keep any other approved faculty member in the same entry.
+- Update the homepage and packaging tests with the reviewed asset list.
+  Keep filenames explicit. After the normal release, verify the page and each
+  changed image URL, purge withdrawn cached copies and restrict old deployments
+  that still expose them. Never restore withdrawn portraits during rollback.
 
 ## Prepare for a release
 

@@ -16,6 +16,14 @@ const publicAssets = new Set([
   'public/butterfly_swam.png',
   'public/logo_only_b_no_background_white_outline.svg',
   'public/research-pillar.svg',
+  // The seven editorial thumbnails have separate approval from the live directory.
+  'public/faculty/jakob-foerster.webp',
+  'public/faculty/tim-rocktaschel.webp',
+  'public/faculty/antoine-cully.webp',
+  'public/faculty/ani-calinescu.webp',
+  'public/faculty/laura-toni.webp',
+  'public/faculty/roberta-raileanu.webp',
+  'public/faculty/shimon-whiteson.webp',
 ])
 const sourceFile =
   /^src\/(?:app|client|server|shared)\/(?:[\w[\]-]+\/)*[\w-]+\.(?:tsx?|css)$/

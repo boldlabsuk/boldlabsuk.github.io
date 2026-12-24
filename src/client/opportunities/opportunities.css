@@ -1,6 +1,6 @@
 .opportunities-hero {
   padding-block: clamp(40px, 4.5vw, 72px);
-  background: var(--paper);
+  background: var(--surface);
 }
 
 .opportunities-intake {
